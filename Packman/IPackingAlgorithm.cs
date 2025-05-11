@@ -2,35 +2,40 @@ namespace Packman;
 
 public interface IPackingAlgorithm
 {
-    PackingResult<TId> Pack<TId>(IEnumerable<PackablePosition<TId>> positions, IEnumerable<Container<TId>> containers);
+    IReadOnlyList<ContainerPackingResult<TId>> Pack<TId>(
+        IEnumerable<PackablePosition<TId>> positions,
+        IEnumerable<Container<TId>> containers);
 }
 
-public sealed record PackablePosition<TId>(Item<TId> Item, short Quantity);
+public sealed record PackablePosition<TId>(Item<TId> Item, int Quantity);
 
-public sealed record PackingResult<TId>
+public sealed record ContainerPackingResult<TId>
 {
-    public PackingResult(IEnumerable<PackingResultPosition<TId>> Positions)
+    public ContainerPackingResult(Container<TId> container, IEnumerable<PackingResultPosition<TId>> positions)
     {
-        this.Positions = Positions.ToArray();
+        Container = container;
+        Positions = positions.ToArray();
     }
+
+    public Container<TId> Container { get; }
 
     public IReadOnlyList<PackingResultPosition<TId>> Positions { get; }
 
-    public bool Equals(PackingResult<TId>? other)
+    public bool Equals(ContainerPackingResult<TId>? other)
     {
         if (other is null) return false;
         if (ReferenceEquals(this, other)) return true;
 
-        return Positions.SequenceEqual(other.Positions);
+        return Container == other.Container && Positions.SequenceEqual(other.Positions);
     }
 
     public override int GetHashCode()
     {
-        return Positions.GetHashCode();
+        return HashCode.Combine(Container, Positions);
     }
 }
 
-public sealed record PackingResultPosition<TId>(Item<TId> Item, short PackedQuantity, short UnpackedQuantity);
+public sealed record PackingResultPosition<TId>(Item<TId> Item, int PackedQuantity, int UnpackedQuantity);
 
 public sealed record Item<TId>(TId Id, Dimensions Dimensions);
 
@@ -38,11 +43,11 @@ public sealed record Container<TId>(TId Id, Dimensions Dimensions);
 
 public readonly record struct Dimensions(Length Width, Length Height, Length Depth);
 
-public readonly record struct Length(short Millimeters)
+public readonly record struct Length(int Millimeters)
 {
-    public static Length FromMillimeters(short millimeters) => new(millimeters);
+    public static Length FromMillimeters(int millimeters) => new(millimeters);
 
-    public static Length FromCentimeters(double centimeters) => new((short)(centimeters * 10));
-    
-    public static Length FromMeters(double meters) => new((short)(meters * 1000));
+    public static Length FromCentimeters(double centimeters) => new((int)(centimeters * 10));
+
+    public static Length FromMeters(double meters) => new((int)(meters * 1000));
 }
