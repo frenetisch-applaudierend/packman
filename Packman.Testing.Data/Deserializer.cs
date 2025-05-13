@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Packman.TestData;
+namespace Packman.Testing.Data;
 
 internal static class Deserializer
 {

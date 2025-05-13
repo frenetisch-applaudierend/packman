@@ -1,4 +1,4 @@
-namespace Packman.TestData;
+namespace Packman.Testing.Data;
 
 public sealed record TestCaseDescription(
     Container<int> Container,
