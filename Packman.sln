@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Tests.Integration",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Util.ORLibraryTxtConverter", "Packman.Util.ORLibraryTxtConverter\Packman.Util.ORLibraryTxtConverter.csproj", "{9753F95F-DC94-4E14-B056-935668EEA79B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.TestData", "Packman.TestData\Packman.TestData.csproj", "{820764F1-BC21-4546-9653-D02E129FBC7E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{9753F95F-DC94-4E14-B056-935668EEA79B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9753F95F-DC94-4E14-B056-935668EEA79B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9753F95F-DC94-4E14-B056-935668EEA79B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{820764F1-BC21-4546-9653-D02E129FBC7E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{820764F1-BC21-4546-9653-D02E129FBC7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{820764F1-BC21-4546-9653-D02E129FBC7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{820764F1-BC21-4546-9653-D02E129FBC7E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

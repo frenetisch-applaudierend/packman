@@ -21,6 +21,11 @@ public sealed record ContainerPackingResult<TId>
 
     public IReadOnlyList<PackingResultPosition<TId>> Positions { get; }
 
+    public int TotalItems => Positions.Sum(p => p.PackedQuantity + p.UnpackedQuantity);
+    public int PackedItems => Positions.Sum(p => p.PackedQuantity);
+    public double ContainerVolumeUtilizationFactor => Container.Dimensions.VolumeInMm3 / Positions.Sum(p => p.Item.Dimensions.VolumeInMm3);
+    public double PackedItemsVolumeFactor => Positions.Sum(p => p.PackedQuantity * p.Item.Dimensions.VolumeInMm3) / Container.Dimensions.VolumeInMm3;
+
     public bool Equals(ContainerPackingResult<TId>? other)
     {
         if (other is null) return false;
@@ -41,7 +46,10 @@ public sealed record Item<TId>(TId Id, Dimensions Dimensions);
 
 public sealed record Container<TId>(TId Id, Dimensions Dimensions);
 
-public readonly record struct Dimensions(Length Width, Length Height, Length Depth);
+public readonly record struct Dimensions(Length Width, Length Height, Length Depth)
+{
+    public int VolumeInMm3 => Width.Millimeters * Height.Millimeters * Depth.Millimeters;
+}
 
 public readonly record struct Length(int Millimeters)
 {
