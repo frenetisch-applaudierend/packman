@@ -3,7 +3,7 @@ namespace Packman.TestData;
 public sealed record TestCaseDescription(
     Container<int> Container,
     IReadOnlyList<PackablePosition<int>> Positions,
-    TestCaseResult ExpectedResult);
+    TestCaseResult ExpectedResults);
 
 public sealed record TestCaseResult(
     int TotalItems,

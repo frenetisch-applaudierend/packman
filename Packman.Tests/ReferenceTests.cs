@@ -15,10 +15,10 @@ public class ReferenceTests
         var result = packer.Pack(testCase.Positions, [testCase.Container]).Single();
 
         // Assert
-        Assert.Equal(testCase.ExpectedResult.TotalItems, result.TotalItems);
-        Assert.Equal(testCase.ExpectedResult.PackedItems, result.PackedItems);
-        Assert.Equal(testCase.ExpectedResult.ContainerVolumeUtilizationFactor, result.ContainerVolumeUtilizationFactor);
-        Assert.Equal(testCase.ExpectedResult.PackedItemsVolumeFactor, result.PackedItemsVolumeFactor);
+        Assert.Equal(testCase.ExpectedResults.TotalItems, result.TotalItems);
+        Assert.Equal(testCase.ExpectedResults.PackedItems, result.PackedItems);
+        Assert.Equal(testCase.ExpectedResults.ContainerVolumeUtilizationFactor, result.ContainerVolumeUtilizationFactor);
+        Assert.Equal(testCase.ExpectedResults.PackedItemsVolumeFactor, result.PackedItemsVolumeFactor);
     }
 
     public static IEnumerable<object[]> GetTestCases()

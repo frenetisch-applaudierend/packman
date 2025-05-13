@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Packman.TestData;
 
-internal class Deserializer
+internal static class Deserializer
 {
     public static IEnumerable<TestCaseDescription> DeserializeTestCases(Stream stream)
     {
@@ -23,13 +23,7 @@ internal class Deserializer
             .Select(ToPackablePosition)
             .ToList();
 
-        var expectedResult = new TestCaseResult(
-            testCaseDescriptionData.ExpectedResult.TotalItems,
-            testCaseDescriptionData.ExpectedResult.PackedItems,
-            testCaseDescriptionData.ExpectedResult.ContainerVolumeUtilizationFactor,
-            testCaseDescriptionData.ExpectedResult.PackedItemsVolumeFactor);
-
-        return new TestCaseDescription(container, positions, expectedResult);
+        return new TestCaseDescription(container, positions, testCaseDescriptionData.ExpectedResults);
     }
 
     private static PackablePosition<int> ToPackablePosition(ItemData itemData)
@@ -51,18 +45,12 @@ internal class Deserializer
     private record TestCaseDescriptionData(
         DimensionsData ContainerDimensions,
         IReadOnlyList<ItemData> ItemsToPack,
-        TestCaseResult ExpectedResult);
+        TestCaseResult ExpectedResults);
 
     private record ItemData(
         int Id,
         DimensionsData Dimensions,
         int Quantity);
-
-    private record TestCaseResultData(
-        int TotalItems,
-        int PackedItems,
-        double ContainerVolumeUtilizationFactor,
-        double PackedItemsVolumeFactor);
 
     private record DimensionsData(int Width, int Height, int Depth);
 }

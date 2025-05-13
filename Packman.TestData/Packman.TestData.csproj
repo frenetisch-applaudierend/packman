@@ -10,4 +10,9 @@
       <ProjectReference Include="..\Packman\Packman.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Remove="Data\Complete.json" />
+      <EmbeddedResource Include="Data\Complete.json" />
+    </ItemGroup>
+
 </Project>
