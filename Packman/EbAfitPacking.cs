@@ -3,8 +3,8 @@ namespace Packman;
 public sealed class EbAfitPacking : IPackingAlgorithm
 {
     public IReadOnlyList<ContainerPackingResult<TId>> Pack<TId>(
-        IEnumerable<PackablePosition<TId>> positions,
-        IEnumerable<Container<TId>> containers)
+        IReadOnlyCollection<PackablePosition<TId>> positions,
+        IReadOnlyCollection<Container<TId>> containers)
     {
         return containers.Select(container => Pack(positions, container)).ToList();
     }

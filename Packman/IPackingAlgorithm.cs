@@ -3,8 +3,8 @@ namespace Packman;
 public interface IPackingAlgorithm
 {
     IReadOnlyList<ContainerPackingResult<TId>> Pack<TId>(
-        IEnumerable<PackablePosition<TId>> positions,
-        IEnumerable<Container<TId>> containers);
+        IReadOnlyCollection<PackablePosition<TId>> positions,
+        IReadOnlyCollection<Container<TId>> containers);
 }
 
 public sealed record PackablePosition<TId>(Item<TId> Item, int Quantity);
@@ -20,12 +20,7 @@ public sealed record ContainerPackingResult<TId>
     public Container<TId> Container { get; }
 
     public IReadOnlyList<PackingResultPosition<TId>> Positions { get; }
-
-    public int TotalItems => Positions.Sum(p => p.PackedQuantity + p.UnpackedQuantity);
-    public int PackedItems => Positions.Sum(p => p.PackedQuantity);
-    public double ContainerVolumeUtilizationFactor => Container.Dimensions.VolumeInMm3 / Positions.Sum(p => p.Item.Dimensions.VolumeInMm3);
-    public double PackedItemsVolumeFactor => Positions.Sum(p => p.PackedQuantity * p.Item.Dimensions.VolumeInMm3) / Container.Dimensions.VolumeInMm3;
-
+    
     public bool Equals(ContainerPackingResult<TId>? other)
     {
         if (other is null) return false;

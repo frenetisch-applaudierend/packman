@@ -1,9 +1,13 @@
 namespace Packman.Testing.Data;
 
 public sealed record TestCaseDescription(
+    string Id,
     Container<int> Container,
     IReadOnlyList<PackablePosition<int>> Positions,
-    TestCaseResult ExpectedResults);
+    TestCaseResult ExpectedResults)
+{
+    public override string ToString() => Id;
+}
 
 public sealed record TestCaseResult(
     int TotalItems,

@@ -13,7 +13,7 @@ internal static class Deserializer
     }
 
     private static TestCaseDescription ToTestCaseDescription(
-            TestCaseDescriptionData testCaseDescriptionData)
+        TestCaseDescriptionData testCaseDescriptionData)
     {
         var container = new Container<int>(
             Id: 1,
@@ -23,14 +23,19 @@ internal static class Deserializer
             .Select(ToPackablePosition)
             .ToList();
 
-        return new TestCaseDescription(container, positions, testCaseDescriptionData.ExpectedResults);
+        return new TestCaseDescription(
+            Id: testCaseDescriptionData.Id,
+            Container: container,
+            Positions: positions,
+            ExpectedResults: testCaseDescriptionData.ExpectedResults);
     }
 
     private static PackablePosition<int> ToPackablePosition(ItemData itemData)
     {
-        return new PackablePosition<int>(new Item<int>(
-            Id: itemData.Id,
-            Dimensions: ToDimensions(itemData.Dimensions)),
+        return new PackablePosition<int>(
+            new Item<int>(
+                Id: itemData.Id,
+                Dimensions: ToDimensions(itemData.Dimensions)),
             Quantity: itemData.Quantity);
     }
 
@@ -43,6 +48,7 @@ internal static class Deserializer
     }
 
     private record TestCaseDescriptionData(
+        string Id,
         DimensionsData ContainerDimensions,
         IReadOnlyList<ItemData> ItemsToPack,
         TestCaseResult ExpectedResults);
