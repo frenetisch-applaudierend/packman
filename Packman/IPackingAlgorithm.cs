@@ -20,7 +20,7 @@ public sealed record ContainerPackingResult<TId>
     public Container<TId> Container { get; }
 
     public IReadOnlyList<PackingResultPosition<TId>> Positions { get; }
-    
+
     public bool Equals(ContainerPackingResult<TId>? other)
     {
         if (other is null) return false;
@@ -53,4 +53,24 @@ public readonly record struct Length(int Millimeters)
     public static Length FromCentimeters(double centimeters) => new((int)(centimeters * 10));
 
     public static Length FromMeters(double meters) => new((int)(meters * 1000));
+
+    public static bool operator <(Length left, Length right)
+    {
+        return left.Millimeters < right.Millimeters;
+    }
+
+    public static bool operator >(Length left, Length right)
+    {
+        return left.Millimeters > right.Millimeters;
+    }
+
+    public static bool operator <=(Length left, Length right)
+    {
+        return left.Millimeters <= right.Millimeters;
+    }
+
+    public static bool operator >=(Length left, Length right)
+    {
+        return left.Millimeters >= right.Millimeters;
+    }
 }
