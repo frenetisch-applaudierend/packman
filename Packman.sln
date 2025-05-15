@@ -11,6 +11,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{5CE8E52D-A8AF-340A-4033-B85429601BE7}"
 	ProjectSection(SolutionItems) = preProject
 		Documentation\ADA391201.pdf = Documentation\ADA391201.pdf
+		Documentation\binpack.c = Documentation\binpack.c
 	EndProjectSection
 EndProject
 Global

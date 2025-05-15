@@ -7,7 +7,7 @@ public readonly record struct Length(int Millimeters)
     public static Length FromCentimeters(double centimeters) => new((int)(centimeters * 10));
 
     public static Length FromMeters(double meters) => new((int)(meters * 1000));
-    
+
     public Length DifferenceTo(Length other) => new(Math.Abs(Millimeters - other.Millimeters));
 
     public static bool operator <(Length left, Length right)

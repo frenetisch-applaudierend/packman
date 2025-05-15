@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Packman.Testing.Data;
 
@@ -7,36 +6,37 @@ internal static class Deserializer
 {
     public static IEnumerable<TestCaseDescription> DeserializeTestCases(Stream stream)
     {
-        var testCases = JsonSerializer.Deserialize<IEnumerable<TestCaseDescriptionData>>(stream) ?? [];
+        var testCases =
+            JsonSerializer.Deserialize<IEnumerable<TestCaseDescriptionData>>(stream) ?? [];
 
         return [.. testCases.Select(ToTestCaseDescription)];
     }
 
     private static TestCaseDescription ToTestCaseDescription(
-        TestCaseDescriptionData testCaseDescriptionData)
+        TestCaseDescriptionData testCaseDescriptionData
+    )
     {
-        var container = new Container<int>(
+        var container = new TestContainer(
             Id: 1,
-            Dimensions: ToDimensions(testCaseDescriptionData.ContainerDimensions));
+            Dimensions: ToDimensions(testCaseDescriptionData.ContainerDimensions)
+        );
 
-        var positions = testCaseDescriptionData.ItemsToPack
-            .Select(ToPackablePosition)
-            .ToList();
+        var positions = testCaseDescriptionData.ItemsToPack.Select(ToPackablePosition).ToList();
 
         return new TestCaseDescription(
             Id: testCaseDescriptionData.Id,
             Container: container,
             Positions: positions,
-            ExpectedResults: testCaseDescriptionData.ExpectedResults);
+            ExpectedResults: testCaseDescriptionData.ExpectedResults
+        );
     }
 
-    private static PackablePosition<int> ToPackablePosition(ItemData itemData)
+    private static PackablePosition<TestItem> ToPackablePosition(ItemData itemData)
     {
-        return new PackablePosition<int>(
-            new Item<int>(
-                Id: itemData.Id,
-                Dimensions: ToDimensions(itemData.Dimensions)),
-            Quantity: itemData.Quantity);
+        return new PackablePosition<TestItem>(
+            item: new TestItem(Id: itemData.Id, Dimensions: ToDimensions(itemData.Dimensions)),
+            quantity: itemData.Quantity
+        );
     }
 
     private static Dimensions ToDimensions(DimensionsData dimensionsData)
@@ -44,47 +44,18 @@ internal static class Deserializer
         return new Dimensions(
             Width: Length.FromMillimeters(dimensionsData.Width),
             Height: Length.FromMillimeters(dimensionsData.Height),
-            Depth: Length.FromMillimeters(dimensionsData.Depth));
+            Depth: Length.FromMillimeters(dimensionsData.Depth)
+        );
     }
 
     private record TestCaseDescriptionData(
         string Id,
         DimensionsData ContainerDimensions,
         IReadOnlyList<ItemData> ItemsToPack,
-        TestCaseResult ExpectedResults);
+        TestCaseResult ExpectedResults
+    );
 
-    private record ItemData(
-        int Id,
-        DimensionsData Dimensions,
-        int Quantity);
+    private record ItemData(int Id, DimensionsData Dimensions, int Quantity);
 
     private record DimensionsData(int Width, int Height, int Depth);
-}
-
-internal class ContainerConverter : JsonConverter<Container<int>>
-{
-    public override Container<int> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        var container = JsonSerializer.Deserialize<Container<int>>(ref reader, options);
-        return container ?? throw new JsonException("Failed to deserialize Container.");
-    }
-
-    public override void Write(Utf8JsonWriter writer, Container<int> value, JsonSerializerOptions options)
-    {
-        JsonSerializer.Serialize(writer, value, options);
-    }
-}
-
-internal class ItemConverter : JsonConverter<Item<int>>
-{
-    public override Item<int> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        var item = JsonSerializer.Deserialize<Item<int>>(ref reader, options);
-        return item ?? throw new JsonException("Failed to deserialize Item.");
-    }
-
-    public override void Write(Utf8JsonWriter writer, Item<int> value, JsonSerializerOptions options)
-    {
-        JsonSerializer.Serialize(writer, value, options);
-    }
 }

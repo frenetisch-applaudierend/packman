@@ -4,7 +4,9 @@ using System.Text.Json;
 
 if (args.Length != 1)
 {
-    Console.Error.WriteLine("Please provide exactly one argument, the path to the file to convert.");
+    Console.Error.WriteLine(
+        "Please provide exactly one argument, the path to the file to convert."
+    );
     Environment.Exit(1);
 }
 
@@ -16,7 +18,8 @@ var jsonWriter = new Utf8JsonWriter(outputStream, new JsonWriterOptions { Indent
 
 jsonWriter.WriteStartArray();
 
-while (await ConvertEntryAsync(streamReader, jsonWriter)) ;
+while (await ConvertEntryAsync(streamReader, jsonWriter))
+    ;
 
 jsonWriter.WriteEndArray();
 
@@ -50,7 +53,7 @@ async Task<bool> ConvertEntryAsync(StreamReader input, Utf8JsonWriter output)
 
     var itemCount = (int)lengthLine[0];
     var items = new Item[itemCount];
-    
+
     for (var i = 0; i < itemCount; i++)
     {
         if (await Item.ParseAsync(input) is not { } item)
@@ -58,18 +61,32 @@ async Task<bool> ConvertEntryAsync(StreamReader input, Utf8JsonWriter output)
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
             return false;
         }
-        
+
         items[i] = item;
     }
-    
-    JsonSerializer.Serialize(output, new Entry(identifierLine, containerDimensions, items, expectedResults));
+
+    JsonSerializer.Serialize(
+        output,
+        new Entry(identifierLine, containerDimensions, items, expectedResults)
+    );
 
     return true;
 }
 
-record Entry(string Id, Dimensions ContainerDimensions, IReadOnlyList<Item> ItemsToPack, ExpectedResults ExpectedResults);
+record Entry(
+    string Id,
+    Dimensions ContainerDimensions,
+    IReadOnlyList<Item> ItemsToPack,
+    ExpectedResults ExpectedResults
+);
 
-record ExpectedResults(string Set, int TotalItems, int PackedItems, decimal ContainerVolumeUtilizationFactor, decimal PackedItemsVolumeFactor)
+record ExpectedResults(
+    string Set,
+    int TotalItems,
+    int PackedItems,
+    decimal ContainerVolumeUtilizationFactor,
+    decimal PackedItemsVolumeFactor
+)
 {
     public static async Task<ExpectedResults?> ParseAsync(StreamReader input)
     {
@@ -79,7 +96,8 @@ record ExpectedResults(string Set, int TotalItems, int PackedItems, decimal Cont
                 TotalItems: (int)line[1],
                 PackedItems: (int)line[2],
                 ContainerVolumeUtilizationFactor: line[3] / 100.0m,
-                PackedItemsVolumeFactor: line[4] / 100.0m)
+                PackedItemsVolumeFactor: line[4] / 100.0m
+            )
             : null;
     }
 }
@@ -99,12 +117,14 @@ record Item(int Id, Dimensions Dimensions, int Quantity)
     public static async Task<Item?> ParseAsync(StreamReader input)
     {
         return await input.ParseLineAsync(length: 8) is { } line
-            ? new Item(Id: (int)line[0], new Dimensions((int)line[1], (int)line[3], (int)line[5]), (int)line[7])
+            ? new Item(
+                Id: (int)line[0],
+                new Dimensions((int)line[1], (int)line[3], (int)line[5]),
+                (int)line[7]
+            )
             : null;
     }
 }
-
-
 
 static class StreamReaderExtensions
 {
@@ -115,7 +135,10 @@ static class StreamReaderExtensions
             return null;
         }
 
-        var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = line.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+        );
         if (parts.Length != length)
         {
             await Console.Error.WriteLineAsync($"Expected {length} elements in line '{line}'");

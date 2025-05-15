@@ -9,11 +9,8 @@ public class KnownSolutionTests
     [MemberData(nameof(GetTestCases))]
     public void TestEbAfitPacking(TestCaseDescription testCase)
     {
-        // Arrange
-        var packer = new EbAfitPacking();
-
         // Act
-        var result = packer.Pack(testCase.Positions, [testCase.Container]).Single();
+        var result = Packer.Pack(testCase.Positions, [testCase.Container]).Single();
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
@@ -26,11 +23,8 @@ public class KnownSolutionTests
     [MemberData(nameof(GetTestCases))]
     public void TestLegacyPacking(TestCaseDescription testCase)
     {
-        // Arrange
-        var packer = new LegacyPacking();
-
         // Act
-        var result = packer.Pack(testCase.Positions, [testCase.Container]).Single();
+        var result = LegacyPacker.Pack(testCase.Positions, [testCase.Container]).Single();
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
@@ -48,9 +42,16 @@ public class KnownSolutionTests
 
 file static class ResultExtensions
 {
-    public static int TotalItemsCount<TId>(this ContainerPackingResult<TId> result) =>
+    public static int TotalItemsCount<TItem, TContainer>(
+        this PackingResult<TItem, TContainer> result
+    )
+        where TItem : IItem
+        where TContainer : IContainer =>
         result.Positions.Sum(p => p.PackedQuantity + p.UnpackedQuantity);
 
-    public static int PackedItemsCount<TId>(this ContainerPackingResult<TId> result) =>
-        result.Positions.Sum(p => p.PackedQuantity);
+    public static int PackedItemsCount<TItem, TContainer>(
+        this PackingResult<TItem, TContainer> result
+    )
+        where TItem : IItem
+        where TContainer : IContainer => result.Positions.Sum(p => p.PackedQuantity);
 }

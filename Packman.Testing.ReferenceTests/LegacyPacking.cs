@@ -1,85 +1,103 @@
 using CromulentBisgetti.ContainerPacking;
 using CromulentBisgetti.ContainerPacking.Algorithms;
+using Packman.Testing.Data;
 using Entities = CromulentBisgetti.ContainerPacking.Entities;
 
 namespace Packman.Testing.ReferenceTests;
 
-public class LegacyPacking : IPackingAlgorithm
+public static class LegacyPacker
 {
-    public IReadOnlyList<ContainerPackingResult<TId>> Pack<TId>(
-        IReadOnlyCollection<PackablePosition<TId>> positions,
-        IReadOnlyCollection<Container<TId>> containers)
+    public static IReadOnlyList<PackingResult<TestItem, TestContainer>> Pack(
+        IReadOnlyCollection<PackablePosition<TestItem>> positions,
+        IReadOnlyCollection<TestContainer> containers
+    )
     {
         var legacyContainers = containers.Select(MapContainer).ToList();
         var legacyItems = positions.Select(MapItem).ToList();
 
-        var legacyResult = PackingService.Pack(legacyContainers, legacyItems, [(int)AlgorithmType.EB_AFIT]);
+        var legacyResult = PackingService.Pack(
+            legacyContainers,
+            legacyItems,
+            [(int)AlgorithmType.EB_AFIT]
+        );
 
         var containersById = containers.ToDictionary(c => Convert.ToInt32(c.Id));
         return legacyResult.Select(r => MapResult(r, containersById)).ToList();
     }
 
-    private static Entities.Container MapContainer<TId>(Container<TId> container)
+    private static Entities.Container MapContainer(TestContainer container)
     {
         return new Entities.Container(
             id: Convert.ToInt32(container.Id),
             length: MapLength(container.Dimensions.Depth),
             width: MapLength(container.Dimensions.Width),
-            height: MapLength(container.Dimensions.Height));
+            height: MapLength(container.Dimensions.Height)
+        );
     }
 
-    private static Entities.Item MapItem<TId>(PackablePosition<TId> position)
+    private static Entities.Item MapItem(PackablePosition<TestItem> position)
     {
         return new Entities.Item(
             id: Convert.ToInt32(position.Item.Id),
             dim1: MapLength(position.Item.Dimensions.Depth),
             dim2: MapLength(position.Item.Dimensions.Width),
             dim3: MapLength(position.Item.Dimensions.Height),
-            quantity: position.Quantity);
+            quantity: position.Quantity
+        );
     }
 
-    private static ContainerPackingResult<TId> MapResult<TId>(
+    private static PackingResult<TestItem, TestContainer> MapResult(
         Entities.ContainerPackingResult result,
-        IReadOnlyDictionary<int, Container<TId>> containers)
+        IReadOnlyDictionary<int, TestContainer> containers
+    )
     {
         var algResult = result.AlgorithmPackingResults.Single();
-        var packedPositions = algResult.PackedItems.Select(MapPackedResultPosition<TId>).ToList();
-        var unpackedPositions = algResult.UnpackedItems.Select(MapUnpackedResultPosition<TId>).ToList();
+        var packedPositions = algResult.PackedItems.Select(MapPackedResultPosition).ToList();
+        var unpackedPositions = algResult.UnpackedItems.Select(MapUnpackedResultPosition).ToList();
 
         var positions = MergePositions(packedPositions.Concat(unpackedPositions));
 
-        return new ContainerPackingResult<TId>(containers[result.ContainerID], positions);
+        return new PackingResult<TestItem, TestContainer>(
+            containers[result.ContainerID],
+            positions
+        );
     }
 
-    private static PackingResultPosition<TId> MapPackedResultPosition<TId>(Entities.Item item)
+    private static PackingResultPosition<TestItem> MapPackedResultPosition(Entities.Item item)
     {
-        return new PackingResultPosition<TId>(
-            Item: MapResultItem<TId>(item),
+        return new PackingResultPosition<TestItem>(
+            Item: MapResultItem(item),
             PackedQuantity: item.Quantity,
-            UnpackedQuantity: 0);
+            UnpackedQuantity: 0
+        );
     }
 
-    private static PackingResultPosition<TId> MapUnpackedResultPosition<TId>(Entities.Item item)
+    private static PackingResultPosition<TestItem> MapUnpackedResultPosition(Entities.Item item)
     {
-        return new PackingResultPosition<TId>(
-            Item: MapResultItem<TId>(item),
+        return new PackingResultPosition<TestItem>(
+            Item: MapResultItem(item),
             PackedQuantity: 0,
-            UnpackedQuantity: item.Quantity);
+            UnpackedQuantity: item.Quantity
+        );
     }
 
-    private static Item<TId> MapResultItem<TId>(Entities.Item item)
+    private static TestItem MapResultItem(Entities.Item item)
     {
-        return new Item<TId>(
-            Id: (TId)(object)item.ID,
+        return new TestItem(
+            Id: (int)(object)item.ID,
             Dimensions: new Dimensions(
                 Width: Length.FromMeters((double)item.Dim2),
                 Height: Length.FromMeters((double)item.Dim3),
-                Depth: Length.FromMeters((double)item.Dim1)));
+                Depth: Length.FromMeters((double)item.Dim1)
+            )
+        );
     }
 
-    private static IReadOnlyCollection<PackingResultPosition<TId>> MergePositions<TId>(IEnumerable<PackingResultPosition<TId>> positions)
+    private static IReadOnlyCollection<PackingResultPosition<TestItem>> MergePositions(
+        IEnumerable<PackingResultPosition<TestItem>> positions
+    )
     {
-        var mergedPositionsByItem = new Dictionary<Item<TId>, PackingResultPosition<TId>>();
+        var mergedPositionsByItem = new Dictionary<TestItem, PackingResultPosition<TestItem>>();
 
         foreach (var position in positions)
         {
@@ -92,13 +110,13 @@ public class LegacyPacking : IPackingAlgorithm
             mergedPositionsByItem[position.Item] = existingPosition with
             {
                 PackedQuantity = existingPosition.PackedQuantity + position.PackedQuantity,
-                UnpackedQuantity = existingPosition.UnpackedQuantity + position.UnpackedQuantity
+                UnpackedQuantity = existingPosition.UnpackedQuantity + position.UnpackedQuantity,
             };
         }
 
         return mergedPositionsByItem.Values;
     }
-    
+
     private static decimal MapLength(Length length)
     {
         return length.Millimeters / 1000.0m;
