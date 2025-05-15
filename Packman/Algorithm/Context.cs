@@ -1,25 +1,65 @@
+using Packman.Models;
+
 namespace Packman;
 
-internal sealed class Context<TItem>(List<ItemState<TItem>> items)
+internal static class Context
 {
-    public List<ItemState<TItem>> Items { get; } = items;
+    public static Context<TItem, TContainer> Initialize<TItem, TContainer>(
+        IReadOnlyCollection<PackablePosition<TItem>> items,
+        TContainer container
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        throw new NotImplementedException();
+    }
 
-    public Dimensions ContainerDimensions { get; set; }
+    // private static Context<TItem> Initialize<TItem>(IEnumerable<PackablePosition<TItem>> positions)
+    //     where TItem : IItem
+    // {
+    //     var items = positions
+    //         .Select(position => new ItemState<TItem>(
+    //             Item: position.Item,
+    //             Quantity: position.Quantity,
+    //             IsPacked: false,
+    //             PackedCoordinates: default,
+    //             Volume: position.Item.Dimensions.VolumeInMm3
+    //         ))
+    //         .ToList();
+
+    //     return new Context<TItem>(items);
+    // }
 }
 
-internal sealed record ItemState<TItem>(
-    TItem Item,
-    int Quantity,
-    bool IsPacked,
-    PackedCoordinates PackedCoordinates,
-    int Volume
-);
+internal sealed class Context<TItem, TContainer>
+{
+    public IEnumerable<IterationContext<TItem, TContainer>> Iterations()
+    {
+        throw new NotImplementedException();
+    }
+}
 
-internal readonly record struct PackedCoordinates(
-    int X,
-    int Y,
-    int Z,
-    int Width,
-    int Height,
-    int Depth
-);
+internal sealed class IterationContext<TItem, TContainer>
+{
+    public TContainer Container { get; }
+    public Dimensions ContainerOrientation { get; }
+    public Length CurrentLayerHeight { get; set; }
+    public Length RemainingPackableHeight { get; set; }
+    public List<UnpackedPosition<TItem>> UnpackedPositions { get; }
+
+    public IReadOnlyList<PackablePosition<TItem>> CollectUnpackedPositions()
+    {
+        return
+        [
+            .. UnpackedPositions
+                .Where(x => x.Quantity > 0)
+                .Select(x => new PackablePosition<TItem>(x.Item, x.Quantity)),
+        ];
+    }
+}
+
+internal struct UnpackedPosition<TItem>
+{
+    public TItem Item;
+    public int Quantity;
+}

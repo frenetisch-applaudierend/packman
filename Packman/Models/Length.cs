@@ -2,6 +2,8 @@ namespace Packman;
 
 public readonly record struct Length(int Millimeters)
 {
+    public static Length Zero => new(0);
+
     public static Length FromMillimeters(int millimeters) => new(millimeters);
 
     public static Length FromCentimeters(double centimeters) => new((int)(centimeters * 10));
@@ -28,5 +30,15 @@ public readonly record struct Length(int Millimeters)
     public static bool operator >=(Length left, Length right)
     {
         return left.Millimeters >= right.Millimeters;
+    }
+
+    public static Length operator +(Length left, Length right)
+    {
+        return new(left.Millimeters + right.Millimeters);
+    }
+
+    public static Length operator -(Length left, Length right)
+    {
+        return new(left.Millimeters - right.Millimeters);
     }
 }
