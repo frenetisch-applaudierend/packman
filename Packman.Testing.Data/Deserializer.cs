@@ -34,8 +34,8 @@ internal static class Deserializer
     private static PackablePosition<TestItem> ToPackablePosition(ItemData itemData)
     {
         return new PackablePosition<TestItem>(
-            item: new TestItem(Id: itemData.Id, Dimensions: ToDimensions(itemData.Dimensions)),
-            quantity: itemData.Quantity
+            Item: new TestItem(Id: itemData.Id, Dimensions: ToDimensions(itemData.Dimensions)),
+            Quantity: itemData.Quantity
         );
     }
 

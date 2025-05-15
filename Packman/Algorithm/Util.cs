@@ -1,4 +1,4 @@
-namespace Packman.Algorithm;
+namespace Packman;
 
 internal static class DimensionExtensions
 {

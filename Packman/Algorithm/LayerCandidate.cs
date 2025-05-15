@@ -1,4 +1,4 @@
-namespace Packman.Algorithm;
+namespace Packman;
 
 internal sealed record LayerCandidate(Length Height, int Score)
 {
@@ -22,7 +22,8 @@ internal sealed record LayerCandidate(Length Height, int Score)
     )
         where TItem : IItem
     {
-        return FindAll(positions, containerDimensions).FirstOrDefault(new LayerCandidate(Length.Zero, int.MaxValue));
+        return FindAll(positions, containerDimensions)
+            .FirstOrDefault(new LayerCandidate(Length.Zero, int.MaxValue));
     }
 
     private static bool Fits(Dimensions itemDimensions, Dimensions containerDimensions)

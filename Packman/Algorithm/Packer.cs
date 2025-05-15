@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Packman.Algorithm;
 
 namespace Packman;
 
@@ -39,7 +38,7 @@ public static partial class Packer
         List<PackedItem<TItem>> packedItems = [];
 
         while (
-            iteration.RemainingPackableHeight > Length.Zero
+            iteration.RemainingContainerDimensions.Height > Length.Zero
             && PackLayer(iteration) is Layer<TItem> layer
         )
         {
@@ -47,15 +46,15 @@ public static partial class Packer
 
             iteration.RemainingPackableHeight -= layer.Height;
             iteration.CurrentLayerHeight = LayerCandidate
-                .FindNext(iteration.UnpackedPositions)
+                .FindBest(iteration.UnpackedPositions, iteration.RemainingContainerDimensions)
                 .Height;
         }
 
         return new PackingResult<TItem, TContainer>(
-            container: iteration.Container,
-            containerOrientation: iteration.ContainerOrientation,
-            packedItems: packedItems,
-            unpackedPositions: iteration.CollectUnpackedPositions()
+            Container: iteration.Container,
+            ContainerOrientation: iteration.ContainerOrientation,
+            PackedItems: packedItems,
+            UnpackedPositions: iteration.CollectUnpackedPositions()
         );
     }
 

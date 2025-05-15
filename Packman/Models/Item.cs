@@ -1,5 +1,3 @@
-using System;
-
 namespace Packman;
 
 public interface IItem

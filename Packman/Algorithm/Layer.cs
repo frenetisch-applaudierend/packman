@@ -1,6 +1,4 @@
-using System;
-
-namespace Packman.Algorithm;
+namespace Packman;
 
 internal sealed class Layer<TItem>
 {

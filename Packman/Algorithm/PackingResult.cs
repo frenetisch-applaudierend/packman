@@ -1,32 +1,14 @@
-using Packman.Models;
-
 namespace Packman;
 
-public sealed record PackingResult<TItem, TContainer>
+public sealed record PackingResult<TItem, TContainer>(
+        TContainer Container,
+        Dimensions ContainerOrientation,
+        IReadOnlyList<PackedItem<TItem>> PackedItems,
+        IReadOnlyList<PackablePosition<TItem>> UnpackedPositions
+    )
     where TContainer : IContainer
     where TItem : IItem
 {
-    internal PackingResult(
-        TContainer container,
-        Dimensions containerOrientation,
-        IReadOnlyList<PackedItem<TItem>> packedItems,
-        IReadOnlyList<PackablePosition<TItem>> unpackedPositions
-    )
-    {
-        Container = container;
-        ContainerOrientation = containerOrientation;
-        PackedItems = packedItems;
-        UnpackedPositions = unpackedPositions;
-    }
-
-    public TContainer Container { get; }
-
-    public Dimensions ContainerOrientation { get; }
-
-    public IReadOnlyList<PackedItem<TItem>> PackedItems { get; }
-
-    public IReadOnlyList<PackablePosition<TItem>> UnpackedPositions { get; }
-
     public bool Equals(PackingResult<TItem, TContainer>? other)
     {
         if (other is null)
@@ -35,13 +17,14 @@ public sealed record PackingResult<TItem, TContainer>
             return true;
 
         return Container.Equals(other.Container)
+            && ContainerOrientation.Equals(other.ContainerOrientation)
             && PackedItems.SequenceEqual(other.PackedItems)
             && UnpackedPositions.SequenceEqual(other.UnpackedPositions);
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Container, PackedItems, UnpackedPositions);
+        return HashCode.Combine(Container, ContainerOrientation, PackedItems, UnpackedPositions);
     }
 }
 
