@@ -3,7 +3,7 @@ using Shouldly;
 
 namespace Packman.Testing.ReferenceTests;
 
-public class ReferenceTests
+public class KnownSolutionTests
 {
     [Theory]
     [MemberData(nameof(GetTestCases))]
