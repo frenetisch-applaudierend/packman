@@ -27,4 +27,7 @@
     <ProjectReference Include="..\Packman.Testing.Data\Packman.Testing.Data.csproj" />
     <ProjectReference Include="..\Packman\Packman.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Complete.json" />
+  </ItemGroup>
 </Project>

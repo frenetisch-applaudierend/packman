@@ -6,11 +6,12 @@ namespace Packman.Testing.ReferenceTests;
 public class KnownSolutionTests
 {
     [Theory]
-    [MemberData(nameof(GetTestCases))]
+    [MemberData(nameof(CompleteTestCases))]
     public void TestEbAfitPacking(TestCaseDescription testCase)
     {
         // Act
-        var result = Packer.Pack(testCase.Positions, [testCase.Container]).Single();
+        var result = Packer.Pack(testCase.Positions, testCase.Container);
+
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
@@ -20,7 +21,7 @@ public class KnownSolutionTests
     }
 
     [Theory]
-    [MemberData(nameof(GetTestCases))]
+    [MemberData(nameof(CompleteTestCases))]
     public void TestLegacyPacking(TestCaseDescription testCase)
     {
         // Act
@@ -33,9 +34,13 @@ public class KnownSolutionTests
         //result.PackedItemsVolumeFactor().ShouldBe(testCase.ExpectedResults.PackedItemsVolumeFactor);
     }
 
-    public static IEnumerable<object[]> GetTestCases()
+    public static IEnumerable<object[]> CompleteTestCases()
     {
-        var testCases = DataSets.GetTestCases();
+        using var stream = typeof(KnownSolutionTests).Assembly.GetManifestResourceStream(
+            "Packman.Testing.ReferenceTests.Data.Complete.json"
+        )!;
+
+        var testCases = TestCaseDescription.LoadFromStream(stream);
         return testCases.Select(testCase => new object[] { testCase });
     }
 }

@@ -1,11 +1,11 @@
 namespace Packman;
 
 public sealed record PackingResult<TItem, TContainer>(
-        TContainer Container,
-        Dimensions ContainerOrientation,
-        IReadOnlyList<PackedItem<TItem>> PackedItems,
-        IReadOnlyList<PackablePosition<TItem>> UnpackedPositions
-    )
+    TContainer Container,
+    Dimensions ContainerOrientation,
+    IReadOnlyList<PackedItem<TItem>> PackedItems,
+    IReadOnlyList<PackablePosition<TItem>> UnpackedPositions
+)
     where TContainer : IContainer
     where TItem : IItem
 {

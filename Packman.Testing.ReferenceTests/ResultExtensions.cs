@@ -7,11 +7,11 @@ internal static class ResultExtensions
     )
         where TItem : IItem
         where TContainer : IContainer =>
-        result.Positions.Sum(p => p.PackedQuantity + p.UnpackedQuantity);
+        result.PackedItems.Count + result.UnpackedPositions.Sum(p => p.Quantity);
 
     public static int PackedItemsCount<TItem, TContainer>(
         this PackingResult<TItem, TContainer> result
     )
         where TItem : IItem
-        where TContainer : IContainer => result.Positions.Sum(p => p.PackedQuantity);
+        where TContainer : IContainer => result.PackedItems.Count;
 }

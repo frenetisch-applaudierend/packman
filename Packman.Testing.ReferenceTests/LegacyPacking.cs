@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CromulentBisgetti.ContainerPacking;
 using CromulentBisgetti.ContainerPacking.Algorithms;
 using Packman.Testing.Data;
@@ -52,33 +53,43 @@ public static class LegacyPacker
     )
     {
         var algResult = result.AlgorithmPackingResults.Single();
-        var packedPositions = algResult.PackedItems.Select(MapPackedResultPosition).ToList();
-        var unpackedPositions = algResult.UnpackedItems.Select(MapUnpackedResultPosition).ToList();
-
-        var positions = MergePositions(packedPositions.Concat(unpackedPositions));
+        var packedItems = algResult.PackedItems.Select(MapPackedItem).ToList();
+        var unpackedPositions = algResult.UnpackedItems.Select(MapPackablePosition).ToList();
 
         return new PackingResult<TestItem, TestContainer>(
-            containers[result.ContainerID],
-            positions
+            Container: containers[result.ContainerID],
+            ContainerOrientation: default,
+            PackedItems: packedItems,
+            UnpackedPositions: unpackedPositions
         );
     }
 
-    private static PackingResultPosition<TestItem> MapPackedResultPosition(Entities.Item item)
+    private static PackedItem<TestItem> MapPackedItem(Entities.Item item)
     {
-        return new PackingResultPosition<TestItem>(
+        Debug.Assert(item.IsPacked, "Item should be packed");
+        Debug.Assert(item.Quantity == 1, "Item should be packed in a single position");
+
+        var location = new Location(
+            X: MapLength(item.CoordX),
+            Y: MapLength(item.CoordY),
+            Z: MapLength(item.CoordZ)
+        );
+        var dimensions = new Dimensions(
+            Width: MapLength(item.PackDimX),
+            Height: MapLength(item.PackDimY),
+            Depth: MapLength(item.PackDimZ)
+        );
+
+        return new PackedItem<TestItem>(
             Item: MapResultItem(item),
-            PackedQuantity: item.Quantity,
-            UnpackedQuantity: 0
+            Location: location,
+            Dimensions: dimensions
         );
     }
 
-    private static PackingResultPosition<TestItem> MapUnpackedResultPosition(Entities.Item item)
+    private static PackablePosition<TestItem> MapPackablePosition(Entities.Item item)
     {
-        return new PackingResultPosition<TestItem>(
-            Item: MapResultItem(item),
-            PackedQuantity: 0,
-            UnpackedQuantity: item.Quantity
-        );
+        return new PackablePosition<TestItem>(Item: MapResultItem(item), Quantity: item.Quantity);
     }
 
     private static TestItem MapResultItem(Entities.Item item)
@@ -93,32 +104,13 @@ public static class LegacyPacker
         );
     }
 
-    private static IReadOnlyCollection<PackingResultPosition<TestItem>> MergePositions(
-        IEnumerable<PackingResultPosition<TestItem>> positions
-    )
-    {
-        var mergedPositionsByItem = new Dictionary<TestItem, PackingResultPosition<TestItem>>();
-
-        foreach (var position in positions)
-        {
-            if (mergedPositionsByItem.TryAdd(position.Item, position))
-            {
-                continue;
-            }
-
-            var existingPosition = mergedPositionsByItem[position.Item];
-            mergedPositionsByItem[position.Item] = existingPosition with
-            {
-                PackedQuantity = existingPosition.PackedQuantity + position.PackedQuantity,
-                UnpackedQuantity = existingPosition.UnpackedQuantity + position.UnpackedQuantity,
-            };
-        }
-
-        return mergedPositionsByItem.Values;
-    }
-
     private static decimal MapLength(Length length)
     {
         return length.Millimeters / 1000.0m;
+    }
+
+    private static Length MapLength(decimal length)
+    {
+        return Length.FromMeters((double)length);
     }
 }

@@ -2,9 +2,9 @@ using System.Diagnostics;
 
 namespace Packman;
 
-public static partial class Packer
+public static class Packer
 {
-    public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
+    public static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         IComparer<PackingResult<TItem, TContainer>>? resultComparer = null

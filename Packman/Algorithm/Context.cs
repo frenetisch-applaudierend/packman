@@ -55,7 +55,11 @@ internal sealed class IterationContext<TItem, TContainer>(
     public Dimensions ContainerOrientation { get; } = containerOrientation;
     public Length CurrentLayerHeight { get; set; } = initialLayerHeight;
     public Length RemainingPackableHeight { get; set; } = containerOrientation.Height;
-    public Dimensions RemainingContainerDimensions => ContainerOrientation with { Height = RemainingPackableHeight };
+    public Dimensions RemainingContainerDimensions =>
+        ContainerOrientation with
+        {
+            Height = RemainingPackableHeight,
+        };
     public List<UnpackedPosition<TItem>> UnpackedPositions { get; } = unpackedPositions;
 
     public IReadOnlyList<PackablePosition<TItem>> CollectUnpackedPositions()

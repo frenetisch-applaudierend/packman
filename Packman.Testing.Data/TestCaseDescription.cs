@@ -7,6 +7,11 @@ public sealed record TestCaseDescription(
     TestCaseResult ExpectedResults
 )
 {
+    public static IReadOnlyList<TestCaseDescription> LoadFromStream(Stream stream)
+    {
+        return Deserializer.DeserializeTestCases(stream);
+    }
+    
     public override string ToString() => Id;
 }
 

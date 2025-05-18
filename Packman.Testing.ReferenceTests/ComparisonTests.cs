@@ -29,7 +29,7 @@ public class ComparisonTests
         var positions = new List<PackablePosition<TestItem>> { new(item, 1000) };
 
         // // Act
-        var result = Packer.Pack(positions, [container]).Single();
+        var result = Packer.Pack(positions, container);
         var legacyResult = LegacyPacker.Pack(positions, [container]).Single();
 
         // // Assert

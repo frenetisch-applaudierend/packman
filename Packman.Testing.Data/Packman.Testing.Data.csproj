@@ -7,7 +7,4 @@
   <ItemGroup>
     <ProjectReference Include="..\Packman\Packman.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Data\Complete.json" />
-  </ItemGroup>
 </Project>

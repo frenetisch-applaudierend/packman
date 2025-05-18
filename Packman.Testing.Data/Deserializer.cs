@@ -4,7 +4,7 @@ namespace Packman.Testing.Data;
 
 internal static class Deserializer
 {
-    public static IEnumerable<TestCaseDescription> DeserializeTestCases(Stream stream)
+    public static IReadOnlyList<TestCaseDescription> DeserializeTestCases(Stream stream)
     {
         var testCases =
             JsonSerializer.Deserialize<IEnumerable<TestCaseDescriptionData>>(stream) ?? [];
