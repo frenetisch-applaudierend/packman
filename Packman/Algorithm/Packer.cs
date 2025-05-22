@@ -66,6 +66,10 @@ public static class Packer
     {
         var layer = new Layer<TItem>(iteration.CurrentLayerHeight);
 
+        // Find next gap
+        // Find and add best item to fill the gap
+        // If no item fits, the gap is ignored
+
         throw new NotImplementedException();
     }
 }

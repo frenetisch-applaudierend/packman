@@ -8,3 +8,5 @@ internal sealed class Layer<TItem>(Length height)
     public IReadOnlyList<PackedItem<TItem>> PackedItems => packedItems;
     public Length Height { get; } = height;
 }
+
+internal readonly record struct Gap(Dimensions Dimensions, Length MaxDepth, Length MaxHeight);
