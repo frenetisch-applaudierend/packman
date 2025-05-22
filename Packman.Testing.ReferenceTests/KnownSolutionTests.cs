@@ -12,7 +12,6 @@ public class KnownSolutionTests
         // Act
         var result = Packer.Pack(testCase.Positions, testCase.Container);
 
-
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
         result.PackedItemsCount().ShouldBe(testCase.ExpectedResults.PackedItems);

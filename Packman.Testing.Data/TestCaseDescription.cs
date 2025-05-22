@@ -11,7 +11,7 @@ public sealed record TestCaseDescription(
     {
         return Deserializer.DeserializeTestCases(stream);
     }
-    
+
     public override string ToString() => Id;
 }
 

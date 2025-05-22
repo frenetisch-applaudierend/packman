@@ -3,26 +3,26 @@ namespace Packman;
 internal sealed record LayerCandidate(Length Height, int Score)
 {
     public static IEnumerable<LayerCandidate> FindAll<TItem>(
-        IReadOnlyCollection<UnpackedPosition<TItem>> positions,
+        UnpackedItems<TItem> unpackedItems,
         Dimensions containerDimensions
     )
         where TItem : IItem
     {
-        return positions
-            .SelectMany(pos => FittingOrientations(pos.Item.Dimensions, containerDimensions))
+        return unpackedItems.Items
+            .SelectMany(item => FittingOrientations(item.Dimensions, containerDimensions))
             .Select(dim => dim.Height)
             .Distinct()
-            .Select(height => new LayerCandidate(height, CandidateScore(height, positions)))
+            .Select(height => new LayerCandidate(height, CandidateScore(height, unpackedItems)))
             .OrderBy(c => c.Score);
     }
 
     public static LayerCandidate FindBest<TItem>(
-        IReadOnlyCollection<UnpackedPosition<TItem>> positions,
+        UnpackedItems<TItem> unpackedItems,
         Dimensions containerDimensions
     )
         where TItem : IItem
     {
-        return FindAll(positions, containerDimensions)
+        return FindAll(unpackedItems, containerDimensions)
             .FirstOrDefault(new LayerCandidate(Length.Zero, int.MaxValue));
     }
 
@@ -51,22 +51,19 @@ internal sealed record LayerCandidate(Length Height, int Score)
 
     private static int CandidateScore<TItem>(
         Length candidateHeight,
-        IReadOnlyCollection<UnpackedPosition<TItem>> positions
+        UnpackedItems<TItem> unpackedItems
     )
         where TItem : IItem
     {
-        return positions.Sum(pos => PositionScore(pos, candidateHeight));
+        return unpackedItems.Items.Sum(item => ItemScore(item, candidateHeight));
     }
 
-    private static int PositionScore<TItem>(
-        UnpackedPosition<TItem> position,
-        Length candidateHeight
-    )
+    private static int ItemScore<TItem>(TItem item, Length candidateHeight)
         where TItem : IItem
     {
-        var score1 = position.Item.Dimensions.Width.DifferenceTo(candidateHeight);
-        var score2 = position.Item.Dimensions.Height.DifferenceTo(candidateHeight);
-        var score3 = position.Item.Dimensions.Depth.DifferenceTo(candidateHeight);
+        var score1 = item.Dimensions.Width.DifferenceTo(candidateHeight);
+        var score2 = item.Dimensions.Height.DifferenceTo(candidateHeight);
+        var score3 = item.Dimensions.Depth.DifferenceTo(candidateHeight);
 
         return Math.Min(score1.Millimeters, Math.Min(score2.Millimeters, score3.Millimeters));
     }

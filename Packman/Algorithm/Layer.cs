@@ -1,8 +1,10 @@
 namespace Packman;
 
-internal sealed class Layer<TItem>
+internal sealed class Layer<TItem>(Length height)
+    where TItem : IItem
 {
-    public IReadOnlyList<PackedItem<TItem>> PackedItems { get; }
+    private readonly List<PackedItem<TItem>> packedItems = [];
 
-    public Length Height { get; }
+    public IReadOnlyList<PackedItem<TItem>> PackedItems => packedItems;
+    public Length Height { get; } = height;
 }

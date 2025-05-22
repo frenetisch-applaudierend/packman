@@ -30,7 +30,7 @@ public static class Packer
     }
 
     private static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
-        IterationContext<TItem, TContainer> iteration
+        Iteration<TItem, TContainer> iteration
     )
         where TItem : IItem
         where TContainer : IContainer
@@ -39,14 +39,16 @@ public static class Packer
 
         while (
             iteration.RemainingContainerDimensions.Height > Length.Zero
-            && PackLayer(iteration) is Layer<TItem> layer
+            && iteration.UnpackedItems.Count > 0
         )
         {
+            var layer = PackLayer(iteration);
+
             packedItems.AddRange(layer.PackedItems);
 
             iteration.RemainingPackableHeight -= layer.Height;
             iteration.CurrentLayerHeight = LayerCandidate
-                .FindBest(iteration.UnpackedPositions, iteration.RemainingContainerDimensions)
+                .FindBest(iteration.UnpackedItems, iteration.RemainingContainerDimensions)
                 .Height;
         }
 
@@ -54,16 +56,16 @@ public static class Packer
             Container: iteration.Container,
             ContainerOrientation: iteration.ContainerOrientation,
             PackedItems: packedItems,
-            UnpackedPositions: iteration.CollectUnpackedPositions()
+            UnpackedPositions: iteration.UnpackedItems.CollectPackablePositions()
         );
     }
 
-    private static Layer<TItem>? PackLayer<TItem, TContainer>(
-        IterationContext<TItem, TContainer> iteration
-    )
+    private static Layer<TItem> PackLayer<TItem, TContainer>(Iteration<TItem, TContainer> iteration)
         where TItem : IItem
         where TContainer : IContainer
     {
+        var layer = new Layer<TItem>(iteration.CurrentLayerHeight);
+
         throw new NotImplementedException();
     }
 }
