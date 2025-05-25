@@ -49,13 +49,13 @@ public static class Packer
             var remainingContainerDimensions = iteration.ContainerOrientation.With(
                 height: remainingPackableHeight
             );
-            var layer = PackLayer(
+            var packedItemsInLayer = PackLayer(
                 remainingContainerDimensions: remainingContainerDimensions,
                 layerHeight: currentLayerHeight,
                 unpackedItems: unpackedItems
             );
 
-            packedItems.AddRange(layer.PackedItems);
+            packedItems.AddRange(packedItemsInLayer);
 
             remainingPackableHeight -= currentLayerHeight;
             currentLayerHeight = LayerCandidate
@@ -71,7 +71,7 @@ public static class Packer
         );
     }
 
-    private static Layer<TItem> PackLayer<TItem>(
+    private static IEnumerable<PackedItem<TItem>> PackLayer<TItem>(
         Dimensions remainingContainerDimensions,
         Length layerHeight,
         UnpackedItems<TItem> unpackedItems

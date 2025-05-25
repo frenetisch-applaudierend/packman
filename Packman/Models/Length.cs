@@ -1,7 +1,15 @@
 namespace Packman;
 
-public readonly record struct Length(int Millimeters)
+public readonly record struct Length : IComparable<Length>
 {
+    private Length(int millimeters)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(millimeters);
+        Millimeters = millimeters;
+    }
+
+    public int Millimeters { get; }
+
     public static Length Zero => new(0);
 
     public static Length FromMillimeters(int millimeters) => new(millimeters);
@@ -11,6 +19,11 @@ public readonly record struct Length(int Millimeters)
     public static Length FromMeters(double meters) => new((int)(meters * 1000));
 
     public Length DifferenceTo(Length other) => new(Math.Abs(Millimeters - other.Millimeters));
+
+    public int CompareTo(Length other)
+    {
+        return Millimeters.CompareTo(other.Millimeters);
+    }
 
     public static Length Min(Length left, Length right) =>
         new(Math.Min(left.Millimeters, right.Millimeters));
@@ -45,6 +58,8 @@ public readonly record struct Length(int Millimeters)
 
     public static Length operator -(Length left, Length right)
     {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(right, left);
+
         return new(left.Millimeters - right.Millimeters);
     }
 }

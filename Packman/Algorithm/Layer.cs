@@ -5,19 +5,28 @@ namespace Packman;
 internal sealed class Layer<TItem>
     where TItem : IItem
 {
-    private readonly List<PackedItem<TItem>> packedItems = [];
+    private readonly Length yOffset;
+    private readonly Length remainingContainerHeight;
     private readonly LinkedList<GapOffset> gapOffsets = [];
 
-    public Layer(Dimensions dimensions, Length remainingContainerHeight)
+    public static Layer<TItem> Create(Dimensions containerDimensions, Length yOffset, Length height)
+    {
+        var dimensions = containerDimensions.With(height: height);
+        var remainingContainerHeight = containerDimensions.Height - yOffset;
+
+        return new Layer<TItem>(dimensions, yOffset, remainingContainerHeight);
+    }
+
+    private Layer(Dimensions dimensions, Length yOffset, Length remainingContainerHeight)
     {
         Dimensions = dimensions;
-        RemainingContainerHeight = remainingContainerHeight;
+        this.yOffset = yOffset;
+        this.remainingContainerHeight = remainingContainerHeight;
+
         gapOffsets.AddFirst(new GapOffset(X: Length.Zero, Z: Length.Zero));
     }
 
-    public IReadOnlyList<PackedItem<TItem>> PackedItems => packedItems;
     public Dimensions Dimensions { get; }
-    public Length RemainingContainerHeight { get; }
 
     public Gap? FindBestGap()
     {
@@ -36,6 +45,11 @@ internal sealed class Layer<TItem>
             candidateOffsetNode = candidateOffsetNode.Next;
         }
 
+        if (bestOffsetNode.Value.Z == Dimensions.Depth)
+        {
+            return null;
+        }
+
         var nextOffsetX = bestOffsetNode.Next?.Value.X ?? Dimensions.Width;
         var prevOffsetZ = bestOffsetNode.Previous?.Value.Z ?? Dimensions.Depth;
         var nextOffsetZ = bestOffsetNode.Next?.Value.Z ?? Dimensions.Depth;
@@ -49,11 +63,11 @@ internal sealed class Layer<TItem>
             offsetNode: bestOffsetNode,
             dimensions: new Dimensions(Width: gapWidth, Height: Dimensions.Height, Depth: gapDepth),
             maxDepth: Dimensions.Depth - gapOffsetZ,
-            maxHeight: RemainingContainerHeight
+            maxHeight: remainingContainerHeight
         );
     }
 
-    public void PackItemIntoGap(Gap gap, TItem item, Dimensions orientation)
+    public PackedItem<TItem> PackItemIntoGap(Gap gap, TItem item, Dimensions orientation)
     {
         var linkedGap = LinkedGap.CheckAndConvert(gap, gapOffsets);
 
@@ -62,9 +76,11 @@ internal sealed class Layer<TItem>
             linkedGap.OffsetNode.Value.Z + orientation.Depth
         );
 
+        LinkedListNode<GapOffset> newNode;
+
         if (orientation.Width < gap.Dimensions.Width)
         {
-            gapOffsets.AddBefore(linkedGap.OffsetNode, newGapOffset);
+            newNode = gapOffsets.AddBefore(linkedGap.OffsetNode, newGapOffset);
             linkedGap.OffsetNode.Value = new GapOffset(
                 X: linkedGap.OffsetNode.Value.X + orientation.Width,
                 Z: linkedGap.OffsetNode.Value.Z
@@ -75,7 +91,12 @@ internal sealed class Layer<TItem>
             Debug.Assert(orientation.Width == gap.Dimensions.Width);
 
             linkedGap.OffsetNode.Value = newGapOffset;
+            newNode = linkedGap.OffsetNode;
         }
+
+        MergeWithNeighboursIfPossible(newNode);
+
+        return default!;
     }
 
     public void IgnoreGap(Gap gap)
@@ -83,6 +104,19 @@ internal sealed class Layer<TItem>
         var linkedGap = LinkedGap.CheckAndConvert(gap, gapOffsets);
 
         throw new NotImplementedException();
+    }
+
+    private void MergeWithNeighboursIfPossible(LinkedListNode<GapOffset> node)
+    {
+        if (node.Next is { Value.Z: { } nextZ } && nextZ == node.Value.Z)
+        {
+            gapOffsets.Remove(node.Next);
+        }
+
+        if (node.Previous is { Value.Z: { } prevZ } && prevZ == node.Value.Z)
+        {
+            gapOffsets.Remove(node);
+        }
     }
 
     public abstract class Gap(Dimensions dimensions, Length maxDepth, Length maxHeight)
