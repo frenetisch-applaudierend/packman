@@ -4,12 +4,12 @@ internal sealed record LayerCandidate(Length Height, int Score)
 {
     public static IEnumerable<LayerCandidate> FindAll<TItem>(
         IReadOnlyCollection<TItem> items,
-        Dimensions containerDimensions
+        Dimensions availableDimensions
     )
         where TItem : IItem
     {
         return items
-            .SelectMany(item => FittingOrientations(item.Dimensions, containerDimensions))
+            .SelectMany(item => FittingOrientations(item.Dimensions, availableDimensions))
             .Select(dim => dim.Height)
             .Distinct()
             .Select(height => new LayerCandidate(height, CandidateScore(height, items)))
@@ -18,11 +18,11 @@ internal sealed record LayerCandidate(Length Height, int Score)
 
     public static LayerCandidate FindBest<TItem>(
         IReadOnlyCollection<TItem> items,
-        Dimensions containerDimensions
+        Dimensions availableDimensions
     )
         where TItem : IItem
     {
-        return FindAll(items, containerDimensions)
+        return FindAll(items, availableDimensions)
             .FirstOrDefault(new LayerCandidate(Length.Zero, int.MaxValue));
     }
 

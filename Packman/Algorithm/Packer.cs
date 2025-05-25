@@ -7,7 +7,8 @@ public static class Packer
     public static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
-        IComparer<PackingResult<TItem, TContainer>>? resultComparer = null
+        IComparer<PackingResult<TItem, TContainer>>? resultComparer = null,
+        CancellationToken cancellationToken = default
     )
         where TItem : IItem
         where TContainer : IContainer
@@ -18,9 +19,11 @@ public static class Packer
 
         foreach (var iteration in Iteration.GenerateAll(positions, container))
         {
-            var iterationResult = Pack(iteration, positions, container);
+            cancellationToken.ThrowIfCancellationRequested();
 
-            if (resultComparer.Compare(iterationResult, bestResult) < 0)
+            var iterationResult = Pack(iteration, positions, container, cancellationToken);
+
+            if (bestResult is null || resultComparer.Compare(iterationResult, bestResult) < 0)
             {
                 bestResult = iterationResult;
             }
@@ -33,33 +36,43 @@ public static class Packer
     private static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
         Iteration iteration,
         IReadOnlyCollection<PackablePosition<TItem>> positions,
-        TContainer container
+        TContainer container,
+        CancellationToken cancellationToken
     )
         where TItem : IItem
         where TContainer : IContainer
     {
-        var remainingPackableHeight = iteration.ContainerOrientation.Height;
+        var layerYOffset = Length.Zero;
         var unpackedItems = new UnpackedItems<TItem>(positions);
         var packedItems = new List<PackedItem<TItem>>();
 
-        var currentLayerHeight = iteration.InitialLayerHeight;
+        var proposedLayerHeight = iteration.InitialLayerHeight;
 
-        while (remainingPackableHeight > Length.Zero && unpackedItems.Count > 0)
+        while (
+            layerYOffset < iteration.ContainerOrientation.Height
+            && proposedLayerHeight > Length.Zero
+            && unpackedItems.Count > 0
+        )
         {
-            var remainingContainerDimensions = iteration.ContainerOrientation.With(
-                height: remainingPackableHeight
-            );
-            var packedItemsInLayer = PackLayer(
-                remainingContainerDimensions: remainingContainerDimensions,
-                layerHeight: currentLayerHeight,
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var (packedItemsInLayer, actualLayerHeight) = PackLayer(
+                containerDimensions: iteration.ContainerOrientation,
+                layerYOffset: layerYOffset,
+                layerHeight: proposedLayerHeight,
                 unpackedItems: unpackedItems
             );
 
             packedItems.AddRange(packedItemsInLayer);
 
-            remainingPackableHeight -= currentLayerHeight;
-            currentLayerHeight = LayerCandidate
-                .FindBest([.. unpackedItems.Items], remainingContainerDimensions)
+            layerYOffset += actualLayerHeight;
+            proposedLayerHeight = LayerCandidate
+                .FindBest(
+                    items: [.. unpackedItems.Items],
+                    availableDimensions: iteration.ContainerOrientation.With(
+                        height: iteration.ContainerOrientation.Height - layerYOffset
+                    )
+                )
                 .Height;
         }
 
@@ -71,22 +84,37 @@ public static class Packer
         );
     }
 
-    private static IEnumerable<PackedItem<TItem>> PackLayer<TItem>(
-        Dimensions remainingContainerDimensions,
+    private static (IReadOnlyList<PackedItem<TItem>>, Length) PackLayer<TItem>(
+        Dimensions containerDimensions,
+        Length layerYOffset,
         Length layerHeight,
         UnpackedItems<TItem> unpackedItems
     )
         where TItem : IItem
     {
-        // var layer = new Layer<TItem>(dimensions: iteration.ContainerOrientation.With(height: iteration.), iteration.RemainingPackableHeight);
+        var layer = Layer<TItem>.Create(
+            containerDimensions: containerDimensions,
+            yOffset: layerYOffset,
+            height: layerHeight
+        );
 
-        // while (layer.FindNextGap(iteration.RemainingContainerDimensions) is { } gap)
-        // {
-        //     // Find and add best item to fill the gap
-        //     // If no item fits, the gap is ignored
-        // }
+        var packedItems = new List<PackedItem<TItem>>();
+        var actualLayerHeight = layerHeight;
 
-        throw new NotImplementedException();
+        while (layer.FindBestGap() is { } gap)
+        {
+            if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
+            {
+                packedItems.Add(layer.PackItemIntoGap(gap, item));
+                actualLayerHeight = Length.Max(actualLayerHeight, item.Orientation.Height);
+            }
+            else
+            {
+                layer.IgnoreGap(gap);
+            }
+        }
+
+        return (packedItems, actualLayerHeight);
     }
 }
 

@@ -275,7 +275,7 @@ public class LayerShould
         var gap = layer.FindBestGap()!;
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
 
-        var packedItem = layer.PackItemIntoGap(gap, item, item.Dimensions);
+        var packedItem = layer.PackItemIntoGap(gap, new RotatedItem<Item>(item, item.Dimensions));
 
         packedItem.ShouldBe(
             new PackedItem<Item>(Item: item, Location: Location.Zero, Dimensions: item.Dimensions)
@@ -316,7 +316,10 @@ public class LayerShould
             Height: layer.Dimensions.Height,
             Depth: 10.cm()
         );
-        var packedItem = layer.PackItemIntoGap(gap: gap, item: item, orientation: orientation);
+        var packedItem = layer.PackItemIntoGap(
+            gap: gap,
+            item: new RotatedItem<Item>(item, orientation)
+        );
 
         packedItem.ShouldBe(
             new PackedItem<Item>(
@@ -368,6 +371,108 @@ public class LayerShould
             );
     }
 
+    [Fact]
+    public void MergeGapsIfCenterGapWasIgnored()
+    {
+        var layer = Layer<Item>.Create(
+            containerDimensions: ContainerDimensions,
+            yOffset: 0.cm(),
+            height: 10.cm()
+        );
+
+        AddPackedItem(layer, width: 30.cm(), depth: 100.cm());
+        AddPackedItem(layer, width: 40.cm(), depth: 50.cm());
+        AddPackedItem(layer, width: 30.cm(), depth: 100.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // │       ┊       ┊       │
+        // ├───────┐       ┌───────┤
+        // │///////│       │///////│
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Expected: Gap 2
+
+        var gap = layer.FindBestGap()!;
+        layer.IgnoreGap(gap);
+
+        layer
+            .FindBestGap()
+            .ShouldMatch(
+                new ExpectedGap(
+                    dimensions: new Dimensions(Width: 100.cm(), Height: 10.cm(), Depth: 100.cm()),
+                    maxDepth: 100.cm(),
+                    maxHeight: ContainerDimensions.Height
+                )
+            );
+    }
+
+    [Fact]
+    public void ReportNoMoreGapsAfterIgnoringLastGap()
+    {
+        var layer = Layer<Item>.Create(
+            containerDimensions: ContainerDimensions,
+            yOffset: 0.cm(),
+            height: 10.cm()
+        );
+
+        AddPackedItem(layer, width: 90.cm(), depth: 20.cm());
+        AddPackedItem(layer, width: 10.cm(), depth: 200.cm());
+
+        // Situation
+        //
+        // ┌───────┬───────┐
+        // │   1   │///////│
+        // │       │///////│
+        // │       │///////│
+        // ├───────┤///////│
+        // │///////│///////│
+        // │///////│///////│
+        // └───────┴───────┘
+        //
+        // Expected: Gap 1
+
+        var gap = layer.FindBestGap()!;
+        layer.IgnoreGap(gap);
+
+        layer.FindBestGap().ShouldBeNull();
+    }
+
+    [Fact]
+    public void ReportNoMoreGapsAfterIgnoringLastMergedGap()
+    {
+        var layer = Layer<Item>.Create(
+            containerDimensions: ContainerDimensions,
+            yOffset: 0.cm(),
+            height: 10.cm()
+        );
+
+        AddPackedItem(layer, width: 50.cm(), depth: 100.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 100.cm());
+
+        // Situation
+        //
+        // ┌───────────────┐
+        // │       1       │
+        // │               │
+        // │               │
+        // ├───────┬───────┤
+        // │///////│///////│
+        // │///////│///////│
+        // └───────┴───────┘
+        //
+        // Expected: Gap 1
+
+        var gap = layer.FindBestGap()!;
+        layer.IgnoreGap(gap);
+
+        layer.FindBestGap().ShouldBeNull();
+    }
+
     private static void AddPackedItem(Layer<Item> layer, Length width, Length depth)
     {
         AddPackedItem(layer, MakeItem(width, layer.Dimensions.Height, depth));
@@ -378,7 +483,7 @@ public class LayerShould
         var gap =
             layer.FindBestGap()
             ?? throw new InvalidOperationException("No gap found in the layer.");
-        layer.PackItemIntoGap(gap, item, item.Dimensions);
+        layer.PackItemIntoGap(gap, new RotatedItem<Item>(item, item.Dimensions));
     }
 
     private static Item MakeItem(Length width, Length height, Length depth)

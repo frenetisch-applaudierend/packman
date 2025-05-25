@@ -67,32 +67,31 @@ internal sealed class Layer<TItem>
         );
     }
 
-    public PackedItem<TItem> PackItemIntoGap(Gap gap, TItem item, Dimensions orientation)
+    public PackedItem<TItem> PackItemIntoGap(Gap gap, RotatedItem<TItem> item)
     {
         var linkedGap = (LinkedGap)gap;
 
-        Debug.Assert(orientation.IsOrientationOf(item.Dimensions));
         Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
 
         var newGapOffset = new GapOffset(
             linkedGap.OffsetNode.Value.X,
-            linkedGap.OffsetNode.Value.Z + orientation.Depth
+            linkedGap.OffsetNode.Value.Z + item.Orientation.Depth
         );
         var packedGapOffset = linkedGap.OffsetNode.Value;
 
         LinkedListNode<GapOffset> newNode;
 
-        if (orientation.Width < gap.Dimensions.Width)
+        if (item.Orientation.Width < gap.Dimensions.Width)
         {
             newNode = gapOffsets.AddBefore(linkedGap.OffsetNode, newGapOffset);
             linkedGap.OffsetNode.Value = new GapOffset(
-                X: linkedGap.OffsetNode.Value.X + orientation.Width,
+                X: linkedGap.OffsetNode.Value.X + item.Orientation.Width,
                 Z: linkedGap.OffsetNode.Value.Z
             );
         }
         else
         {
-            Debug.Assert(orientation.Width == gap.Dimensions.Width);
+            Debug.Assert(item.Orientation.Width == gap.Dimensions.Width);
 
             linkedGap.OffsetNode.Value = newGapOffset;
             newNode = linkedGap.OffsetNode;
@@ -101,9 +100,9 @@ internal sealed class Layer<TItem>
         MergeWithNeighboursIfPossible(newNode);
 
         return new PackedItem<TItem>(
-            Item: item,
+            Item: item.Item,
             Location: new Location(X: packedGapOffset.X, Y: yOffset, Z: packedGapOffset.Z),
-            Dimensions: orientation
+            Dimensions: item.Orientation
         );
     }
 
@@ -113,7 +112,13 @@ internal sealed class Layer<TItem>
 
         Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
 
-        gapOffsets.Remove(linkedGap.OffsetNode);
+        var newGapOffset = new GapOffset(
+            linkedGap.OffsetNode.Value.X,
+            linkedGap.OffsetNode.Value.Z + linkedGap.Dimensions.Depth
+        );
+
+        linkedGap.OffsetNode.Value = newGapOffset;
+        MergeWithNeighboursIfPossible(linkedGap.OffsetNode);
     }
 
     private void MergeWithNeighboursIfPossible(LinkedListNode<GapOffset> node)

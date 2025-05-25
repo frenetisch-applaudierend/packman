@@ -171,7 +171,7 @@ internal sealed class UnpackedItems<TItem>
     }
 }
 
-public sealed record RotatedItem<TItem>(TItem Item, Dimensions Orientation)
+internal sealed record RotatedItem<TItem>(TItem Item, Dimensions Orientation)
     where TItem : IItem
 {
     internal static IEnumerable<RotatedItem<TItem>> AllRotationsFor(TItem item)
