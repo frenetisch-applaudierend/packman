@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Packman;
 
 internal sealed class Layer<TItem>
@@ -19,25 +21,61 @@ internal sealed class Layer<TItem>
 
     public Gap? FindBestGap()
     {
-        // var potentialGap = gapOffsets.First();
-        // return new Gap(
-        //     Dimensions: new Dimensions(
-        //         Width: potentialGap.Width,
-        //         Height: Dimensions.Height,
-        //         Depth: potentialGap.Depth
-        //     ),
-        //     MaxDepth: Dimensions.Depth,
-        //     MaxHeight: remainingContainerHeight
-        // );
+        Debug.Assert(gapOffsets.Count > 0);
 
-        throw new NotImplementedException();
+        var bestOffsetNode = gapOffsets.First!;
+        var candidateOffsetNode = bestOffsetNode.Next;
+
+        while (candidateOffsetNode is not null)
+        {
+            if (candidateOffsetNode.Value.Z < bestOffsetNode.Value.Z)
+            {
+                bestOffsetNode = candidateOffsetNode;
+            }
+
+            candidateOffsetNode = candidateOffsetNode.Next;
+        }
+
+        var nextOffsetX = bestOffsetNode.Next?.Value.X ?? Dimensions.Width;
+        var prevOffsetZ = bestOffsetNode.Previous?.Value.Z ?? Dimensions.Depth;
+        var nextOffsetZ = bestOffsetNode.Next?.Value.Z ?? Dimensions.Depth;
+
+        var gapOffsetX = bestOffsetNode.Value.X;
+        var gapOffsetZ = bestOffsetNode.Value.Z;
+        var gapWidth = nextOffsetX - gapOffsetX;
+        var gapDepth = Length.Min(prevOffsetZ, nextOffsetZ) - gapOffsetZ;
+
+        return new LinkedGap(
+            offsetNode: bestOffsetNode,
+            dimensions: new Dimensions(Width: gapWidth, Height: Dimensions.Height, Depth: gapDepth),
+            maxDepth: Dimensions.Depth - gapOffsetZ,
+            maxHeight: RemainingContainerHeight
+        );
     }
 
     public void PackItemIntoGap(Gap gap, TItem item, Dimensions orientation)
     {
         var linkedGap = LinkedGap.CheckAndConvert(gap, gapOffsets);
 
-        throw new NotImplementedException();
+        var newGapOffset = new GapOffset(
+            linkedGap.OffsetNode.Value.X,
+            linkedGap.OffsetNode.Value.Z + orientation.Depth
+        );
+
+        if (orientation.Width < gap.Dimensions.Width)
+        {
+            gapOffsets.AddBefore(linkedGap.OffsetNode, newGapOffset);
+            linkedGap.OffsetNode.Value = new GapOffset(
+                X: linkedGap.OffsetNode.Value.X + orientation.Width,
+                Z: linkedGap.OffsetNode.Value.Z
+            );
+        }
+        else
+        {
+            Debug.Assert(orientation.Width == gap.Dimensions.Width);
+
+            linkedGap.OffsetNode.Value = newGapOffset;
+        }
     }
 
     public void IgnoreGap(Gap gap)

@@ -12,6 +12,12 @@ public readonly record struct Length(int Millimeters)
 
     public Length DifferenceTo(Length other) => new(Math.Abs(Millimeters - other.Millimeters));
 
+    public static Length Min(Length left, Length right) =>
+        new(Math.Min(left.Millimeters, right.Millimeters));
+
+    public static Length Max(Length left, Length right) =>
+        new(Math.Max(left.Millimeters, right.Millimeters));
+
     public static bool operator <(Length left, Length right)
     {
         return left.Millimeters < right.Millimeters;

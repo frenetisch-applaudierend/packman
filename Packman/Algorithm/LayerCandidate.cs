@@ -3,26 +3,26 @@ namespace Packman;
 internal sealed record LayerCandidate(Length Height, int Score)
 {
     public static IEnumerable<LayerCandidate> FindAll<TItem>(
-        UnpackedItems<TItem> unpackedItems,
+        IReadOnlyCollection<TItem> items,
         Dimensions containerDimensions
     )
         where TItem : IItem
     {
-        return unpackedItems.Items
+        return items
             .SelectMany(item => FittingOrientations(item.Dimensions, containerDimensions))
             .Select(dim => dim.Height)
             .Distinct()
-            .Select(height => new LayerCandidate(height, CandidateScore(height, unpackedItems)))
+            .Select(height => new LayerCandidate(height, CandidateScore(height, items)))
             .OrderBy(c => c.Score);
     }
 
     public static LayerCandidate FindBest<TItem>(
-        UnpackedItems<TItem> unpackedItems,
+        IReadOnlyCollection<TItem> items,
         Dimensions containerDimensions
     )
         where TItem : IItem
     {
-        return FindAll(unpackedItems, containerDimensions)
+        return FindAll(items, containerDimensions)
             .FirstOrDefault(new LayerCandidate(Length.Zero, int.MaxValue));
     }
 
@@ -51,11 +51,11 @@ internal sealed record LayerCandidate(Length Height, int Score)
 
     private static int CandidateScore<TItem>(
         Length candidateHeight,
-        UnpackedItems<TItem> unpackedItems
+        IReadOnlyCollection<TItem> items
     )
         where TItem : IItem
     {
-        return unpackedItems.Items.Sum(item => ItemScore(item, candidateHeight));
+        return items.Sum(item => ItemScore(item, candidateHeight));
     }
 
     private static int ItemScore<TItem>(TItem item, Length candidateHeight)

@@ -6,7 +6,8 @@ namespace Packman;
 internal sealed class UnpackedItems<TItem>
     where TItem : IItem
 {
-    // TODO: Check if a bag would be a better data structure
+    // TODO: Check if a bag would be a better data structure,
+    // might allow Items to be IReadOnlyCollection<TItem>
     private readonly List<UnpackedPosition> unpackedPositions;
 
     public UnpackedItems(IEnumerable<PackablePosition<TItem>> packablePositions)
@@ -14,14 +15,10 @@ internal sealed class UnpackedItems<TItem>
         unpackedPositions = [.. packablePositions.Select(UnpackedPosition.From)];
     }
 
-    private UnpackedItems(List<UnpackedPosition> unpackedPositions)
-    {
-        this.unpackedPositions = unpackedPositions;
-    }
-
     public int Count => unpackedPositions.Sum(p => p.Quantity);
 
-    public IEnumerable<TItem> Items => unpackedPositions.Select(x => x.Item);
+    public IEnumerable<TItem> Items =>
+        unpackedPositions.Where(pos => pos.Quantity > 0).Select(pos => pos.Item);
 
     public bool TryPickBestItemFittingGap(
         Layer<TItem>.Gap gap,
@@ -59,12 +56,6 @@ internal sealed class UnpackedItems<TItem>
         ];
     }
 
-    public UnpackedItems<TItem> Clone()
-    {
-        var clonedPositions = unpackedPositions.Select(x => x.Clone()).ToList();
-        return new UnpackedItems<TItem>(clonedPositions);
-    }
-
     private sealed class UnpackedPosition
     {
         public required TItem Item { get; init; }
@@ -73,11 +64,6 @@ internal sealed class UnpackedItems<TItem>
         public static UnpackedPosition From(PackablePosition<TItem> position)
         {
             return new UnpackedPosition { Item = position.Item, Quantity = position.Quantity };
-        }
-
-        public UnpackedPosition Clone()
-        {
-            return new UnpackedPosition { Item = Item, Quantity = Quantity };
         }
     }
 

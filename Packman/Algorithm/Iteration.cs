@@ -1,22 +1,25 @@
 namespace Packman;
 
-internal sealed class Iteration<TItem, TContainer>(
-    TContainer container,
-    Dimensions containerOrientation,
-    Length initialLayerHeight,
-    UnpackedItems<TItem> unpackedItems
-)
-    where TItem : IItem
-    where TContainer : IContainer
+internal sealed record Iteration(Dimensions ContainerOrientation, Length InitialLayerHeight)
 {
-    public TContainer Container { get; } = container;
-    public Dimensions ContainerOrientation { get; } = containerOrientation;
-    public Length InitialLayerHeight { get; } = initialLayerHeight;
-    public Length RemainingPackableHeight { get; set; } = containerOrientation.Height;
-    public Dimensions RemainingContainerDimensions =>
-        ContainerOrientation with
+    public static IEnumerable<Iteration> GenerateAll<TItem, TContainer>(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        var items = positions.Select(p => p.Item).ToList();
+
+        foreach (var containerOrientation in container.Dimensions.UniqueOrientations())
         {
-            Height = RemainingPackableHeight,
-        };
-    public UnpackedItems<TItem> UnpackedItems { get; } = unpackedItems;
+            foreach (var layerCandidate in LayerCandidate.FindAll(items, containerOrientation))
+            {
+                yield return new Iteration(
+                    ContainerOrientation: containerOrientation,
+                    InitialLayerHeight: layerCandidate.Height
+                );
+            }
+        }
+    }
 }
