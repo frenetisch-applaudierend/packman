@@ -113,7 +113,7 @@ internal sealed class Layer<TItem>
 
         Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
 
-        throw new NotImplementedException();
+        gapOffsets.Remove(linkedGap.OffsetNode);
     }
 
     private void MergeWithNeighboursIfPossible(LinkedListNode<GapOffset> node)

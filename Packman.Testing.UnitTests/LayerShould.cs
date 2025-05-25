@@ -5,9 +5,9 @@ namespace Packman.Testing.UnitTests;
 public class LayerShould
 {
     private static readonly Dimensions ContainerDimensions = new(
-        Width: Length.FromMeters(1),
-        Height: Length.FromCentimeters(50),
-        Depth: Length.FromMeters(2)
+        Width: 100.cm(),
+        Height: 50.cm(),
+        Depth: 200.cm()
     );
 
     [Fact]
@@ -15,9 +15,21 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │                       │
+        // │                       │
+        // │           1           │
+        // │                       │
+        // │                       │
+        // └───────────────────────┘
+        //
+        // Expected: Gap 1
 
         var gap = layer.FindBestGap();
 
@@ -35,11 +47,11 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
-        AddPackedItem(layer, width: Length.FromCentimeters(10), depth: Length.FromCentimeters(30));
+        AddPackedItem(layer, width: 10.cm(), depth: 30.cm());
 
         // Situation
         //
@@ -58,11 +70,7 @@ public class LayerShould
 
         gap.ShouldMatch(
             new ExpectedGap(
-                dimensions: new Dimensions(
-                    Width: Length.FromCentimeters(90),
-                    Height: Length.FromCentimeters(10),
-                    Depth: Length.FromCentimeters(30)
-                ),
+                dimensions: new Dimensions(Width: 90.cm(), Height: 10.cm(), Depth: 30.cm()),
                 maxDepth: ContainerDimensions.Depth,
                 maxHeight: ContainerDimensions.Height
             )
@@ -74,12 +82,12 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
-        AddPackedItem(layer, width: Length.FromCentimeters(90), depth: Length.FromCentimeters(20));
-        AddPackedItem(layer, width: Length.FromCentimeters(10), depth: Length.FromCentimeters(60));
+        AddPackedItem(layer, width: 90.cm(), depth: 20.cm());
+        AddPackedItem(layer, width: 10.cm(), depth: 60.cm());
 
         // Situation
         //
@@ -98,12 +106,8 @@ public class LayerShould
 
         gap.ShouldMatch(
             new ExpectedGap(
-                dimensions: new Dimensions(
-                    Width: Length.FromCentimeters(90),
-                    Height: Length.FromCentimeters(10),
-                    Depth: Length.FromCentimeters(40)
-                ),
-                maxDepth: Length.FromCentimeters(180),
+                dimensions: new Dimensions(Width: 90.cm(), Height: 10.cm(), Depth: 40.cm()),
+                maxDepth: 180.cm(),
                 maxHeight: ContainerDimensions.Height
             )
         );
@@ -114,13 +118,13 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
-        AddPackedItem(layer, width: Length.FromCentimeters(20), depth: Length.FromCentimeters(60));
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromCentimeters(40));
-        AddPackedItem(layer, width: Length.FromCentimeters(30), depth: Length.FromCentimeters(80));
+        AddPackedItem(layer, width: 20.cm(), depth: 60.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 40.cm());
+        AddPackedItem(layer, width: 30.cm(), depth: 80.cm());
 
         // Situation
         //
@@ -140,11 +144,11 @@ public class LayerShould
         gap.ShouldMatch(
             new ExpectedGap(
                 dimensions: new Dimensions(
-                    Width: Length.FromCentimeters(50),
-                    Height: Length.FromCentimeters(10),
-                    Depth: Length.FromCentimeters(20) // Difference to Gap 1
+                    Width: 50.cm(),
+                    Height: 10.cm(),
+                    Depth: 20.cm() // Difference to Gap 1
                 ),
-                maxDepth: Length.FromCentimeters(160),
+                maxDepth: 160.cm(),
                 maxHeight: ContainerDimensions.Height
             )
         );
@@ -155,17 +159,17 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
         // First Row
-        AddPackedItem(layer, width: Length.FromCentimeters(20), depth: Length.FromCentimeters(60));
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromCentimeters(40));
-        AddPackedItem(layer, width: Length.FromCentimeters(30), depth: Length.FromCentimeters(80));
+        AddPackedItem(layer, width: 20.cm(), depth: 60.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 40.cm());
+        AddPackedItem(layer, width: 30.cm(), depth: 80.cm());
 
         // Second Row
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromCentimeters(160));
+        AddPackedItem(layer, width: 50.cm(), depth: 160.cm());
 
         // Situation
         //
@@ -185,11 +189,11 @@ public class LayerShould
         gap.ShouldMatch(
             new ExpectedGap(
                 dimensions: new Dimensions(
-                    Width: Length.FromCentimeters(20),
-                    Height: Length.FromCentimeters(10),
-                    Depth: Length.FromCentimeters(140) // Difference to far end
+                    Width: 20.cm(),
+                    Height: 10.cm(),
+                    Depth: 140.cm() // Difference to far end
                 ),
-                maxDepth: Length.FromCentimeters(140),
+                maxDepth: 140.cm(),
                 maxHeight: ContainerDimensions.Height
             )
         );
@@ -200,12 +204,12 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromMeters(1));
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromMeters(1));
+        AddPackedItem(layer, width: 50.cm(), depth: 100.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 100.cm());
 
         // Situation
         //
@@ -223,12 +227,8 @@ public class LayerShould
 
         gap.ShouldMatch(
             new ExpectedGap(
-                dimensions: new Dimensions(
-                    Width: Length.FromMeters(1),
-                    Height: Length.FromCentimeters(10),
-                    Depth: Length.FromMeters(1)
-                ),
-                maxDepth: Length.FromMeters(1),
+                dimensions: new Dimensions(Width: 100.cm(), Height: 10.cm(), Depth: 100.cm()),
+                maxDepth: 100.cm(),
                 maxHeight: ContainerDimensions.Height
             )
         );
@@ -239,8 +239,8 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
         AddPackedItem(layer, width: layer.Dimensions.Width, depth: layer.Dimensions.Depth);
@@ -268,16 +268,12 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
-            height: Length.FromCentimeters(10)
+            yOffset: 0.cm(),
+            height: 10.cm()
         );
 
         var gap = layer.FindBestGap()!;
-        var item = MakeItem(
-            width: Length.FromCentimeters(10),
-            height: Length.FromCentimeters(10),
-            depth: Length.FromCentimeters(20)
-        );
+        var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
 
         var packedItem = layer.PackItemIntoGap(gap, item, item.Dimensions);
 
@@ -291,13 +287,13 @@ public class LayerShould
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.FromCentimeters(30),
-            height: Length.FromCentimeters(10)
+            yOffset: 30.cm(),
+            height: 10.cm()
         );
 
-        AddPackedItem(layer, width: Length.FromCentimeters(20), depth: Length.FromCentimeters(60));
-        AddPackedItem(layer, width: Length.FromCentimeters(50), depth: Length.FromCentimeters(40));
-        AddPackedItem(layer, width: Length.FromCentimeters(30), depth: Length.FromCentimeters(80));
+        AddPackedItem(layer, width: 20.cm(), depth: 60.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 40.cm());
+        AddPackedItem(layer, width: 30.cm(), depth: 80.cm());
 
         // Situation
         //
@@ -313,33 +309,64 @@ public class LayerShould
         // Expected: Gap 2
 
         var gap = layer.FindBestGap()!;
-        var item = MakeItem(
-            width: Length.FromCentimeters(10),
-            height: layer.Dimensions.Height,
-            depth: Length.FromCentimeters(20)
-        );
+        var item = MakeItem(width: 10.cm(), height: layer.Dimensions.Height, depth: 20.cm());
 
         var orientation = new Dimensions(
-            Width: Length.FromCentimeters(20),
+            Width: 20.cm(),
             Height: layer.Dimensions.Height,
-            Depth: Length.FromCentimeters(10)
+            Depth: 10.cm()
         );
         var packedItem = layer.PackItemIntoGap(gap: gap, item: item, orientation: orientation);
 
         packedItem.ShouldBe(
             new PackedItem<Item>(
                 Item: item,
-                Location: new Location(
-                    X: Length.FromCentimeters(20),
-                    Y: Length.FromCentimeters(30),
-                    Z: Length.FromCentimeters(40)
-                ),
+                Location: new Location(X: 20.cm(), Y: 30.cm(), Z: 40.cm()),
                 Dimensions: orientation
             )
         );
     }
 
-    #error Add Tests for Ignoring Gaps
+    [Fact]
+    public void SkipIgnoredGap()
+    {
+        var layer = Layer<Item>.Create(
+            containerDimensions: ContainerDimensions,
+            yOffset: 0.cm(),
+            height: 10.cm()
+        );
+
+        AddPackedItem(layer, width: 20.cm(), depth: 60.cm());
+        AddPackedItem(layer, width: 50.cm(), depth: 40.cm());
+        AddPackedItem(layer, width: 30.cm(), depth: 80.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // │       ┊       ┌───────┤
+        // ├───────┐       │///////│
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Expected: Gap 2
+
+        var gap = layer.FindBestGap()!;
+
+        layer.IgnoreGap(gap);
+
+        layer
+            .FindBestGap()
+            .ShouldMatch(
+                new ExpectedGap(
+                    dimensions: new Dimensions(Width: 70.cm(), Height: 10.cm(), Depth: 20.cm()),
+                    maxDepth: 140.cm(),
+                    maxHeight: ContainerDimensions.Height
+                )
+            );
+    }
 
     private static void AddPackedItem(Layer<Item> layer, Length width, Length depth)
     {
