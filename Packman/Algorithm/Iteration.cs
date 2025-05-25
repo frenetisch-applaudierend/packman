@@ -11,7 +11,7 @@ internal sealed class Iteration<TItem, TContainer>(
 {
     public TContainer Container { get; } = container;
     public Dimensions ContainerOrientation { get; } = containerOrientation;
-    public Length CurrentLayerHeight { get; set; } = initialLayerHeight;
+    public Length InitialLayerHeight { get; } = initialLayerHeight;
     public Length RemainingPackableHeight { get; set; } = containerOrientation.Height;
     public Dimensions RemainingContainerDimensions =>
         ContainerOrientation with

@@ -37,17 +37,14 @@ public static class Packer
     {
         List<PackedItem<TItem>> packedItems = [];
 
-        while (
-            iteration.RemainingContainerDimensions.Height > Length.Zero
-            && iteration.UnpackedItems.Count > 0
-        )
+        while (iteration.RemainingPackableHeight > Length.Zero && iteration.UnpackedItems.Count > 0)
         {
             var layer = PackLayer(iteration);
 
             packedItems.AddRange(layer.PackedItems);
 
-            iteration.RemainingPackableHeight -= layer.Height;
-            iteration.CurrentLayerHeight = LayerCandidate
+            iteration.RemainingPackableHeight -= layer.Dimensions.Height;
+            iteration.InitialLayerHeight = LayerCandidate
                 .FindBest(iteration.UnpackedItems, iteration.RemainingContainerDimensions)
                 .Height;
         }
@@ -64,11 +61,13 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
-        var layer = new Layer<TItem>(iteration.CurrentLayerHeight);
+        var layer = new Layer<TItem>(dimensions: iteration.ContainerOrientation.With(height: iteration.), iteration.RemainingPackableHeight);
 
-        // Find next gap
-        // Find and add best item to fill the gap
-        // If no item fits, the gap is ignored
+        while (layer.FindNextGap(iteration.RemainingContainerDimensions) is { } gap)
+        {
+            // Find and add best item to fill the gap
+            // If no item fits, the gap is ignored
+        }
 
         throw new NotImplementedException();
     }
