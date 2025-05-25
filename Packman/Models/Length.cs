@@ -1,5 +1,8 @@
+using System.Diagnostics;
+
 namespace Packman;
 
+[DebuggerDisplay("{Millimeters}mm")]
 public readonly record struct Length : IComparable<Length>
 {
     private Length(int millimeters)
@@ -24,6 +27,8 @@ public readonly record struct Length : IComparable<Length>
     {
         return Millimeters.CompareTo(other.Millimeters);
     }
+
+    public override string ToString() => $"{Millimeters}mm";
 
     public static Length Min(Length left, Length right) =>
         new(Math.Min(left.Millimeters, right.Millimeters));

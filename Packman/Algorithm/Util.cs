@@ -2,19 +2,24 @@ namespace Packman;
 
 internal static class DimensionExtensions
 {
+    public static bool IsOrientationOf(this Dimensions dimensions, Dimensions other)
+    {
+        return other.AllOrientations().Contains(dimensions);
+    }
+
     public static IEnumerable<Dimensions> UniqueOrientations(this Dimensions dimensions)
     {
-        return AllOrientations(dimensions).Distinct();
+        return dimensions.AllOrientations().Distinct();
+    }
 
-        static IEnumerable<Dimensions> AllOrientations(Dimensions dimensions)
-        {
-            yield return dimensions;
-            yield return new Dimensions(dimensions.Width, dimensions.Depth, dimensions.Height);
-            yield return new Dimensions(dimensions.Height, dimensions.Width, dimensions.Depth);
-            yield return new Dimensions(dimensions.Height, dimensions.Depth, dimensions.Width);
-            yield return new Dimensions(dimensions.Depth, dimensions.Width, dimensions.Height);
-            yield return new Dimensions(dimensions.Depth, dimensions.Height, dimensions.Width);
-        }
+    private static IEnumerable<Dimensions> AllOrientations(this Dimensions dimensions)
+    {
+        yield return dimensions;
+        yield return new Dimensions(dimensions.Width, dimensions.Depth, dimensions.Height);
+        yield return new Dimensions(dimensions.Height, dimensions.Width, dimensions.Depth);
+        yield return new Dimensions(dimensions.Height, dimensions.Depth, dimensions.Width);
+        yield return new Dimensions(dimensions.Depth, dimensions.Width, dimensions.Height);
+        yield return new Dimensions(dimensions.Depth, dimensions.Height, dimensions.Width);
     }
 }
 

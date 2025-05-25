@@ -69,12 +69,16 @@ internal sealed class Layer<TItem>
 
     public PackedItem<TItem> PackItemIntoGap(Gap gap, TItem item, Dimensions orientation)
     {
-        var linkedGap = LinkedGap.CheckAndConvert(gap, gapOffsets);
+        var linkedGap = (LinkedGap)gap;
+
+        Debug.Assert(orientation.IsOrientationOf(item.Dimensions));
+        Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
 
         var newGapOffset = new GapOffset(
             linkedGap.OffsetNode.Value.X,
             linkedGap.OffsetNode.Value.Z + orientation.Depth
         );
+        var packedGapOffset = linkedGap.OffsetNode.Value;
 
         LinkedListNode<GapOffset> newNode;
 
@@ -96,12 +100,18 @@ internal sealed class Layer<TItem>
 
         MergeWithNeighboursIfPossible(newNode);
 
-        return default!;
+        return new PackedItem<TItem>(
+            Item: item,
+            Location: new Location(X: packedGapOffset.X, Y: yOffset, Z: packedGapOffset.Z),
+            Dimensions: orientation
+        );
     }
 
     public void IgnoreGap(Gap gap)
     {
-        var linkedGap = LinkedGap.CheckAndConvert(gap, gapOffsets);
+        var linkedGap = (LinkedGap)gap;
+
+        Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
 
         throw new NotImplementedException();
     }
@@ -134,29 +144,6 @@ internal sealed class Layer<TItem>
     ) : Gap(dimensions, maxDepth, maxHeight)
     {
         public LinkedListNode<GapOffset> OffsetNode { get; } = offsetNode;
-
-        public bool Handled { get; set; } = false;
-
-        public static LinkedGap CheckAndConvert(Gap gap, LinkedList<GapOffset> expectedSourceList)
-        {
-            if (gap is not LinkedGap linkedGap)
-            {
-                throw new ArgumentException("Expected a LinkedGap", nameof(gap));
-            }
-
-            if (!ReferenceEquals(linkedGap.OffsetNode.List, expectedSourceList))
-            {
-                throw new ArgumentException("The gap was not created by this layer", nameof(gap));
-            }
-
-            if (linkedGap.Handled)
-            {
-                throw new InvalidOperationException("The gap has already been handled.");
-            }
-
-            linkedGap.Handled = true;
-            return linkedGap;
-        }
     }
 
     private sealed record GapOffset(Length X, Length Z);

@@ -281,17 +281,17 @@ public class LayerShould
 
         var packedItem = layer.PackItemIntoGap(gap, item, item.Dimensions);
 
-        packedItem.Item.ShouldBe(item);
-        packedItem.Location.ShouldBe(Location.Zero);
-        packedItem.Dimensions.ShouldBe(item.Dimensions);
+        packedItem.ShouldBe(
+            new PackedItem<Item>(Item: item, Location: Location.Zero, Dimensions: item.Dimensions)
+        );
     }
 
     [Fact]
-    public void ReportPackedItemAtCorrectLocation()
+    public void ReportPackedItemAtCorrectLocationAndOrientation()
     {
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
-            yOffset: Length.Zero,
+            yOffset: Length.FromCentimeters(30),
             height: Length.FromCentimeters(10)
         );
 
@@ -319,14 +319,27 @@ public class LayerShould
             depth: Length.FromCentimeters(20)
         );
 
-        var packedItem = layer.PackItemIntoGap(gap, item, item.Dimensions);
+        var orientation = new Dimensions(
+            Width: Length.FromCentimeters(20),
+            Height: layer.Dimensions.Height,
+            Depth: Length.FromCentimeters(10)
+        );
+        var packedItem = layer.PackItemIntoGap(gap: gap, item: item, orientation: orientation);
 
-        packedItem.Item.ShouldBe(item);
-        packedItem.Location.ShouldBe(new Location());
-        packedItem.Dimensions.ShouldBe(item.Dimensions);
+        packedItem.ShouldBe(
+            new PackedItem<Item>(
+                Item: item,
+                Location: new Location(
+                    X: Length.FromCentimeters(20),
+                    Y: Length.FromCentimeters(30),
+                    Z: Length.FromCentimeters(40)
+                ),
+                Dimensions: orientation
+            )
+        );
     }
 
-    // #error Add Tests for Ignoring Gaps
+    #error Add Tests for Ignoring Gaps
 
     private static void AddPackedItem(Layer<Item> layer, Length width, Length depth)
     {
