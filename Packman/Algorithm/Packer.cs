@@ -13,7 +13,7 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
-        resultComparer ??= new NoComparer<TItem, TContainer>();
+        resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
 
         PackingResult<TItem, TContainer>? bestResult = null;
 
@@ -69,9 +69,10 @@ public static class Packer
             proposedLayerHeight = LayerCandidate
                 .FindBest(
                     items: [.. unpackedItems.Items],
-                    availableDimensions: iteration.ContainerOrientation.With(
-                        height: iteration.ContainerOrientation.Height - layerYOffset
-                    )
+                    availableDimensions: iteration.ContainerOrientation with
+                    {
+                        Height = iteration.ContainerOrientation.Height - layerYOffset,
+                    }
                 )
                 .Height;
         }
@@ -99,14 +100,34 @@ public static class Packer
         );
 
         var packedItems = new List<PackedItem<TItem>>();
-        var actualLayerHeight = layerHeight;
 
         while (layer.FindBestGap() is { } gap)
         {
             if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
             {
-                packedItems.Add(layer.PackItemIntoGap(gap, item));
-                actualLayerHeight = Length.Max(actualLayerHeight, item.Orientation.Height);
+                var packedItem = layer.PackItemIntoGap(gap, item);
+                packedItems.Add(packedItem);
+
+                if (packedItem.Dimensions.Height > layer.Dimensions.Height)
+                {
+                    var nestedLayerYOffset = layerYOffset + layer.Dimensions.Height;
+                    var nestedLayerHeight = packedItem.Dimensions.Height - layer.Dimensions.Height;
+
+                    var (nestedPackedItems, _) = PackLayer(
+                        containerDimensions: new Dimensions(
+                            Width: layer.Dimensions.Width,
+                            Height: layerYOffset + packedItem.Dimensions.Height,
+                            Depth: packedItem.Location.Z
+                        ),
+                        layerYOffset: nestedLayerYOffset,
+                        layerHeight: nestedLayerHeight,
+                        unpackedItems: unpackedItems
+                    );
+
+                    packedItems.AddRange(nestedPackedItems);
+
+                    layer.IncreaseHeightTo(packedItem.Dimensions.Height);
+                }
             }
             else
             {
@@ -114,16 +135,6 @@ public static class Packer
             }
         }
 
-        return (packedItems, actualLayerHeight);
-    }
-}
-
-file sealed class NoComparer<TItem, TContainer> : IComparer<PackingResult<TItem, TContainer>>
-    where TContainer : IContainer
-    where TItem : IItem
-{
-    public int Compare(PackingResult<TItem, TContainer>? x, PackingResult<TItem, TContainer>? y)
-    {
-        return 0;
+        return (packedItems, layer.Dimensions.Height);
     }
 }

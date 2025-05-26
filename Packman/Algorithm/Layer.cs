@@ -11,7 +11,7 @@ internal sealed class Layer<TItem>
 
     public static Layer<TItem> Create(Dimensions containerDimensions, Length yOffset, Length height)
     {
-        var dimensions = containerDimensions.With(height: height);
+        var dimensions = containerDimensions with { Height = height };
         var remainingContainerHeight = containerDimensions.Height - yOffset;
 
         return new Layer<TItem>(dimensions, yOffset, remainingContainerHeight);
@@ -26,7 +26,7 @@ internal sealed class Layer<TItem>
         gapOffsets.AddFirst(new GapOffset(X: Length.Zero, Z: Length.Zero));
     }
 
-    public Dimensions Dimensions { get; }
+    public Dimensions Dimensions { get; private set; }
 
     public Gap? FindBestGap()
     {
@@ -119,6 +119,14 @@ internal sealed class Layer<TItem>
 
         linkedGap.OffsetNode.Value = newGapOffset;
         MergeWithNeighboursIfPossible(linkedGap.OffsetNode);
+    }
+
+    public void IncreaseHeightTo(Length newHeight)
+    {
+        Debug.Assert(newHeight > Dimensions.Height);
+        Debug.Assert(newHeight <= remainingContainerHeight);
+
+        Dimensions = Dimensions with { Height = newHeight };
     }
 
     private void MergeWithNeighboursIfPossible(LinkedListNode<GapOffset> node)

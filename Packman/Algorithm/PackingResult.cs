@@ -29,3 +29,15 @@ public sealed record PackingResult<TItem, TContainer>(
 }
 
 public sealed record PackedItem<TItem>(TItem Item, Location Location, Dimensions Dimensions);
+
+public static class PackingResults
+{
+    public static IComparer<PackingResult<TItem, TContainer>> RankByPackedItemsCount<TItem, TContainer>()
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        return Comparer<PackingResult<TItem, TContainer>>.Create(
+            (x, y) => y.PackedItems.Count.CompareTo(x.PackedItems.Count)
+        );
+    }
+}

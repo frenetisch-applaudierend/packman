@@ -9,7 +9,7 @@ public class KnownSolutionTests
     [MemberData(nameof(CompleteTestCases))]
     public void TestPackerPacking(TestCaseDescription testCase)
     {
-        var cancellationToken = new CancellationTokenSource(TimeSpan.FromMilliseconds(5000)).Token;
+        var cancellationToken = new CancellationTokenSource(TimeSpan.FromMilliseconds(500)).Token;
 
         // Act
         var result = Packer.Pack(
@@ -20,9 +20,9 @@ public class KnownSolutionTests
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
-        result.PackedItemsCount().ShouldBe(testCase.ExpectedResults.PackedItems);
-        //result.ContainerVolumeUtilizationFactor.ShouldBe(testCase.ExpectedResults.ContainerVolumeUtilizationFactor);
-        //result.PackedItemsVolumeFactor.ShouldBe(testCase.ExpectedResults.PackedItemsVolumeFactor);
+        result
+            .PackedItemsCount()
+            .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
     }
 
     [Theory]
@@ -34,9 +34,9 @@ public class KnownSolutionTests
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
-        result.PackedItemsCount().ShouldBe(testCase.ExpectedResults.PackedItems);
-        //result.ContainerVolumeUtilizationFactor().ShouldBe(testCase.ExpectedResults.ContainerVolumeUtilizationFactor);
-        //result.PackedItemsVolumeFactor().ShouldBe(testCase.ExpectedResults.PackedItemsVolumeFactor);
+        result
+            .PackedItemsCount()
+            .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
     }
 
     public static IEnumerable<object[]> CompleteTestCases()
@@ -46,6 +46,6 @@ public class KnownSolutionTests
         )!;
 
         var testCases = TestCaseDescription.LoadFromStream(stream);
-        return testCases.Select(testCase => new object[] { testCase }).Take(2);
+        return testCases.Select(testCase => new object[] { testCase }).Take(20);
     }
 }
