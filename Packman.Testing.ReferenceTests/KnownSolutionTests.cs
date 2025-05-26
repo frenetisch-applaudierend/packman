@@ -46,6 +46,6 @@ public class KnownSolutionTests
         )!;
 
         var testCases = TestCaseDescription.LoadFromStream(stream);
-        return testCases.Select(testCase => new object[] { testCase }).Take(20);
+        return testCases.Select(testCase => new object[] { testCase });
     }
 }

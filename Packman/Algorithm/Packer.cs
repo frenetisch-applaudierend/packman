@@ -15,19 +15,11 @@ public static class Packer
     {
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
 
-        PackingResult<TItem, TContainer>? bestResult = null;
-
-        foreach (var iteration in Iteration.GenerateAll(positions, container))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            var iterationResult = Pack(iteration, positions, container, cancellationToken);
-
-            if (bestResult is null || resultComparer.Compare(iterationResult, bestResult) < 0)
-            {
-                bestResult = iterationResult;
-            }
-        }
+        var bestResult = Iteration.GenerateAll(positions, container)
+            .AsParallel()
+            .WithCancellation(cancellationToken)
+            .Select(iteration => Pack(iteration, positions, container, cancellationToken))
+            .Min(resultComparer);
 
         Debug.Assert(bestResult is not null);
         return bestResult;
