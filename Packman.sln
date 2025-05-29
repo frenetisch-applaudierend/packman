@@ -16,6 +16,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing.UnitTests", "Packman.Testing.UnitTests\Packman.Testing.UnitTests.csproj", "{57AD6BC2-4047-4AFB-8E9E-8B85B7C2BD11}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing.Cli", "Packman.Testing.Cli\Packman.Testing.Cli.csproj", "{1C0F8559-EB63-437C-A8F9-45E71957BE8C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -86,6 +88,18 @@ Global
 		{57AD6BC2-4047-4AFB-8E9E-8B85B7C2BD11}.Release|x64.Build.0 = Release|Any CPU
 		{57AD6BC2-4047-4AFB-8E9E-8B85B7C2BD11}.Release|x86.ActiveCfg = Release|Any CPU
 		{57AD6BC2-4047-4AFB-8E9E-8B85B7C2BD11}.Release|x86.Build.0 = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|x64.Build.0 = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Debug|x86.Build.0 = Debug|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|x64.ActiveCfg = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|x64.Build.0 = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|x86.ActiveCfg = Release|Any CPU
+		{1C0F8559-EB63-437C-A8F9-45E71957BE8C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
