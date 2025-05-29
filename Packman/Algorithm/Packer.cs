@@ -15,7 +15,8 @@ public static class Packer
     {
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
 
-        var bestResult = Iteration.GenerateAll(positions, container)
+        var bestResult = Iteration
+            .GenerateAll(positions, container)
             .AsParallel()
             .WithCancellation(cancellationToken)
             .Select(iteration => Pack(iteration, positions, container, cancellationToken))

@@ -23,7 +23,7 @@ public static class LegacyPacker
         );
 
         var containersById = containers.ToDictionary(c => Convert.ToInt32(c.Id));
-        return legacyResult.Select(r => MapResult(r, containersById)).ToList();
+        return [.. legacyResult.Select(r => MapResult(r, containersById))];
     }
 
     private static Entities.Container MapContainer(TestContainer container)
