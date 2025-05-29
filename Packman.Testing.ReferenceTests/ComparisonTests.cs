@@ -38,7 +38,7 @@ public class ComparisonTests
     }
 
     [Fact]
-    public void FromReference_1_2502505()
+    public void FromReference_1_2502505_1()
     {
         // Arrange
         var positions = new List<PackablePosition<TestItem>>
@@ -75,6 +75,59 @@ public class ComparisonTests
                     )
                 ),
                 Quantity: 39
+            ),
+        };
+
+        var container = new TestContainer(
+            Id: 1,
+            Dimensions: new Dimensions(
+                Length.FromMillimeters(587),
+                Length.FromMillimeters(233),
+                Length.FromMillimeters(220)
+            )
+        );
+
+        Compare(positions, container);
+    }
+
+    [Fact]
+    public void FromReference_3_2502705_1()
+    {
+        // Arrange
+        var positions = new List<PackablePosition<TestItem>>
+        {
+            new(
+                Item: new TestItem(
+                    Id: 1,
+                    Dimensions: new Dimensions(
+                        Length.FromMillimeters(97),
+                        Length.FromMillimeters(81),
+                        Length.FromMillimeters(27)
+                    )
+                ),
+                Quantity: 41
+            ),
+            new(
+                Item: new TestItem(
+                    Id: 2,
+                    Dimensions: new Dimensions(
+                        Length.FromMillimeters(102),
+                        Length.FromMillimeters(78),
+                        Length.FromMillimeters(39)
+                    )
+                ),
+                Quantity: 42
+            ),
+            new(
+                Item: new TestItem(
+                    Id: 3,
+                    Dimensions: new Dimensions(
+                        Length.FromMillimeters(113),
+                        Length.FromMillimeters(46),
+                        Length.FromMillimeters(36)
+                    )
+                ),
+                Quantity: 44
             ),
         };
 

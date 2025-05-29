@@ -16,9 +16,11 @@ using var streamReader = new StreamReader(fileStream);
 await using var outputStream = Console.OpenStandardOutput();
 var jsonWriter = new Utf8JsonWriter(outputStream, new JsonWriterOptions { Indented = true });
 
+var knownIdentifiers = new Dictionary<string, int>();
+
 jsonWriter.WriteStartArray();
 
-while (await ConvertEntryAsync(streamReader, jsonWriter))
+while (await ConvertEntryAsync(streamReader, jsonWriter, knownIdentifiers))
     ;
 
 jsonWriter.WriteEndArray();
@@ -26,7 +28,11 @@ jsonWriter.WriteEndArray();
 jsonWriter.Flush();
 outputStream.Flush();
 
-async Task<bool> ConvertEntryAsync(StreamReader input, Utf8JsonWriter output)
+async Task<bool> ConvertEntryAsync(
+    StreamReader input,
+    Utf8JsonWriter output,
+    Dictionary<string, int> knownIdentifiers
+)
 {
     if (await input.ReadLineAsync() is not { } identifierLine)
     {
@@ -65,9 +71,21 @@ async Task<bool> ConvertEntryAsync(StreamReader input, Utf8JsonWriter output)
         items[i] = item;
     }
 
+    string? uniqueIdentifier;
+    if (knownIdentifiers.TryAdd(identifierLine, 1))
+    {
+        uniqueIdentifier = $"{identifierLine} 1";
+    }
+    else
+    {
+        var index = knownIdentifiers[identifierLine] + 1;
+        knownIdentifiers[identifierLine] = index;
+        uniqueIdentifier = $"{identifierLine} {index}";
+    }
+
     JsonSerializer.Serialize(
         output,
-        new Entry(identifierLine, containerDimensions, items, expectedResults)
+        new Entry(uniqueIdentifier, containerDimensions, items, expectedResults)
     );
 
     return true;
