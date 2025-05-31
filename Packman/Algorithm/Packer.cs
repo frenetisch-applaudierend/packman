@@ -4,7 +4,7 @@ namespace Packman;
 
 public static class Packer
 {
-    public static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
+    public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         IComparer<PackingResult<TItem, TContainer>>? resultComparer = null,
@@ -20,10 +20,26 @@ public static class Packer
             .AsParallel()
             .WithCancellation(cancellationToken)
             .Select(iteration => Pack(iteration, positions, container, cancellationToken))
-            .Min(resultComparer);
+            .Max(resultComparer);
 
         Debug.Assert(bestResult is not null);
         return bestResult;
+    }
+
+    public static IReadOnlyCollection<PackingResult<TItem, TContainer>> PackAll<TItem, TContainer>(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container,
+        CancellationToken cancellationToken = default
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        return Iteration
+            .GenerateAll(positions, container)
+            .AsParallel()
+            .WithCancellation(cancellationToken)
+            .Select(iteration => Pack(iteration, positions, container, cancellationToken))
+            .ToList();
     }
 
     private static PackingResult<TItem, TContainer> Pack<TItem, TContainer>(
@@ -101,15 +117,15 @@ public static class Packer
                 var packedItem = layer.PackItemIntoGap(gap, item);
                 packedItems.Add(packedItem);
 
-                if (packedItem.Dimensions.Height > layer.Dimensions.Height)
+                if (packedItem.Orientation.Height > layer.Dimensions.Height)
                 {
                     var nestedLayerYOffset = layerYOffset + layer.Dimensions.Height;
-                    var nestedLayerHeight = packedItem.Dimensions.Height - layer.Dimensions.Height;
+                    var nestedLayerHeight = packedItem.Orientation.Height - layer.Dimensions.Height;
 
                     var (nestedPackedItems, _) = PackLayer(
                         containerDimensions: new Dimensions(
                             Width: layer.Dimensions.Width,
-                            Height: layerYOffset + packedItem.Dimensions.Height,
+                            Height: layerYOffset + packedItem.Orientation.Height,
                             Depth: packedItem.Location.Z
                         ),
                         layerYOffset: nestedLayerYOffset,
@@ -119,7 +135,7 @@ public static class Packer
 
                     packedItems.AddRange(nestedPackedItems);
 
-                    layer.IncreaseHeightTo(packedItem.Dimensions.Height);
+                    layer.IncreaseHeightTo(packedItem.Orientation.Height);
                 }
             }
             else

@@ -6,7 +6,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing.ReferenceTe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Util.ORLibraryTxtConverter", "Packman.Util.ORLibraryTxtConverter\Packman.Util.ORLibraryTxtConverter.csproj", "{9753F95F-DC94-4E14-B056-935668EEA79B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing.Data", "Packman.Testing.Data\Packman.Testing.Data.csproj", "{820764F1-BC21-4546-9653-D02E129FBC7E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing", "Packman.Testing\Packman.Testing.csproj", "{820764F1-BC21-4546-9653-D02E129FBC7E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{5CE8E52D-A8AF-340A-4033-B85429601BE7}"
 	ProjectSection(SolutionItems) = preProject

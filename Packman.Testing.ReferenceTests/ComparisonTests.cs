@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using Packman.Testing.Data;
+using Packman.Testing;
 using Shouldly;
 
 namespace Packman.Testing.ReferenceTests;
@@ -148,8 +148,8 @@ public class ComparisonTests
         TestContainer container
     )
     {
-        var result = Packer.Pack(positions, container);
-        var legacyResult = LegacyPacker.Pack(positions, [container]).Single();
+        var result = Packer.PackOptimal(positions, container);
+        var legacyResult = LegacyPacker.Pack(positions, container);
 
         result.PackedItems.ShouldNotBeOverlapping();
 
@@ -181,11 +181,11 @@ file static class ShouldlyExtensions
 
     private static bool Overlaps(PackedItem<TestItem> item1, PackedItem<TestItem> item2)
     {
-        return item1.Location.X < item2.Location.X + item2.Dimensions.Width
-            && item1.Location.X + item1.Dimensions.Width > item2.Location.X
-            && item1.Location.Y < item2.Location.Y + item2.Dimensions.Height
-            && item1.Location.Y + item1.Dimensions.Height > item2.Location.Y
-            && item1.Location.Z < item2.Location.Z + item2.Dimensions.Depth
-            && item1.Location.Z + item1.Dimensions.Depth > item2.Location.Z;
+        return item1.Location.X < item2.Location.X + item2.Orientation.Width
+            && item1.Location.X + item1.Orientation.Width > item2.Location.X
+            && item1.Location.Y < item2.Location.Y + item2.Orientation.Height
+            && item1.Location.Y + item1.Orientation.Height > item2.Location.Y
+            && item1.Location.Z < item2.Location.Z + item2.Orientation.Depth
+            && item1.Location.Z + item1.Orientation.Depth > item2.Location.Z;
     }
 }

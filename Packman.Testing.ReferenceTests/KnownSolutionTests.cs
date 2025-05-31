@@ -1,4 +1,4 @@
-using Packman.Testing.Data;
+using Packman.Testing;
 using Shouldly;
 
 namespace Packman.Testing.ReferenceTests;
@@ -12,7 +12,7 @@ public class KnownSolutionTests
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromMilliseconds(500)).Token;
 
         // Act
-        var result = Packer.Pack(
+        var result = Packer.PackOptimal(
             testCase.Input.Positions,
             testCase.Input.Container,
             cancellationToken: cancellationToken
@@ -30,9 +30,7 @@ public class KnownSolutionTests
     public void TestLegacyPacking(TestCaseDescription testCase)
     {
         // Act
-        var result = LegacyPacker
-            .Pack(testCase.Input.Positions, [testCase.Input.Container])
-            .Single();
+        var result = LegacyPacker.Pack(testCase.Input.Positions, testCase.Input.Container);
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);

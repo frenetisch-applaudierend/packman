@@ -24,7 +24,7 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Packman.Testing.Data\Packman.Testing.Data.csproj" />
+    <ProjectReference Include="..\Packman.Testing\Packman.Testing.csproj" />
     <ProjectReference Include="..\Packman\Packman.csproj" />
   </ItemGroup>
   <ItemGroup>

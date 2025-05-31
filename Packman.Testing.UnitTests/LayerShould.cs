@@ -278,7 +278,7 @@ public class LayerShould
         var packedItem = layer.PackItemIntoGap(gap, new RotatedItem<Item>(item, item.Dimensions));
 
         packedItem.ShouldBe(
-            new PackedItem<Item>(Item: item, Location: Location.Zero, Dimensions: item.Dimensions)
+            new PackedItem<Item>(Item: item, Location: Location.Zero, Orientation: item.Dimensions)
         );
     }
 
@@ -325,7 +325,7 @@ public class LayerShould
             new PackedItem<Item>(
                 Item: item,
                 Location: new Location(X: 20.cm(), Y: 30.cm(), Z: 40.cm()),
-                Dimensions: orientation
+                Orientation: orientation
             )
         );
     }

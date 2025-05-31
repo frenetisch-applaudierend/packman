@@ -7,6 +7,6 @@
     <RootNamespace>Packman.ORLibraryTxtConverter</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Packman.Testing.Data/Packman.Testing.Data.csproj" />
+    <ProjectReference Include="..\Packman.Testing\Packman.Testing.csproj" />
   </ItemGroup>
 </Project>

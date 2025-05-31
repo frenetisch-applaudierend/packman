@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Packman.Testing.Data;
+namespace Packman.Testing;
 
 public static class Serialization
 {

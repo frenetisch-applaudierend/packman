@@ -2,11 +2,6 @@ namespace Packman;
 
 internal static class DimensionExtensions
 {
-    public static bool IsOrientationOf(this Dimensions dimensions, Dimensions other)
-    {
-        return other.AllOrientations().Contains(dimensions);
-    }
-
     public static IEnumerable<Dimensions> UniqueOrientations(this Dimensions dimensions)
     {
         return dimensions.AllOrientations().Distinct();

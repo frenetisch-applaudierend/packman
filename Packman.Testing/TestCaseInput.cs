@@ -1,4 +1,4 @@
-namespace Packman.Testing.Data;
+namespace Packman.Testing;
 
 public sealed record TestCaseInput(
     TestContainer Container,

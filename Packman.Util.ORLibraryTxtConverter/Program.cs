@@ -3,7 +3,7 @@
 using System.Data.Common;
 using System.Text.Json;
 using Packman;
-using Packman.Testing.Data;
+using Packman.Testing;
 
 if (args.Length != 1)
 {

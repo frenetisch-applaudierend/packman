@@ -1,19 +1,18 @@
 using System.Diagnostics;
 using CromulentBisgetti.ContainerPacking;
 using CromulentBisgetti.ContainerPacking.Algorithms;
-using Packman.Testing.Data;
 using Entities = CromulentBisgetti.ContainerPacking.Entities;
 
-namespace Packman.Testing.ReferenceTests;
+namespace Packman.Testing;
 
 public static class LegacyPacker
 {
-    public static IReadOnlyList<PackingResult<TestItem, TestContainer>> Pack(
+    public static PackingResult<TestItem, TestContainer> Pack(
         IReadOnlyCollection<PackablePosition<TestItem>> positions,
-        IReadOnlyCollection<TestContainer> containers
+        TestContainer container
     )
     {
-        var legacyContainers = containers.Select(MapContainer).ToList();
+        List<Entities.Container> legacyContainers = [MapContainer(container)];
         var legacyItems = positions.Select(MapItem).ToList();
 
         var legacyResult = PackingService.Pack(
@@ -22,14 +21,14 @@ public static class LegacyPacker
             [(int)AlgorithmType.EB_AFIT]
         );
 
-        var containersById = containers.ToDictionary(c => Convert.ToInt32(c.Id));
-        return [.. legacyResult.Select(r => MapResult(r, containersById))];
+        var containersById = new Dictionary<int, TestContainer> { [container.Id] = container };
+        return legacyResult.Select(r => MapResult(r, containersById)).Single();
     }
 
     private static Entities.Container MapContainer(TestContainer container)
     {
         return new Entities.Container(
-            id: Convert.ToInt32(container.Id),
+            id: container.Id,
             length: MapLength(container.Dimensions.Depth),
             width: MapLength(container.Dimensions.Width),
             height: MapLength(container.Dimensions.Height)
@@ -39,7 +38,7 @@ public static class LegacyPacker
     private static Entities.Item MapItem(PackablePosition<TestItem> position)
     {
         return new Entities.Item(
-            id: Convert.ToInt32(position.Item.Id),
+            id: position.Item.Id,
             dim1: MapLength(position.Item.Dimensions.Depth),
             dim2: MapLength(position.Item.Dimensions.Width),
             dim3: MapLength(position.Item.Dimensions.Height),
@@ -74,6 +73,7 @@ public static class LegacyPacker
             Y: MapLength(item.CoordY),
             Z: MapLength(item.CoordZ)
         );
+
         var dimensions = new Dimensions(
             Width: MapLength(item.PackDimX),
             Height: MapLength(item.PackDimY),
@@ -83,7 +83,7 @@ public static class LegacyPacker
         return new PackedItem<TestItem>(
             Item: MapResultItem(item),
             Location: location,
-            Dimensions: dimensions
+            Orientation: dimensions
         );
     }
 
@@ -95,7 +95,7 @@ public static class LegacyPacker
     private static TestItem MapResultItem(Entities.Item item)
     {
         return new TestItem(
-            Id: (int)(object)item.ID,
+            Id: item.ID,
             Dimensions: new Dimensions(
                 Width: Length.FromMeters((double)item.Dim2),
                 Height: Length.FromMeters((double)item.Dim3),

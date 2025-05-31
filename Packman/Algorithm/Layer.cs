@@ -102,7 +102,7 @@ internal sealed class Layer<TItem>
         return new PackedItem<TItem>(
             Item: item.Item,
             Location: new Location(X: packedGapOffset.X, Y: yOffset, Z: packedGapOffset.Z),
-            Dimensions: item.Orientation
+            Orientation: item.Orientation
         );
     }
 
