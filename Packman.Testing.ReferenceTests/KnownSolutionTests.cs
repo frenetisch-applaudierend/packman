@@ -13,8 +13,8 @@ public class KnownSolutionTests
 
         // Act
         var result = Packer.Pack(
-            testCase.Positions,
-            testCase.Container,
+            testCase.Input.Positions,
+            testCase.Input.Container,
             cancellationToken: cancellationToken
         );
 
@@ -30,7 +30,9 @@ public class KnownSolutionTests
     public void TestLegacyPacking(TestCaseDescription testCase)
     {
         // Act
-        var result = LegacyPacker.Pack(testCase.Positions, [testCase.Container]).Single();
+        var result = LegacyPacker
+            .Pack(testCase.Input.Positions, [testCase.Input.Container])
+            .Single();
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
@@ -45,7 +47,7 @@ public class KnownSolutionTests
             "Packman.Testing.ReferenceTests.Data.Complete.json"
         )!;
 
-        var testCases = TestCaseDescription.LoadFromStream(stream);
+        var testCases = Serialization.DeserializeTestCases(stream);
         return testCases.Select(testCase => new object[] { testCase });
     }
 }

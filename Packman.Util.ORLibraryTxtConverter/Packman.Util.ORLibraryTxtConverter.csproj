@@ -6,4 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Packman.ORLibraryTxtConverter</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Packman.Testing.Data/Packman.Testing.Data.csproj" />
+  </ItemGroup>
 </Project>

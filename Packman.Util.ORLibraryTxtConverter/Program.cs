@@ -1,6 +1,9 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
+using System.Data.Common;
 using System.Text.Json;
+using Packman;
+using Packman.Testing.Data;
 
 if (args.Length != 1)
 {
@@ -28,7 +31,7 @@ jsonWriter.WriteEndArray();
 jsonWriter.Flush();
 outputStream.Flush();
 
-async Task<bool> ConvertEntryAsync(
+static async Task<bool> ConvertEntryAsync(
     StreamReader input,
     Utf8JsonWriter output,
     Dictionary<string, int> knownIdentifiers
@@ -39,13 +42,13 @@ async Task<bool> ConvertEntryAsync(
         return false;
     }
 
-    if (await ExpectedResults.ParseAsync(input) is not { } expectedResults)
+    if (await ParseResultAsync(input) is not { } result)
     {
         Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
         return false;
     }
 
-    if (await Dimensions.ParseAsync(input) is not { } containerDimensions)
+    if (await ParseDimensionsAsync(input) is not { } containerDimensions)
     {
         Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
         return false;
@@ -58,89 +61,86 @@ async Task<bool> ConvertEntryAsync(
     }
 
     var itemCount = (int)lengthLine[0];
-    var items = new Item[itemCount];
+    var positions = new PackablePosition<TestItem>[itemCount];
 
     for (var i = 0; i < itemCount; i++)
     {
-        if (await Item.ParseAsync(input) is not { } item)
+        if (await ParsePositionAsync(input) is not { } position)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
             return false;
         }
 
-        items[i] = item;
+        positions[i] = position;
     }
 
-    string? uniqueIdentifier;
-    if (knownIdentifiers.TryAdd(identifierLine, 1))
-    {
-        uniqueIdentifier = $"{identifierLine} 1";
-    }
-    else
-    {
-        var index = knownIdentifiers[identifierLine] + 1;
-        knownIdentifiers[identifierLine] = index;
-        uniqueIdentifier = $"{identifierLine} {index}";
-    }
+    var uniqueIdentifier = UniqueIdentifier(identifierLine, knownIdentifiers);
+    var testCaseInput = new TestCaseInput(
+        Container: new TestContainer(Id: 0, Dimensions: containerDimensions),
+        Positions: positions
+    );
 
-    JsonSerializer.Serialize(
+    Serialization.SerializeTestCase(
         output,
-        new Entry(uniqueIdentifier, containerDimensions, items, expectedResults)
+        new TestCaseDescription(Id: uniqueIdentifier, Input: testCaseInput, ExpectedResults: result)
     );
 
     return true;
 }
 
-record Entry(
-    string Id,
-    Dimensions ContainerDimensions,
-    IReadOnlyList<Item> ItemsToPack,
-    ExpectedResults ExpectedResults
-);
-
-record ExpectedResults(
-    string Set,
-    int TotalItems,
-    int PackedItems,
-    decimal ContainerVolumeUtilizationFactor,
-    decimal PackedItemsVolumeFactor
-)
+static async Task<TestCaseResult?> ParseResultAsync(StreamReader input)
 {
-    public static async Task<ExpectedResults?> ParseAsync(StreamReader input)
-    {
-        return await input.ParseLineAsync(length: 6) is { } line
-            ? new ExpectedResults(
-                Set: ((int)line[0]).ToString(),
-                TotalItems: (int)line[1],
-                PackedItems: (int)line[2],
-                ContainerVolumeUtilizationFactor: line[3] / 100.0m,
-                PackedItemsVolumeFactor: line[4] / 100.0m
-            )
-            : null;
-    }
+    return await input.ParseLineAsync(length: 6) is { } line
+        ? new TestCaseResult(
+            TotalItems: (int)line[1],
+            PackedItems: (int)line[2],
+            ContainerVolumeUtilizationFactor: (double)(line[3] / 100.0m),
+            PackedItemsVolumeFactor: (double)(line[4] / 100.0m)
+        )
+        : null;
 }
 
-record Dimensions(int Width, int Height, int Depth)
+static async Task<Dimensions?> ParseDimensionsAsync(StreamReader input)
 {
-    public static async Task<Dimensions?> ParseAsync(StreamReader input)
-    {
-        return await input.ParseLineAsync(length: 3) is { } line
-            ? new Dimensions(Width: (int)line[0], Height: (int)line[1], Depth: (int)line[2])
-            : null;
-    }
+    return await input.ParseLineAsync(length: 3) is { } line
+        ? new Dimensions(
+            Width: Length.FromMillimeters((int)line[0]),
+            Height: Length.FromMillimeters((int)line[1]),
+            Depth: Length.FromMillimeters((int)line[2])
+        )
+        : null;
 }
 
-record Item(int Id, Dimensions Dimensions, int Quantity)
+static async Task<PackablePosition<TestItem>?> ParsePositionAsync(StreamReader input)
 {
-    public static async Task<Item?> ParseAsync(StreamReader input)
+    if (!(await input.ParseLineAsync(length: 8) is { } line))
     {
-        return await input.ParseLineAsync(length: 8) is { } line
-            ? new Item(
-                Id: (int)line[0],
-                new Dimensions((int)line[1], (int)line[3], (int)line[5]),
-                (int)line[7]
-            )
-            : null;
+        return null;
+    }
+
+    var id = (int)line[0];
+    var dimensions = new Dimensions(
+        Width: Length.FromMillimeters((int)line[1]),
+        Height: Length.FromMillimeters((int)line[3]),
+        Depth: Length.FromMillimeters((int)line[5])
+    );
+    var quantity = (int)line[7];
+
+    var item = new TestItem(Id: id, Dimensions: dimensions);
+    return new PackablePosition<TestItem>(item, quantity);
+}
+
+static string UniqueIdentifier(string identifierLine, IDictionary<string, int> knownIdentifiers)
+{
+    if (knownIdentifiers.TryAdd(identifierLine, 1))
+    {
+        return $"{identifierLine} 1";
+    }
+    else
+    {
+        var index = knownIdentifiers[identifierLine] + 1;
+        knownIdentifiers[identifierLine] = index;
+        return $"{identifierLine} {index}";
     }
 }
 
