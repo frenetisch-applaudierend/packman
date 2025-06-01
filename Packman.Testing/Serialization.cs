@@ -7,7 +7,7 @@ public static class Serialization
 {
     public static readonly JsonSerializerOptions Options = new()
     {
-        WriteIndented = true,
+        WriteIndented = false,
         Converters = { new LengthJsonConverter() },
     };
 
@@ -17,9 +17,20 @@ public static class Serialization
             ?? [];
     }
 
+    public static TestCaseDescription DeserializeTestCase(string jsonString)
+    {
+        return JsonSerializer.Deserialize<TestCaseDescription>(jsonString, Options)
+            ?? throw new JsonException("Failed to deserialize TestCaseDescription.");
+    }
+
     public static void SerializeTestCase(Utf8JsonWriter writer, TestCaseDescription testCase)
     {
         JsonSerializer.Serialize(writer, testCase, Options);
+    }
+
+    public static string SerializeTestCase(TestCaseDescription testCase)
+    {
+        return JsonSerializer.Serialize(testCase, Options);
     }
 }
 

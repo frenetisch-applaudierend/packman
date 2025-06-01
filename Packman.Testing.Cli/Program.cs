@@ -86,7 +86,13 @@ static async Task ExecuteAsync(
                 .PackAll(input.Positions, input.Container)
                 .OrderBy(result => result.PackedItems.Count);
 
-            foreach (var result in results)
+            foreach (
+                var result in results
+                    .OrderBy(r => r.ContainerOrientation.Width)
+                    .ThenBy(r => r.ContainerOrientation.Height)
+                    .ThenBy(r => r.ContainerOrientation.Depth)
+                    .ThenBy(r => r.InitialLayerHeight())
+            )
             {
                 PrintResult(result, printItems);
             }
@@ -105,9 +111,10 @@ static async Task ExecuteAsync(
 
 static void PrintResult(PackingResult<TestItem, TestContainer> result, bool showPositions)
 {
-    var containerOrientation = result.ContainerOrientation == default
-        ? $"{EstimateContainerOrientation(result)} (estimated)"
-        : result.ContainerOrientation.ToString();
+    var containerOrientation =
+        result.ContainerOrientation == default
+            ? $"{EstimateContainerOrientation(result).ToDisplayString()} (estimated)"
+            : result.ContainerOrientation.ToDisplayString();
 
     Console.WriteLine(
         $"Packed {result.PackedItems.Count} items into container with orientation {containerOrientation}"
@@ -126,7 +133,7 @@ static void PrintResult(PackingResult<TestItem, TestContainer> result, bool show
         foreach (var (index, packedItem) in orderedItems.Index())
         {
             Console.WriteLine(
-                $"- [{index + 1}] Packed Item {packedItem.Item.Id} at location {packedItem.Location} with orientation {packedItem.Orientation}"
+                $"- [{index + 1}] Packed Item {packedItem.Item.Id} at location {packedItem.Location.ToDisplayString()} with orientation {packedItem.Orientation.ToDisplayString()}"
             );
         }
     }
@@ -136,13 +143,32 @@ static void PrintResult(PackingResult<TestItem, TestContainer> result, bool show
 
 static Dimensions EstimateContainerOrientation(PackingResult<TestItem, TestContainer> result)
 {
-    var maxXDimension = result.PackedItems.Select(item => item.Location.X + item.Orientation.Width).Max();
-    var maxYDimension = result.PackedItems.Select(item => item.Location.Y + item.Orientation.Height).Max();
-    var maxZDimension = result.PackedItems.Select(item => item.Location.Z + item.Orientation.Depth).Max();
+    var packedItems = result.PackedItems;
 
     return new Dimensions(
-        Width: maxXDimension,
-        Height: maxXDimension,
-        Depth: maxZDimension
+        Width: packedItems.Max(item => item.Location.X + item.Orientation.Width),
+        Height: packedItems.Max(item => item.Location.Y + item.Orientation.Height),
+        Depth: packedItems.Max(item => item.Location.Z + item.Orientation.Depth)
     );
+}
+
+static class ResultExtensions
+{
+    public static Length InitialLayerHeight(this PackingResult<TestItem, TestContainer> result)
+    {
+        return result.PackedItems.Single(item => item.Location == Location.Zero).Orientation.Height;
+    }
+}
+
+static class DisplayExtensions
+{
+    public static string ToDisplayString(this Dimensions dimensions)
+    {
+        return $"{dimensions.Width}x{dimensions.Height}x{dimensions.Depth}";
+    }
+
+    public static string ToDisplayString(this Location location)
+    {
+        return $"({location.X}, {location.Y}, {location.Z})";
+    }
 }

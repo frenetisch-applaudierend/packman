@@ -1,4 +1,3 @@
-using Packman.Testing;
 using Shouldly;
 
 namespace Packman.Testing.ReferenceTests;
@@ -39,13 +38,18 @@ public class KnownSolutionTests
             .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
     }
 
-    public static IEnumerable<object[]> CompleteTestCases()
+    public static TheoryData<TestCaseDescription> CompleteTestCases()
     {
         using var stream = typeof(KnownSolutionTests).Assembly.GetManifestResourceStream(
             "Packman.Testing.ReferenceTests.Data.Complete.json"
         )!;
 
         var testCases = Serialization.DeserializeTestCases(stream);
-        return testCases.Select(testCase => new object[] { testCase });
+        var theoryData = new TheoryData<TestCaseDescription>();
+        foreach (var testCase in testCases)
+        {
+            theoryData.Add(testCase);
+        }
+        return theoryData;
     }
 }

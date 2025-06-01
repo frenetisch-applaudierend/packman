@@ -67,8 +67,8 @@ public static class Packer
 
             var (packedItemsInLayer, actualLayerHeight) = PackLayer(
                 containerDimensions: iteration.ContainerOrientation,
-                layerYOffset: layerYOffset,
-                layerHeight: proposedLayerHeight,
+                layerOffset: layerYOffset,
+                initialLayerHeight: proposedLayerHeight,
                 unpackedItems: unpackedItems
             );
 
@@ -96,19 +96,20 @@ public static class Packer
 
     private static (IReadOnlyList<PackedItem<TItem>>, Length) PackLayer<TItem>(
         Dimensions containerDimensions,
-        Length layerYOffset,
-        Length layerHeight,
+        Length layerOffset,
+        Length initialLayerHeight,
         UnpackedItems<TItem> unpackedItems
     )
         where TItem : IItem
     {
         var layer = Layer<TItem>.Create(
             containerDimensions: containerDimensions,
-            yOffset: layerYOffset,
-            height: layerHeight
+            yOffset: layerOffset,
+            height: initialLayerHeight
         );
 
         var packedItems = new List<PackedItem<TItem>>();
+        var nestedLayerInfo = NestedLayerInfo.None;
 
         while (layer.FindBestGap() is { } gap)
         {
@@ -119,22 +120,7 @@ public static class Packer
 
                 if (packedItem.Orientation.Height > layer.Dimensions.Height)
                 {
-                    var nestedLayerYOffset = layerYOffset + layer.Dimensions.Height;
-                    var nestedLayerHeight = packedItem.Orientation.Height - layer.Dimensions.Height;
-
-                    var (nestedPackedItems, _) = PackLayer(
-                        containerDimensions: new Dimensions(
-                            Width: layer.Dimensions.Width,
-                            Height: layerYOffset + packedItem.Orientation.Height,
-                            Depth: packedItem.Location.Z
-                        ),
-                        layerYOffset: nestedLayerYOffset,
-                        layerHeight: nestedLayerHeight,
-                        unpackedItems: unpackedItems
-                    );
-
-                    packedItems.AddRange(nestedPackedItems);
-
+                    nestedLayerInfo = nestedLayerInfo.UpdateForPackedItem(packedItem);
                     layer.IncreaseHeightTo(packedItem.Orientation.Height);
                 }
             }
@@ -144,6 +130,38 @@ public static class Packer
             }
         }
 
+        if (nestedLayerInfo != NestedLayerInfo.None)
+        {
+            var nestedLayerOffset = layerOffset + initialLayerHeight;
+            var nestedLayerHeight = nestedLayerInfo.Height - initialLayerHeight;
+
+            var (nestedPackedItems, _) = PackLayer(
+                containerDimensions: new Dimensions(
+                    Width: layer.Dimensions.Width,
+                    Height: nestedLayerOffset + nestedLayerHeight,
+                    Depth: nestedLayerInfo.Depth
+                ),
+                layerOffset: nestedLayerOffset,
+                initialLayerHeight: nestedLayerHeight,
+                unpackedItems: unpackedItems
+            );
+
+            packedItems.AddRange(nestedPackedItems);
+        }
+
         return (packedItems, layer.Dimensions.Height);
+    }
+}
+
+file sealed record NestedLayerInfo(Length Height, Length Depth)
+{
+    public static NestedLayerInfo None { get; } = new(Length.Zero, Length.Zero);
+
+    public NestedLayerInfo UpdateForPackedItem<TItem>(PackedItem<TItem> packedItem)
+    {
+        return new NestedLayerInfo(
+            Height: Length.Max(Height, packedItem.Orientation.Height),
+            Depth: Depth == Length.Zero ? packedItem.Location.Z : Depth
+        );
     }
 }
