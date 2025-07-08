@@ -12,6 +12,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentat
 	ProjectSection(SolutionItems) = preProject
 		Documentation\ADA391201.pdf = Documentation\ADA391201.pdf
 		Documentation\binpack.c = Documentation\binpack.c
+		Documentation\EB_AFIT.cs = Documentation\EB_AFIT.cs
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Packman.Testing.UnitTests", "Packman.Testing.UnitTests\Packman.Testing.UnitTests.csproj", "{57AD6BC2-4047-4AFB-8E9E-8B85B7C2BD11}"

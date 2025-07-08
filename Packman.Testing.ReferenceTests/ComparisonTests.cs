@@ -38,52 +38,51 @@ public class ComparisonTests
     }
 
     [Fact]
-    public void FromReference_1_2502505_1()
+    public void MultiformBoxesFullVolumeUsage()
     {
-        // Arrange
         var positions = new List<PackablePosition<TestItem>>
         {
             new(
                 Item: new TestItem(
                     Id: 1,
                     Dimensions: new Dimensions(
-                        Length.FromMillimeters(108),
-                        Length.FromMillimeters(76),
-                        Length.FromMillimeters(30)
+                        Width: Length.FromMillimeters(10),
+                        Height: Length.FromMillimeters(10),
+                        Depth: Length.FromMillimeters(10)
                     )
                 ),
-                Quantity: 40
+                Quantity: 7
             ),
             new(
                 Item: new TestItem(
                     Id: 2,
                     Dimensions: new Dimensions(
-                        Length.FromMillimeters(110),
-                        Length.FromMillimeters(43),
-                        Length.FromMillimeters(25)
+                        Width: Length.FromMillimeters(20),
+                        Height: Length.FromMillimeters(10),
+                        Depth: Length.FromMillimeters(10)
                     )
                 ),
-                Quantity: 33
+                Quantity: 1
             ),
             new(
                 Item: new TestItem(
                     Id: 3,
                     Dimensions: new Dimensions(
-                        Length.FromMillimeters(92),
-                        Length.FromMillimeters(81),
-                        Length.FromMillimeters(55)
+                        Width: Length.FromMillimeters(10),
+                        Height: Length.FromMillimeters(20),
+                        Depth: Length.FromMillimeters(10)
                     )
                 ),
-                Quantity: 39
+                Quantity: 9
             ),
         };
 
         var container = new TestContainer(
             Id: 1,
             Dimensions: new Dimensions(
-                Length.FromMillimeters(587),
-                Length.FromMillimeters(233),
-                Length.FromMillimeters(220)
+                Width: Length.FromMillimeters(30),
+                Height: Length.FromMillimeters(30),
+                Depth: Length.FromMillimeters(30)
             )
         );
 
@@ -93,7 +92,6 @@ public class ComparisonTests
     [Fact]
     public void FromReference_3_2502705_1()
     {
-        // Arrange
         var positions = new List<PackablePosition<TestItem>>
         {
             new(
