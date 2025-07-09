@@ -12,32 +12,14 @@ var testCasesOption = new Option<string[]>(
     getDefaultValue: () => []
 );
 
-var printItemsOption = new Option<bool>(
-    aliases: ["--print-items", "-p"],
-    description: "Print the packed items' positions and orientations.",
-    getDefaultValue: () => true
+var detailOption = new Option<DetailLevel>(
+    aliases: ["--detail", "-d"],
+    description: "Detail level: summary (default), detail, or full",
+    getDefaultValue: () => DetailLevel.Summary
 );
 
-var printAllResultsOption = new Option<bool>(
-    aliases: ["--print-all", "-a"],
-    description: "Print all results, including suboptimal choices.",
-    getDefaultValue: () => false
-);
+var rootCommand = new RootCommand { inputFileArgument, testCasesOption, detailOption };
 
-var rootCommand = new RootCommand
-{
-    inputFileArgument,
-    testCasesOption,
-    printItemsOption,
-    printAllResultsOption,
-};
-
-rootCommand.SetHandler(
-    TestRunner.ExecuteAsync,
-    inputFileArgument,
-    testCasesOption,
-    printItemsOption,
-    printAllResultsOption
-);
+rootCommand.SetHandler(TestRunner.ExecuteAsync, inputFileArgument, testCasesOption, detailOption);
 
 await rootCommand.InvokeAsync(args);
