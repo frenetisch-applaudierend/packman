@@ -74,7 +74,7 @@ totalScore = SUM of all itemScores
 - Candidates that waste less space are preferred
 - All possible item orientations are considered
 
-#### 3. Layer-Based Packing (`Packer.cs`)
+#### 3. Layer-Based Packing (`PackingAlgorithm.cs`)
 
 The main packing loop operates layer by layer:
 
