@@ -14,7 +14,7 @@ var testCasesOption = new Option<string[]>(
 
 var detailOption = new Option<DetailLevel>(
     aliases: ["--detail", "-d"],
-    description: "Detail level: summary (default), detail, or full",
+    description: "Detail level: summary (default), moderate, or full",
     getDefaultValue: () => DetailLevel.Summary
 );
 

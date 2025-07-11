@@ -89,7 +89,7 @@ public static class TestRunner
             Console.WriteLine($"\nResult of running '{testCaseId}' with 3DContainerPacking");
             PrintResultDetails(legacyResult);
         }
-        else if (detailLevel == DetailLevel.Detail)
+        else if (detailLevel == DetailLevel.Moderate)
         {
             Console.WriteLine($"\nResult of running '{testCaseId}' with Packman");
             PrintResultDetails(bestPackmanResult);
