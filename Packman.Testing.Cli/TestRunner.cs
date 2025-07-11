@@ -45,10 +45,7 @@ public static class TestRunner
             RunTestCase(testCaseId, input, detailLevel, currentTestNumber, totalTestCases, stats);
         }
 
-        if (detailLevel == DetailLevel.Summary)
-        {
-            PrintSummaryStatistics(stats);
-        }
+        PrintSummaryStatistics(stats);
     }
 
     private static void RunTestCase(
@@ -60,52 +57,49 @@ public static class TestRunner
         TestStatistics stats
     )
     {
-        if (detailLevel == DetailLevel.Summary)
+        var packmanResults = Packer.PackAll(input.Positions, input.Container);
+        var bestPackmanResult = packmanResults
+            .OrderByDescending(result => result.PackedItems.Count)
+            .First();
+        var legacyResult = LegacyPacker.Pack(input.Positions, input.Container);
+
+        PrintSummaryLine(
+            testCaseId: testCaseId,
+            packmanResult: bestPackmanResult,
+            legacyResult: legacyResult,
+            currentTestNumber: currentTestNumber,
+            totalTestCases: totalTestCases,
+            stats: stats
+        );
+
+        if (detailLevel == DetailLevel.Full)
         {
-            var packmanResult = Packer.PackOptimal(input.Positions, input.Container);
-            var legacyResult = LegacyPacker.Pack(input.Positions, input.Container);
-            PrintSummaryResult(
-                testCaseId,
-                packmanResult,
-                legacyResult,
-                currentTestNumber,
-                totalTestCases,
-                stats
-            );
+            Console.WriteLine($"\nResults of running '{testCaseId}' with Packman");
+            foreach (
+                var result in packmanResults
+                    .OrderBy(r => r.ContainerOrientation.Width)
+                    .ThenBy(r => r.ContainerOrientation.Height)
+                    .ThenBy(r => r.ContainerOrientation.Depth)
+                    .ThenBy(r => r.InitialLayerHeight())
+            )
+            {
+                PrintResultDetails(result);
+            }
+
+            Console.WriteLine($"\nResult of running '{testCaseId}' with 3DContainerPacking");
+            PrintResultDetails(legacyResult);
         }
-        else
+        else if (detailLevel == DetailLevel.Detail)
         {
-            Console.WriteLine($"Running test case '{testCaseId}' with Packman");
-            if (detailLevel == DetailLevel.Full)
-            {
-                var results = Packer
-                    .PackAll(input.Positions, input.Container)
-                    .OrderBy(result => result.PackedItems.Count);
+            Console.WriteLine($"\nResult of running '{testCaseId}' with Packman");
+            PrintResultDetails(bestPackmanResult);
 
-                foreach (
-                    var result in results
-                        .OrderBy(r => r.ContainerOrientation.Width)
-                        .ThenBy(r => r.ContainerOrientation.Height)
-                        .ThenBy(r => r.ContainerOrientation.Depth)
-                        .ThenBy(r => r.InitialLayerHeight())
-                )
-                {
-                    PrintResult(result, detailLevel);
-                }
-            }
-            else
-            {
-                var result = Packer.PackOptimal(input.Positions, input.Container);
-                PrintResult(result, detailLevel);
-            }
-
-            Console.WriteLine($"Running test case '{testCaseId}' with 3DContainerPacking");
-            var legacyResult = LegacyPacker.Pack(input.Positions, input.Container);
-            PrintResult(legacyResult, detailLevel);
+            Console.WriteLine($"\nResult of running '{testCaseId}' with 3DContainerPacking");
+            PrintResultDetails(legacyResult);
         }
     }
 
-    private static void PrintSummaryResult(
+    private static void PrintSummaryLine(
         string testCaseId,
         PackingResult<TestItem, TestContainer> packmanResult,
         PackingResult<TestItem, TestContainer> legacyResult,
@@ -145,9 +139,6 @@ public static class TestRunner
 
     private static void PrintSummaryStatistics(TestStatistics stats)
     {
-        var totalTests = stats.PackmanBetter + stats.PackmanWorse + stats.PackmanSame;
-        var totalItems = stats.PackmanTotal + stats.LegacyTotal;
-
         Console.WriteLine();
         Console.WriteLine("=== SUMMARY ===");
         Console.WriteLine(
@@ -156,15 +147,12 @@ public static class TestRunner
 
         if (stats.LegacyTotal > 0)
         {
-            var packmanPercentage = (stats.PackmanTotal * 100.0) / stats.LegacyTotal;
+            var packmanPercentage = stats.PackmanTotal * 100.0 / stats.LegacyTotal;
             Console.WriteLine($"Items Packed (Packman vs Legacy): {packmanPercentage:F1}%");
         }
     }
 
-    private static void PrintResult(
-        PackingResult<TestItem, TestContainer> result,
-        DetailLevel detailLevel
-    )
+    private static void PrintResultDetails(PackingResult<TestItem, TestContainer> result)
     {
         var containerOrientation =
             result.ContainerOrientation == default
@@ -181,19 +169,13 @@ public static class TestRunner
             .ThenBy(item => item.Location.X)
             .ToList();
 
-        if (detailLevel != DetailLevel.Summary)
-        {
-            Console.WriteLine($"Initial layer height: {orderedItems[0].Orientation.Height}");
-        }
+        Console.WriteLine($"Initial layer height: {orderedItems[0].Orientation.Height}");
 
-        if (detailLevel == DetailLevel.Detail)
+        foreach (var (index, packedItem) in orderedItems.Index())
         {
-            foreach (var (index, packedItem) in orderedItems.Index())
-            {
-                Console.WriteLine(
-                    $"- [{index + 1}] Packed Item {packedItem.Item.Id} at location {packedItem.Location.ToDisplayString()} with orientation {packedItem.Orientation.ToDisplayString()}"
-                );
-            }
+            Console.WriteLine(
+                $"- [{index + 1}] Packed Item {packedItem.Item.Id} at location {packedItem.Location.ToDisplayString()} with orientation {packedItem.Orientation.ToDisplayString()}"
+            );
         }
 
         Console.WriteLine();
