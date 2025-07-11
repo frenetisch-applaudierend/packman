@@ -3,11 +3,11 @@ using Shouldly;
 namespace Packman.Testing.UnitTests;
 
 internal class ExpectedGap(Dimensions dimensions, Length maxDepth, Length maxHeight)
-    : Layer<Item>.Gap(dimensions, maxDepth, maxHeight);
+    : LayerGaps.Gap(dimensions, maxDepth, maxHeight);
 
 internal static class ExpectedGapExtensions
 {
-    public static void ShouldMatch(this Layer<Item>.Gap? gap, ExpectedGap expected)
+    public static void ShouldMatch(this LayerGaps.Gap? gap, ExpectedGap expected)
     {
         gap.ShouldNotBeNull();
 

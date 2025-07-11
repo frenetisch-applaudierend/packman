@@ -21,7 +21,7 @@ internal sealed class UnpackedItems<TItem>
         unpackedPositions.Where(pos => pos.Quantity > 0).Select(pos => pos.Item);
 
     public bool TryPickBestItemFittingGap(
-        Layer<TItem>.Gap gap,
+        LayerGaps.Gap gap,
         [MaybeNullWhen(false)] out RotatedItem<TItem> item
     )
     {
@@ -84,7 +84,7 @@ internal sealed class UnpackedItems<TItem>
         }
     }
 
-    private sealed class DistanceFromGapComparer(Layer<TItem>.Gap gap) : IComparer<RotatedPosition>
+    private sealed class DistanceFromGapComparer(LayerGaps.Gap gap) : IComparer<RotatedPosition>
     {
         public int Compare(RotatedPosition? first, RotatedPosition? second)
         {
