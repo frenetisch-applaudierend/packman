@@ -1,0 +1,18 @@
+# Packman 3D Container Packing in C#
+
+Packman is an implementation of the 3D bin packing algorithm described by Erhan Baltacıoğlu in their paper "The Distributer's Three-Dimensional Pallet-Packing Problem: A Human Intelligence-Based Heuristic Approach" published in 2001.
+
+## Usage
+
+TBD
+
+## Other Implementations
+
+There are previous implementations of this algorithm in various languages:
+- [C](https://github.com/wknechtel/3d-bin-pack/)
+- [JavaScript](https://github.com/keremdemirer/3dbinpackingjs)
+- [C#](https://github.com/davidmchapman/3DContainerPacking/)
+
+Both the JavaScript and C# implementation are close to the reference implementation in C and have not been updated significantly in the last few years. This implementation is a complete rewrite based on the algorithm described in the paper, and is intended to be a more modern and efficient implementation.
+
+Notably this implementation outperforms davidmchapman/3DContainerPacking in both execution speed and packing efficiency in most of the reference tests.
