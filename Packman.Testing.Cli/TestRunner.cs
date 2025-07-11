@@ -57,16 +57,25 @@ public static class TestRunner
         TestStatistics stats
     )
     {
+        // Measure Packman timing
+        var packmanStopwatch = System.Diagnostics.Stopwatch.StartNew();
         var packmanResults = Packer.PackAll(input.Positions, input.Container);
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();
+        packmanStopwatch.Stop();
+
+        // Measure Legacy timing
+        var legacyStopwatch = System.Diagnostics.Stopwatch.StartNew();
         var legacyResult = LegacyPacker.Pack(input.Positions, input.Container);
+        legacyStopwatch.Stop();
 
         PrintSummaryLine(
             testCaseId: testCaseId,
             packmanResult: bestPackmanResult,
             legacyResult: legacyResult,
+            packmanTime: packmanStopwatch.Elapsed,
+            legacyTime: legacyStopwatch.Elapsed,
             currentTestNumber: currentTestNumber,
             totalTestCases: totalTestCases,
             stats: stats
@@ -103,6 +112,8 @@ public static class TestRunner
         string testCaseId,
         PackingResult<TestItem, TestContainer> packmanResult,
         PackingResult<TestItem, TestContainer> legacyResult,
+        TimeSpan packmanTime,
+        TimeSpan legacyTime,
         int currentTestNumber,
         int totalTestCases,
         TestStatistics stats
@@ -111,29 +122,51 @@ public static class TestRunner
         var packmanCount = packmanResult.PackedItems.Count;
         var legacyCount = legacyResult.PackedItems.Count;
 
-        // Update statistics
+        // Update packing statistics
         stats.PackmanTotal += packmanCount;
         stats.LegacyTotal += legacyCount;
 
-        string indicator;
+        // Update timing statistics
+        stats.PackmanTotalTime += packmanTime;
+        stats.LegacyTotalTime += legacyTime;
+
+        string packingIndicator;
         if (packmanCount > legacyCount)
         {
-            indicator = "\u001b[32m↑\u001b[0m"; // Green arrow up
+            packingIndicator = "\u001b[32m↑\u001b[0m"; // Green arrow up
             stats.PackmanBetter += 1;
         }
         else if (packmanCount < legacyCount)
         {
-            indicator = "\u001b[31m↓\u001b[0m"; // Red arrow down
+            packingIndicator = "\u001b[31m↓\u001b[0m"; // Red arrow down
             stats.PackmanWorse += 1;
         }
         else
         {
-            indicator = "\u001b[90m=\u001b[0m"; // Grey equal sign
+            packingIndicator = "\u001b[90m=\u001b[0m"; // Grey equal sign
             stats.PackmanSame += 1;
         }
 
+        string timingIndicator;
+        var timingThreshold = TimeSpan.FromMilliseconds(5); // Consider times within 5ms as "same"
+        if (packmanTime < legacyTime - timingThreshold)
+        {
+            timingIndicator = "\u001b[32m+\u001b[0m"; // Green plus (faster)
+            stats.PackmanFaster += 1;
+        }
+        else if (packmanTime > legacyTime + timingThreshold)
+        {
+            timingIndicator = "\u001b[31m-\u001b[0m"; // Red minus (slower)
+            stats.PackmanSlower += 1;
+        }
+        else
+        {
+            timingIndicator = "\u001b[90m≈\u001b[0m"; // Grey approximately equal
+            stats.PackmanSameSpeed += 1;
+        }
+
         Console.WriteLine(
-            $"[{currentTestNumber}/{totalTestCases}] {testCaseId, -15} Packman {packmanCount, 3}, Legacy {legacyCount, 3} {indicator}"
+            $"[{currentTestNumber}/{totalTestCases}] {testCaseId, -15} Items: {packmanCount, 3} vs {legacyCount, 3} {packingIndicator} | Time: {packmanTime.TotalMilliseconds, 6:F1}ms vs {legacyTime.TotalMilliseconds, 6:F1}ms {timingIndicator}"
         );
     }
 
@@ -141,14 +174,62 @@ public static class TestRunner
     {
         Console.WriteLine();
         Console.WriteLine("=== SUMMARY ===");
+
+        // Packing efficiency summary
         Console.WriteLine(
-            $"Test Results: {stats.PackmanBetter} better, {stats.PackmanWorse} worse, {stats.PackmanSame} same"
+            $"Packing Results: {stats.PackmanBetter} better, {stats.PackmanWorse} worse, {stats.PackmanSame} same"
         );
 
         if (stats.LegacyTotal > 0)
         {
             var packmanPercentage = stats.PackmanTotal * 100.0 / stats.LegacyTotal;
             Console.WriteLine($"Items Packed (Packman vs Legacy): {packmanPercentage:F1}%");
+        }
+
+        Console.WriteLine();
+
+        // Timing performance summary
+        Console.WriteLine(
+            $"Timing Results: {stats.PackmanFaster} faster, {stats.PackmanSlower} slower, {stats.PackmanSameSpeed} similar"
+        );
+
+        var packmanTotalMs = stats.PackmanTotalTime.TotalMilliseconds;
+        var legacyTotalMs = stats.LegacyTotalTime.TotalMilliseconds;
+
+        Console.WriteLine(
+            $"Total Time - Packman: {packmanTotalMs:F1}ms, Legacy: {legacyTotalMs:F1}ms"
+        );
+
+        if (legacyTotalMs > 0)
+        {
+            var speedImprovement = ((legacyTotalMs - packmanTotalMs) / legacyTotalMs) * 100;
+            if (speedImprovement > 0)
+            {
+                Console.WriteLine(
+                    $"Performance Improvement: \u001b[32m{speedImprovement:F1}% faster\u001b[0m"
+                );
+            }
+            else if (speedImprovement < 0)
+            {
+                Console.WriteLine(
+                    $"Performance Change: \u001b[31m{Math.Abs(speedImprovement):F1}% slower\u001b[0m"
+                );
+            }
+            else
+            {
+                Console.WriteLine("Performance Change: Same speed");
+            }
+        }
+
+        // Calculate average times per test case
+        var totalTests = stats.PackmanBetter + stats.PackmanWorse + stats.PackmanSame;
+        if (totalTests > 0)
+        {
+            var avgPackmanMs = packmanTotalMs / totalTests;
+            var avgLegacyMs = legacyTotalMs / totalTests;
+            Console.WriteLine(
+                $"Average Time per Test - Packman: {avgPackmanMs:F1}ms, Legacy: {avgLegacyMs:F1}ms"
+            );
         }
     }
 

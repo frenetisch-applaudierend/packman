@@ -7,4 +7,11 @@ public class TestStatistics
     public int PackmanSame { get; set; }
     public int PackmanTotal { get; set; }
     public int LegacyTotal { get; set; }
+
+    // Timing statistics
+    public TimeSpan PackmanTotalTime { get; set; }
+    public TimeSpan LegacyTotalTime { get; set; }
+    public int PackmanFaster { get; set; }
+    public int PackmanSlower { get; set; }
+    public int PackmanSameSpeed { get; set; }
 }
