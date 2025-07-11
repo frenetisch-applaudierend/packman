@@ -41,7 +41,7 @@ public static class TestRunner
                 continue;
             }
 
-            currentTestNumber++;
+            currentTestNumber += 1;
             RunTestCase(testCaseId, input, detailLevel, currentTestNumber, totalTestCases, stats);
         }
 
@@ -125,17 +125,17 @@ public static class TestRunner
         if (packmanCount > legacyCount)
         {
             indicator = "\u001b[32m↑\u001b[0m"; // Green arrow up
-            stats.PackmanBetter++;
+            stats.PackmanBetter += 1;
         }
         else if (packmanCount < legacyCount)
         {
             indicator = "\u001b[31m↓\u001b[0m"; // Red arrow down
-            stats.PackmanWorse++;
+            stats.PackmanWorse += 1;
         }
         else
         {
             indicator = "\u001b[90m=\u001b[0m"; // Grey equal sign
-            stats.PackmanSame++;
+            stats.PackmanSame += 1;
         }
 
         Console.WriteLine(
