@@ -4,7 +4,39 @@ Packman is an implementation of the 3D bin packing algorithm described by Erhan 
 
 ## Usage
 
-TBD
+```csharp
+// Create items to pack
+var items = new[]
+{
+    new PackablePosition<Item>(
+        new Item(new Dimensions(
+        Length.FromCentimeters(10), 
+        Length.FromCentimeters(5), 
+        Length.FromCentimeters(8))), quantity: 2),
+    new PackablePosition<Item>(new Item(new Dimensions(
+        Length.FromCentimeters(15), 
+        Length.FromCentimeters(10), 
+        Length.FromCentimeters(12))), quantity: 1)
+};
+
+// Create container
+var container = new Container(new Dimensions(
+    Length.FromCentimeters(100), 
+    Length.FromCentimeters(50), 
+    Length.FromCentimeters(80)));
+
+// Pack items
+var result = Packer.PackOptimal(items, container);
+
+// Access results
+Console.WriteLine($"Packed {result.PackedItems.Count} items");
+Console.WriteLine($"Unpacked {result.UnpackedPositions.Count} items remaining");
+
+foreach (var packedItem in result.PackedItems)
+{
+    Console.WriteLine($"Item at location {packedItem.Location} with orientation {packedItem.Orientation}");
+}
+```
 
 ## Other Implementations
 

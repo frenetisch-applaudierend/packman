@@ -72,22 +72,14 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
         var packedItems = new List<PackedItem<TItem>>();
         var nestedLayerInfo = NestedLayerInfo.None;
 
-        while (layer.FindBestGap() is { } gap)
+        while (layer.TryPackNextItem(unpackedItems) is { } packedItem)
         {
-            if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
-            {
-                var packedItem = layer.PackItemIntoGap(gap, item);
-                packedItems.Add(packedItem);
+            packedItems.Add(packedItem);
 
-                if (packedItem.Orientation.Height > layer.Dimensions.Height)
-                {
-                    nestedLayerInfo = nestedLayerInfo.UpdateForPackedItem(packedItem);
-                    layer.IncreaseHeightTo(packedItem.Orientation.Height);
-                }
-            }
-            else
+            if (packedItem.Orientation.Height > layer.Dimensions.Height)
             {
-                layer.IgnoreGap(gap);
+                nestedLayerInfo = nestedLayerInfo.UpdateForPackedItem(packedItem);
+                layer.IncreaseHeightTo(packedItem.Orientation.Height);
             }
         }
 

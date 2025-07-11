@@ -55,7 +55,33 @@ FOR each unique container orientation:
 
 This creates a comprehensive search space where each iteration represents one specific way to attempt packing the items.
 
-#### 2. Layer Candidate Selection (`LayerCandidate.cs`)
+#### 2. Layer Management (`Layer.cs`)
+
+The Layer class provides a high-level interface for packing items into a single horizontal layer within the container. It encapsulates all gap management and item placement logic.
+
+**Public API**:
+```csharp
+// Factory method to create a layer
+Layer<TItem> Layer<TItem>.Create(Dimensions containerDimensions, Length yOffset, Length height)
+
+// Main packing operation
+PackedItem<TItem>? TryPackNextItem(UnpackedItems<TItem> unpackedItems)
+
+// Layer height management for layer-in-layer optimization
+void IncreaseHeightTo(Length newHeight)
+
+// Layer dimensions access
+Dimensions Dimensions { get; }
+```
+
+**Core Behavior**:
+- **`TryPackNextItem()`**: Attempts to pack the best-fitting item from the available items into the next available gap
+- **Gap Management**: Internally manages gaps using the LayerGaps system with leftmost-deepest-first selection
+- **Item Selection**: Automatically selects the best-fitting item considering all possible rotations
+- **Returns**: PackedItem with final location and orientation, or null if no item can be packed
+- **Encapsulation**: All gap-finding and item-placement details are internal implementation
+
+#### 3. Layer Candidate Selection (`LayerCandidate.cs`)
 
 Layer candidates are scored based on dimensional compatibility with available items. The scoring algorithm works as follows:
 
@@ -74,22 +100,24 @@ totalScore = SUM of all itemScores
 - Candidates that waste less space are preferred
 - All possible item orientations are considered
 
-#### 3. Layer-Based Packing (`PackingAlgorithm.cs`)
+#### 4. Layer-Based Packing (`PackingAlgorithm.cs`)
 
 The main packing loop operates layer by layer:
 
 ```
 WHILE (space remains in container AND items remain unpacked):
-    1. Pack current layer using gap-filling algorithm
+    1. Pack current layer using layer.TryPackNextItem() in a loop
     2. Add packed items to result
     3. Move to next vertical position (layerYOffset += actualLayerHeight)
     4. Calculate optimal height for next layer based on remaining items
     5. Repeat until container full or no more items fit
 ```
 
-Each layer is packed independently, with the layer height dynamically determined based on the remaining items and available space.
+Each layer is packed independently using the Layer class's simplified API. The layer height is dynamically determined based on the remaining items and available space. The Layer class handles all internal gap management and item selection logic.
 
 ## Gap Management System
+
+The gap management system is an internal implementation detail of the Layer class. It is responsible for tracking available spaces within a layer and selecting optimal placement positions for items.
 
 ### Gap Representation
 
@@ -172,17 +200,16 @@ The layer-in-layer algorithm follows this process:
 CREATE layer with initial height
 INITIALIZE nested layer info as empty
 
-WHILE gaps exist in current layer:
-    gap = FindBestGap()
-    IF best fitting item found for gap:
-        item = PackItemIntoGap(gap)
-        ADD item to packed items
+WHILE items can be packed into layer:
+    packedItem = layer.TryPackNextItem(unpackedItems)
+    IF packedItem is not null:
+        ADD packedItem to result
         
-        IF item.height > layer.height:
-            UPDATE nested layer info with item dimensions
-            EXPAND layer height to accommodate item
+        IF packedItem.height > layer.height:
+            UPDATE nested layer info with packedItem dimensions
+            EXPAND layer height to accommodate packedItem
     ELSE:
-        IGNORE current gap (mark as unusable)
+        BREAK (no more items can be packed)
 
 IF nested layer info exists:
     nestedOffset = currentOffset + initialLayerHeight  

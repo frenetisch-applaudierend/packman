@@ -28,12 +28,12 @@ internal sealed class Layer<TItem>
 
     public Dimensions Dimensions { get; private set; }
 
-    public LayerGaps.Gap? FindBestGap()
+    private LayerGaps.Gap? FindBestGap()
     {
         return gaps.FindBestGap(Dimensions, remainingContainerHeight);
     }
 
-    public PackedItem<TItem> PackItemIntoGap(LayerGaps.Gap gap, RotatedItem<TItem> item)
+    private PackedItem<TItem> PackItemIntoGap(LayerGaps.Gap gap, RotatedItem<TItem> item)
     {
         var placedOffset = gaps.PlaceItemInGap(gap, item.Orientation);
 
@@ -44,7 +44,7 @@ internal sealed class Layer<TItem>
         );
     }
 
-    public void IgnoreGap(LayerGaps.Gap gap)
+    private void IgnoreGap(LayerGaps.Gap gap)
     {
         gaps.IgnoreGap(gap);
     }
@@ -55,5 +55,24 @@ internal sealed class Layer<TItem>
         Debug.Assert(newHeight <= remainingContainerHeight);
 
         Dimensions = Dimensions with { Height = newHeight };
+    }
+
+    /// <summary>
+    /// Attempts to pack an item from the unpacked items collection into the next available gap.
+    /// Returns the packed item if successful, or null if no suitable item can be packed.
+    /// </summary>
+    public PackedItem<TItem>? TryPackNextItem(UnpackedItems<TItem> unpackedItems)
+    {
+        while (FindBestGap() is { } gap)
+        {
+            if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
+            {
+                return PackItemIntoGap(gap, item);
+            }
+
+            IgnoreGap(gap);
+        }
+
+        return null;
     }
 }
