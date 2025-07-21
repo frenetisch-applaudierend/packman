@@ -2,8 +2,6 @@ using BenchmarkDotNet.Attributes;
 
 namespace Packman.Benchmarks;
 
-[MemoryDiagnoser]
-[SimpleJob]
 public class PackerBenchmark
 {
     private Container _container = null!;

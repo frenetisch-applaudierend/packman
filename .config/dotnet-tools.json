@@ -10,7 +10,7 @@
       "rollForward": false
     },
     "frenetischapplaudierend.benchy": {
-      "version": "0.2.3",
+      "version": "0.2.8",
       "commands": [
         "benchy"
       ],
