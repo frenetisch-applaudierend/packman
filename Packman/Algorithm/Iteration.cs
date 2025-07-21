@@ -1,4 +1,4 @@
-namespace Packman;
+namespace Packman.Algorithm;
 
 internal sealed record Iteration(Dimensions ContainerOrientation, Length InitialLayerHeight)
 {
