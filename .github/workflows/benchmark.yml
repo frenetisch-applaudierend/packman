@@ -1,14 +1,18 @@
 name: Benchmark Comparison
 on:
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  pull-requests: write
 
 jobs:
   benchmark:
+    name: Compare Benchmarks
     runs-on: ubuntu-latest
     steps:
-    - name: Run Benchmark Comparison
-      uses: frenetisch-applaudierend/benchy@v0.3
-      with:
-        benchmarks: Packman.Benchmarks
+      - name: Run Benchmark Comparison
+        uses: frenetisch-applaudierend/benchy@v0.3
+        with:
+          benchmarks: Packman.Benchmarks
