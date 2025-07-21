@@ -8,6 +8,13 @@
         "csharpier"
       ],
       "rollForward": false
+    },
+    "frenetischapplaudierend.benchy": {
+      "version": "0.1.1",
+      "commands": [
+        "benchy"
+      ],
+      "rollForward": false
     }
   }
 }
