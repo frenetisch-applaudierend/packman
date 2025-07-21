@@ -1,2 +1,4 @@
-[interactive]
 benchmarks = ["Packman.Benchmarks/Packman.Benchmarks.csproj"]
+
+[ci]
+verbose = true
