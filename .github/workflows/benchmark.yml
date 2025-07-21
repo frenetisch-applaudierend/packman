@@ -9,6 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Run Benchmark Comparison
-      uses: frenetisch-applaudierend/benchy@v0.2
+      uses: frenetisch-applaudierend/benchy@v0.3
       with:
         benchmarks: Packman.Benchmarks
