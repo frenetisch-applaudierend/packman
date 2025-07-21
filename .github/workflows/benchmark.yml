@@ -11,4 +11,5 @@ jobs:
     - name: Run Benchmark Comparison
       uses: frenetisch-applaudierend/benchy@v0.2
       with:
+        benchy-version: latest
         benchmarks: Packman.Benchmarks/Packman.Benchmarks.csproj
