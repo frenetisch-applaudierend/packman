@@ -8,7 +8,5 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    
     - name: Run Benchmark Comparison
-      uses: frenetisch-applaudierend/benchy@v0.1.0
+      uses: frenetisch-applaudierend/benchy@v0.1.1
