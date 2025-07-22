@@ -1,4 +1,4 @@
-benchmarks = ["Packman.Benchmarks/Packman.Benchmarks.csproj"]
+benchmarks = ["Packman.Benchmarks"]
 
 [ci]
 verbose = true
