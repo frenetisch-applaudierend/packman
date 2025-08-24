@@ -9,6 +9,8 @@ public sealed record PackingResult<TItem, TContainer>(
     where TContainer : IContainer
     where TItem : IItem
 {
+    public bool IsCompletelyPacked => UnpackedPositions.Count == 0;
+
     public bool Equals(PackingResult<TItem, TContainer>? other)
     {
         if (other is null)

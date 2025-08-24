@@ -9,7 +9,7 @@ internal sealed record Iteration(Dimensions ContainerOrientation, Length Initial
         where TItem : IItem
         where TContainer : IContainer
     {
-        var items = positions.Select(p => p.Item).ToList();
+        var items = positions.Project(p => p.Item);
 
         foreach (var containerOrientation in container.Dimensions.UniqueOrientations())
         {

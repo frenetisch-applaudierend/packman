@@ -20,6 +20,18 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
+        foreach (var container in containers)
+        {
+            if (
+                PackAllIterations(positions, container, CancellationToken.None)
+                    .FirstOrDefault(result => result.IsCompletelyPacked) is
+                { } result
+            )
+            {
+                return result;
+            }
+        }
+
         return null;
     }
 
@@ -34,18 +46,7 @@ public static class Packer
     {
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
 
-        var bestResult = Iteration
-            .GenerateAll(positions, container)
-            .AsParallel()
-            .WithCancellation(cancellationToken)
-            .Select(iteration =>
-                PackingAlgorithm<TItem, TContainer>.Pack(
-                    iteration: iteration,
-                    positions: positions,
-                    container: container,
-                    cancellationToken: cancellationToken
-                )
-            )
+        var bestResult = PackAllIterations(positions, container, cancellationToken)
             .Max(resultComparer);
 
         Debug.Assert(bestResult is not null);
@@ -60,18 +61,31 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
+        return PackAllIterations(positions, container, cancellationToken).ToList();
+    }
+
+    private static ParallelQuery<PackingResult<TItem, TContainer>> PackAllIterations<
+        TItem,
+        TContainer
+    >(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container,
+        CancellationToken cancellationToken
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
         return Iteration
             .GenerateAll(positions, container)
             .AsParallel()
             .WithCancellation(cancellationToken)
             .Select(iteration =>
                 PackingAlgorithm<TItem, TContainer>.Pack(
-                    iteration,
-                    positions,
-                    container,
-                    cancellationToken
+                    iteration: iteration,
+                    positions: positions,
+                    container: container,
+                    cancellationToken: cancellationToken
                 )
-            )
-            .ToList();
+            );
     }
 }

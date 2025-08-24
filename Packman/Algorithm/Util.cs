@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Packman;
 
 internal static class DimensionExtensions
@@ -38,5 +40,34 @@ internal static class EnumerableExtensions
         }
 
         return min;
+    }
+}
+
+internal static class CollectionExtensions
+{
+    public static IReadOnlyCollection<U> Project<T, U>(
+        this IReadOnlyCollection<T> source,
+        Func<T, U> projector
+    )
+    {
+        return new ProjectingCollection<T, U>(source, projector);
+    }
+
+    private sealed class ProjectingCollection<T, U>(
+        IReadOnlyCollection<T> source,
+        Func<T, U> projector
+    ) : IReadOnlyCollection<U>
+    {
+        public int Count => source.Count;
+
+        public IEnumerator<U> GetEnumerator()
+        {
+            foreach (var item in source)
+            {
+                yield return projector(item);
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
