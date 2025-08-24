@@ -5,6 +5,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="ReferenceContainers.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReferenceContainers.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="3DContainerPacking" Version="1.0.2" />
   </ItemGroup>
   <ItemGroup>
