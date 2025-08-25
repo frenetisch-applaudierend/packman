@@ -1,4 +1,7 @@
-namespace Packman.Testing.Cli;
+using Packman;
+using Packman.Testing;
+
+namespace Packman.Util.Cli;
 
 public static class TestRunner
 {

@@ -1,5 +1,5 @@
 ﻿using System.CommandLine;
-using Packman.Testing.Cli;
+using Packman.Util.Cli;
 
 var inputFileArgument = new Argument<FileInfo>(
     "inputfile",
