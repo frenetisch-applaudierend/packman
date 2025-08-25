@@ -1,14 +1,16 @@
 using Packman;
 using Packman.Testing;
 
-namespace Packman.Util.Cli;
+namespace Packman.Util.Cli.Reference;
 
-public static class TestRunner
+public static class ReferenceTestRunner
 {
     public static async Task ExecuteAsync(
         FileInfo inputFile,
         string[] testCases,
-        DetailLevel detailLevel
+        DetailLevel detailLevel,
+        bool compareAll,
+        int timeoutSeconds
     )
     {
         if (!inputFile.Exists)
@@ -17,15 +19,27 @@ public static class TestRunner
             return;
         }
 
-        Console.WriteLine($"Reading test data from {inputFile.FullName}");
+        Console.WriteLine($"Reading reference test data from {inputFile.FullName}");
 
-        await ExecuteReferenceAsync(inputFile, testCases, detailLevel);
+        if (compareAll)
+        {
+            Console.WriteLine("Comparing all algorithms and orientations...");
+        }
+
+        if (timeoutSeconds > 0)
+        {
+            Console.WriteLine($"Using timeout of {timeoutSeconds} seconds per test case");
+        }
+
+        await ExecuteReferenceAsync(inputFile, testCases, detailLevel, compareAll, timeoutSeconds);
     }
 
     private static async Task ExecuteReferenceAsync(
         FileInfo inputFile,
         string[] testCases,
-        DetailLevel detailLevel
+        DetailLevel detailLevel,
+        bool compareAll,
+        int timeoutSeconds
     )
     {
         await using var stream = inputFile.OpenRead();
@@ -51,7 +65,46 @@ public static class TestRunner
             }
 
             currentTestNumber += 1;
-            RunTestCase(testCaseId, input, detailLevel, currentTestNumber, totalTestCases, stats);
+
+            if (timeoutSeconds > 0)
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
+                try
+                {
+                    await Task.Run(
+                        () =>
+                            RunTestCase(
+                                testCaseId,
+                                input,
+                                detailLevel,
+                                currentTestNumber,
+                                totalTestCases,
+                                stats,
+                                compareAll
+                            ),
+                        cts.Token
+                    );
+                }
+                catch (OperationCanceledException)
+                {
+                    Console.WriteLine(
+                        $"[{currentTestNumber}/{totalTestCases}] {testCaseId, -15} TIMEOUT after {timeoutSeconds}s"
+                    );
+                    continue;
+                }
+            }
+            else
+            {
+                RunTestCase(
+                    testCaseId,
+                    input,
+                    detailLevel,
+                    currentTestNumber,
+                    totalTestCases,
+                    stats,
+                    compareAll
+                );
+            }
         }
 
         PrintSummaryStatistics(stats);
@@ -63,12 +116,15 @@ public static class TestRunner
         DetailLevel detailLevel,
         int currentTestNumber,
         int totalTestCases,
-        TestStatistics stats
+        TestStatistics stats,
+        bool compareAll
     )
     {
         // Measure Packman timing
         var packmanStopwatch = System.Diagnostics.Stopwatch.StartNew();
-        var packmanResults = Packer.PackAll(input.Positions, input.Container);
+        var packmanResults = compareAll
+            ? Packer.PackAll(input.Positions, input.Container)
+            : [Packer.PackOptimal(input.Positions, input.Container)];
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();

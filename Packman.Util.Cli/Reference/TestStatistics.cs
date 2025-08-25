@@ -1,4 +1,4 @@
-namespace Packman.Util.Cli;
+namespace Packman.Util.Cli.Reference;
 
 public class TestStatistics
 {
