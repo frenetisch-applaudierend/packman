@@ -1,6 +1,3 @@
-using Packman;
-using Packman.Testing;
-
 namespace Packman.Testing.Cli;
 
 public static class TestRunner
@@ -19,6 +16,15 @@ public static class TestRunner
 
         Console.WriteLine($"Reading test data from {inputFile.FullName}");
 
+        await ExecuteReferenceAsync(inputFile, testCases, detailLevel);
+    }
+
+    private static async Task ExecuteReferenceAsync(
+        FileInfo inputFile,
+        string[] testCases,
+        DetailLevel detailLevel
+    )
+    {
         await using var stream = inputFile.OpenRead();
         var inputsById = Serialization
             .DeserializeTestCases(stream)

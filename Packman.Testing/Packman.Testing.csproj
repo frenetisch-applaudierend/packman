@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Packman\Packman.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\PackableOrders.zip" />
+  </ItemGroup>
 </Project>
