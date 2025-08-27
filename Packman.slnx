@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Packman\Packman.csproj" Type="C#" />
+  <Project Path="Packman.Testing\Packman.Testing.csproj" Type="C#" />
+  <Project Path="Packman.Testing.ReferenceTests\Packman.Testing.ReferenceTests.csproj" Type="C#" />
+  <Project Path="Packman.Testing.UnitTests\Packman.Testing.UnitTests.csproj" Type="C#" />
+  <Project Path="Packman.Benchmarks\Packman.Benchmarks.csproj" Type="C#" />
+  <Project Path="Packman.Util.Cli\Packman.Util.Cli.csproj" Type="C#" />
+  <Folder Name="/Documentation/">
+    <File Path="Documentation\ADA391201.pdf" />
+    <File Path="Documentation\binpack.c" />
+    <File Path="Documentation\EB_AFIT.cs" />
+    <File Path="Readme.md" />
+    <File Path="Documentation\Algorithm.md" />
+  </Folder>
+</Solution>
