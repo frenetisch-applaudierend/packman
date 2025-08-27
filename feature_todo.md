@@ -100,8 +100,9 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 
 ### 1) Foundations
 - [ ] Define and document the input schema(s) and detection rules
-- [ ] Create `OrdersCommand` and sub-commands (`stats`, `sample`)
-- [ ] Add plumbing to `Program.cs` to register the new command
+- [x] Create `OrdersCommand` and sub-commands (`stats`, `sample`)
+- [x] Add plumbing to `Program.cs` to register the new command
+  - Stubs added: `OrdersStats.RunAsync(...)` and `OrdersSample.RunAsync(...)`
 
 ### 2) Parsing & Models
 - [ ] Implement JSONL reader (streaming, tolerant to whitespace)
