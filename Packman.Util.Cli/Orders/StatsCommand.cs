@@ -19,12 +19,21 @@ public static class StatsCommand
             inputOption,
         };
 
+        var outputOption = new Option<string>(
+            name: "--output",
+            description: "Output path or '-' for stdout",
+            getDefaultValue: () => "-"
+        );
+
+        command.AddOption(outputOption);
+
         command.SetHandler(
-            async (FileInfo input) =>
+            async (FileInfo input, string output) =>
             {
-                await OrdersStats.RunAsync(input);
+                await OrdersStats.RunAsync(input, output);
             },
-            inputOption
+            inputOption,
+            outputOption
         );
 
         return command;

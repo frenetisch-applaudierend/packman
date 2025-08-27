@@ -34,8 +34,8 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - Units: dimensions are in millimeters; weight in grams.
 - Containers are NOT present in the source data; they are provided by tests/benchmarks externally.
 - Supported input encodings:
-  - Zipped JSON (zip/gzip) containing an array of orders (primary use case)
-  - Uncompressed JSON array (for small fixtures)
+  - Zipped JSON (.json.zip) containing an array of orders (primary use case)
+  - Uncompressed JSON array (.json) for small fixtures
   - JSON Lines (optional future): one order per line
 - Back-compat: provide adapters to internal item models; mapping to `TestCaseInput` occurs only when a container is supplied by the caller.
 
@@ -107,14 +107,14 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 ### 2) Parsing & Models
 - [ ] Implement JSONL reader (streaming, tolerant to whitespace)
 - [ ] Implement JSON array reader (streaming via `Utf8JsonReader`)
-- [ ] Map parsed records to internal model (items, quantities, optional metadata)
-- [ ] Validate inputs (dimensions > 0, quantities >= 0, sizes within int range)
- - [ ] Implement zipped JSON streaming parser (auto-detect gzip/zip by magic bytes or file extension; stream entry without loading full file)
+- [x] Map parsed records to internal model (items, quantities, optional metadata)
+- [x] Validate inputs (dimensions > 0, quantities >= 0, sizes within int range)
+- [x] Implement zipped JSON streaming parser (auto-detect .json.zip by extension; stream entry without loading full file)
 
 ### 3) Stats
-- [ ] Implement rolling counters/aggregates (min/max/sum/mean)
-- [ ] Implement distribution buckets (items-per-order, total item volume)
-- [ ] Emit JSON summary (schema documented)
+- [x] Implement rolling counters/aggregates (min/max/sum/mean)
+- [x] Implement distribution buckets (items-per-order, total item volume)
+- [x] Emit JSON summary (schema documented)
 - [ ] Unit tests for stats on a small fixture
 
 ### 4) Sampling
@@ -138,6 +138,7 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - [ ] Helpful error messages and exit codes
 - [ ] `--version` and `--verbose` support at root/command level (optional)
 - [ ] Code comments and XML docs for public surfaces
+ - [ ] Refactor: extract common CLI helpers used by orders commands (input stream detection for .json/.json.zip, JSON array streaming, validation/error handling, output serialization) to reduce duplication
 
 ## Nice-to-Have Extensions (future)
 - Support gzip inputs via file extension detection
