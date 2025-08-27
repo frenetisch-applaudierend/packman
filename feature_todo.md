@@ -20,14 +20,24 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - Modifying source data in-place
 
 ## Data Model & Input Format
-- Decide and document the supported formats:
-  - Preferred: JSON Lines (one JSON object per line) for streaming
-  - Also consider: a single JSON array (streamed with Utf8JsonReader)
-- Define a minimal schema representing an order (items-only):
-  - items: list of { width/height/depth, quantity, optional id/sku }
-  - optional order metadata: { id, tags, notes }
-- Note: Container dimensions are not part of the source. Benchmarks/tests will provide containers separately.
-- Back-compat: consider adapters to/from existing `TestItem` types; `TestCaseInput` (which includes container) can be produced later when a container is supplied by the caller.
+- Source is a zipped JSON file containing a single top-level JSON array of orders. An unzipped example is in `Documentation/Examples/PackableOrders_Example.json`.
+- Order shape (items-only):
+  - `Id` (number): order identifier
+  - `Items` (array): list of objects with fields:
+    - `Id` (number): item identifier
+    - `Quantity` (number): items count in this order
+    - `Dimensions` (object):
+      - `WidthMm` (number)
+      - `HeightMm` (number)
+      - `DepthMm` (number)
+      - `WeightG` (number) — optional for packing; may be used for stats
+- Units: dimensions are in millimeters; weight in grams.
+- Containers are NOT present in the source data; they are provided by tests/benchmarks externally.
+- Supported input encodings:
+  - Zipped JSON (zip/gzip) containing an array of orders (primary use case)
+  - Uncompressed JSON array (for small fixtures)
+  - JSON Lines (optional future): one order per line
+- Back-compat: provide adapters to internal item models; mapping to `TestCaseInput` occurs only when a container is supplied by the caller.
 
 ## CLI Design (proposed)
 - Root: `packman-util orders <command> [options]`
@@ -98,6 +108,7 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - [ ] Implement JSON array reader (streaming via `Utf8JsonReader`)
 - [ ] Map parsed records to internal model (items, quantities, optional metadata)
 - [ ] Validate inputs (dimensions > 0, quantities >= 0, sizes within int range)
+ - [ ] Implement zipped JSON streaming parser (auto-detect gzip/zip by magic bytes or file extension; stream entry without loading full file)
 
 ### 3) Stats
 - [ ] Implement rolling counters/aggregates (min/max/sum/mean)
