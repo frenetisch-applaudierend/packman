@@ -52,17 +52,7 @@ public static class SampleCommand
         };
 
         command.SetHandler(
-            async (
-                FileInfo input,
-                string output,
-                int seed,
-                int? count,
-                double? fraction,
-                string? stratify
-            ) =>
-            {
-                await OrdersSample.RunAsync(input, output, seed, count, fraction, stratify);
-            },
+            OrdersSample.RunAsync,
             inputOption,
             outputOption,
             seedOption,

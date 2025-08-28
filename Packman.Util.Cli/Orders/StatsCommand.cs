@@ -27,14 +27,7 @@ public static class StatsCommand
 
         command.AddOption(outputOption);
 
-        command.SetHandler(
-            async (FileInfo input, string output) =>
-            {
-                await OrdersStats.RunAsync(input, output);
-            },
-            inputOption,
-            outputOption
-        );
+        command.SetHandler(OrdersStats.RunAsync, inputOption, outputOption);
 
         return command;
     }

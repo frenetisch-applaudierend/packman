@@ -13,7 +13,7 @@ internal static class OrdersStats
         var byTotalItems = new Dictionary<int, long>();
         var byDistinctItems = new Dictionary<int, long>();
         var byVolumeBucket = new Dictionary<long, long>();
-        var ordersIndex = new List<OrderIndex>(capacity: 1024);
+        long ordersCount = 0;
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         await foreach (
@@ -42,12 +42,10 @@ internal static class OrdersStats
                     var dims = item!.Dimensions;
                     if (dims is not null)
                     {
-                        var w = (long)(dims.WidthMm ?? 0);
-                        var h = (long)(dims.HeightMm ?? 0);
-                        var d = (long)(dims.DepthMm ?? 0);
-                        if (w > 0 && h > 0 && d > 0)
+                        var vol = dims.VolumeMm3;
+                        if (vol > 0)
                         {
-                            totalVolume += (w * h * d) * qty;
+                            totalVolume += vol * qty;
                         }
                     }
 
@@ -71,24 +69,13 @@ internal static class OrdersStats
             Increment(byDistinctItems, distinctItems);
             Increment(byVolumeBucket, volBucket);
 
-            ordersIndex.Add(
-                new OrderIndex
-                {
-                    OrderId = order.Id,
-                    TotalItems = totalItems,
-                    DistinctItems = distinctItems,
-                    TotalItemVolumeMm3 = totalVolume,
-                    VolumeBucketMm3 = volBucket,
-                }
-            );
+            ordersCount++;
         }
 
         var result = new StatsOutput
         {
-            Source = input.FullName,
-            GeneratedAtUtc = DateTime.UtcNow,
             VolumeBucketSizeMm3 = VolumeBucketSizeMm3,
-            OrdersCount = ordersIndex.Count,
+            OrdersCount = ordersCount,
             ByTotalItems = byTotalItems
                 .OrderBy(kv => kv.Key)
                 .ToDictionary(kv => kv.Key, kv => kv.Value),
@@ -98,7 +85,6 @@ internal static class OrdersStats
             ByTotalItemVolumeBucketMm3 = byVolumeBucket
                 .OrderBy(kv => kv.Key)
                 .ToDictionary(kv => kv.Key, kv => kv.Value),
-            Orders = ordersIndex,
         };
 
         await WriteOutputAsync(result, output);
@@ -159,26 +145,26 @@ internal static class OrdersStats
         public int? HeightMm { get; set; }
         public int? DepthMm { get; set; }
         public int? WeightG { get; set; }
+        public long VolumeMm3
+        {
+            get
+            {
+                var w = (long)(WidthMm ?? 0);
+                var h = (long)(HeightMm ?? 0);
+                var d = (long)(DepthMm ?? 0);
+                if (w <= 0 || h <= 0 || d <= 0)
+                    return 0L;
+                return w * h * d;
+            }
+        }
     }
 
     private sealed class StatsOutput
     {
-        public required string Source { get; set; }
-        public required DateTime GeneratedAtUtc { get; set; }
         public required long OrdersCount { get; set; }
         public required long VolumeBucketSizeMm3 { get; set; }
         public required Dictionary<int, long> ByTotalItems { get; set; }
         public required Dictionary<int, long> ByDistinctItems { get; set; }
         public required Dictionary<long, long> ByTotalItemVolumeBucketMm3 { get; set; }
-        public required List<OrderIndex> Orders { get; set; }
-    }
-
-    private sealed class OrderIndex
-    {
-        public int? OrderId { get; set; }
-        public int TotalItems { get; set; }
-        public int DistinctItems { get; set; }
-        public long TotalItemVolumeMm3 { get; set; }
-        public long VolumeBucketMm3 { get; set; }
     }
 }

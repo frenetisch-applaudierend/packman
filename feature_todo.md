@@ -116,6 +116,7 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - [x] Implement distribution buckets (items-per-order, total item volume)
 - [x] Emit JSON summary (schema documented)
 - [ ] Unit tests for stats on a small fixture
+ - [x] Simplify output: remove raw per-order entries from stats output; drop `Source` and `GeneratedAtUtc` fields
 
 ### 4) Sampling
 - [ ] Implement deterministic RNG with `--seed`
