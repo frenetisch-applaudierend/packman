@@ -49,16 +49,8 @@ internal static class OrdersStats
                         }
                     }
 
-                    // distinct key by Id if present; else by dimensions triple
-                    long key = item.Id ?? 0;
-                    if (key == 0)
-                    {
-                        var w = (long)(item.Dimensions?.WidthMm ?? -1);
-                        var h = (long)(item.Dimensions?.HeightMm ?? -1);
-                        var d = (long)(item.Dimensions?.DepthMm ?? -1);
-                        key = Hash3(w, h, d);
-                    }
-                    distinctSet.Add(key);
+                    // distinct key by required item Id
+                    distinctSet.Add(item.Id);
                 }
             }
 
@@ -99,17 +91,7 @@ internal static class OrdersStats
             dict[key] = 1;
     }
 
-    private static long Hash3(long a, long b, long c)
-    {
-        unchecked
-        {
-            var h = 17L;
-            h = h * 31 + a;
-            h = h * 31 + b;
-            h = h * 31 + c;
-            return h;
-        }
-    }
+    // no helper needed for distinct key; Item.Id is required
 
     private static async Task WriteOutputAsync(StatsOutput result, string output)
     {
@@ -134,7 +116,7 @@ internal static class OrdersStats
 
     private sealed class ItemDto
     {
-        public int? Id { get; set; }
+        public int Id { get; set; }
         public int Quantity { get; set; }
         public DimensionsDto? Dimensions { get; set; }
     }

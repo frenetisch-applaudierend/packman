@@ -115,33 +115,17 @@ The tool must handle very large inputs efficiently (streaming; low memory), emit
 - [x] Implement rolling counters/aggregates (min/max/sum/mean)
 - [x] Implement distribution buckets (items-per-order, total item volume)
 - [x] Emit JSON summary (schema documented)
-- [ ] Unit tests for stats on a small fixture
- - [x] Simplify output: remove raw per-order entries from stats output; drop `Source` and `GeneratedAtUtc` fields
+- [x] Simplify output: remove raw per-order entries from stats output; drop `Source` and `GeneratedAtUtc` fields
 
 ### 4) Sampling
 - [ ] Implement deterministic RNG with `--seed`
 - [ ] Implement simple random sampling without replacement
 - [ ] Implement optional stratified sampling by chosen attribute
 - [ ] Output sample in same format as input (JSONL/JSON)
-- [ ] Unit tests for determinism and size correctness
 
 ### 5) Integration & DX
-- [ ] Add sample dataset fixtures under `Packman.Testing/Data/Orders/`
-- [ ] Add integration tests running the CLI end-to-end
 - [ ] Update `Readme.md` and add CLI usage docs under `Packman.Util.Cli/`
-- [ ] Add `.vscode/tasks.json` entries for common runs
 
-### 6) Performance & CI
-- [ ] Benchmark on a large synthetic file; note memory/time
-- [ ] Add GitHub Actions job to build and run tests
 
 ### 7) Polish
-- [ ] Helpful error messages and exit codes
-- [ ] `--version` and `--verbose` support at root/command level (optional)
-- [ ] Code comments and XML docs for public surfaces
- - [ ] Refactor: extract common CLI helpers used by orders commands (input stream detection for .json/.json.zip, JSON array streaming, validation/error handling, output serialization) to reduce duplication
-
-## Nice-to-Have Extensions (future)
-- Support gzip inputs via file extension detection
-- Additional `orders validate` command for deep schema checks/dedup
-- CSV/tabular stats output for quick spreadsheet analysis
+- [ ] Refactor: extract common CLI helpers used by orders commands (input stream detection for .json/.json.zip, JSON array streaming, validation/error handling, output serialization) to reduce duplication
