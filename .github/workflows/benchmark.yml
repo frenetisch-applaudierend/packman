@@ -1,7 +1,10 @@
 name: Benchmark Comparison
-on:
+"on":
   pull_request:
     branches: [main]
+    paths:
+      - 'Packman/**'
+      - 'Packman.Benchmarks/**'
   workflow_dispatch:
 
 permissions:
