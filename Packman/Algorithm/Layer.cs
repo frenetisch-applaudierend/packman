@@ -2,6 +2,11 @@ using System.Diagnostics;
 
 namespace Packman;
 
+/// <summary>
+/// Represents a horizontal layer within a container where items can be packed.
+/// Manages available space through a gap system and handles item placement within the layer.
+/// </summary>
+/// <typeparam name="TItem">The type of items to pack into this layer.</typeparam>
 internal sealed class Layer<TItem>
     where TItem : IItem
 {
@@ -9,6 +14,13 @@ internal sealed class Layer<TItem>
     private readonly Length remainingContainerHeight;
     private readonly LayerGaps gaps;
 
+    /// <summary>
+    /// Creates a new layer at the specified vertical offset with the given height.
+    /// </summary>
+    /// <param name="containerDimensions">The dimensions of the container.</param>
+    /// <param name="yOffset">The vertical offset where this layer starts.</param>
+    /// <param name="height">The height of the layer.</param>
+    /// <returns>A new layer instance.</returns>
     public static Layer<TItem> Create(Dimensions containerDimensions, Length yOffset, Length height)
     {
         var dimensions = containerDimensions with { Height = height };
@@ -26,6 +38,9 @@ internal sealed class Layer<TItem>
         gaps = new LayerGaps();
     }
 
+    /// <summary>
+    /// Gets the current dimensions of the layer.
+    /// </summary>
     public Dimensions Dimensions { get; private set; }
 
     private LayerGaps.Gap? FindBestGap()

@@ -3,6 +3,9 @@ using Packman.Algorithm;
 
 namespace Packman;
 
+/// <summary>
+/// Main entry point for 3D bin packing operations using the Packman algorithm.
+/// </summary>
 public static class Packer
 {
     /// <summary>
@@ -35,6 +38,16 @@ public static class Packer
         return null;
     }
 
+    /// <summary>
+    /// Finds the optimal packing configuration for the given items in the specified container.
+    /// </summary>
+    /// <typeparam name="TItem">The item type to fit in the container.</typeparam>
+    /// <typeparam name="TContainer">The container type.</typeparam>
+    /// <param name="positions">The items with quantities to pack.</param>
+    /// <param name="container">The container to pack items into.</param>
+    /// <param name="resultComparer">Optional custom comparer to determine what constitutes the "best" result. Defaults to ranking by packed items count.</param>
+    /// <param name="cancellationToken">Token to cancel the packing operation.</param>
+    /// <returns>The optimal packing result according to the specified comparer.</returns>
     public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
@@ -53,6 +66,15 @@ public static class Packer
         return bestResult;
     }
 
+    /// <summary>
+    /// Generates all possible packing results for the given items in the specified container.
+    /// </summary>
+    /// <typeparam name="TItem">The item type to fit in the container.</typeparam>
+    /// <typeparam name="TContainer">The container type.</typeparam>
+    /// <param name="positions">The items with quantities to pack.</param>
+    /// <param name="container">The container to pack items into.</param>
+    /// <param name="cancellationToken">Token to cancel the packing operation.</param>
+    /// <returns>All packing results from different iterations.</returns>
     public static IReadOnlyCollection<PackingResult<TItem, TContainer>> PackAll<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,

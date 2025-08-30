@@ -15,7 +15,10 @@ internal static class OrdersStats
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         await foreach (
-            var order in JsonSerializer.DeserializeAsyncEnumerable<OrderDto>(inStream, options)
+            var order in JsonSerializer.DeserializeAsyncEnumerable<Orders.OrderDto>(
+                inStream,
+                options
+            )
         )
         {
             if (order is null)
@@ -39,7 +42,7 @@ internal static class OrdersStats
                     totalVolume += OrderStatistics.CalculateItemVolume(item);
 
                     // distinct key by required item Id
-                    distinctSet.Add(item!.Id);
+                    distinctSet.Add(item.Id);
                 }
             }
 
@@ -80,32 +83,6 @@ internal static class OrdersStats
             dict[key] = count + 1;
         else
             dict[key] = 1;
-    }
-
-    private sealed class OrderDto
-    {
-        public int? Id { get; set; }
-        public List<ItemDto>? Items { get; set; }
-    }
-
-    private sealed class DimensionsDto
-    {
-        public int? WidthMm { get; set; }
-        public int? HeightMm { get; set; }
-        public int? DepthMm { get; set; }
-        public int? WeightG { get; set; }
-        public long VolumeMm3
-        {
-            get
-            {
-                var w = (long)(WidthMm ?? 0);
-                var h = (long)(HeightMm ?? 0);
-                var d = (long)(DepthMm ?? 0);
-                if (w <= 0 || h <= 0 || d <= 0)
-                    return 0L;
-                return w * h * d;
-            }
-        }
     }
 
     private sealed class StatsOutput

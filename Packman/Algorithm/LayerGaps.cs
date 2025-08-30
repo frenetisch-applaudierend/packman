@@ -2,10 +2,17 @@ using System.Diagnostics;
 
 namespace Packman;
 
+/// <summary>
+/// Manages the gap tracking system for a single layer during packing.
+/// Maintains a linked list of available gaps and handles gap updates when items are placed.
+/// </summary>
 internal sealed class LayerGaps
 {
     private readonly LinkedList<GapOffset> gapOffsets = [];
 
+    /// <summary>
+    /// Initializes a new LayerGaps instance with a single gap covering the entire layer.
+    /// </summary>
     public LayerGaps()
     {
         gapOffsets.AddFirst(new GapOffset(X: Length.Zero, Z: Length.Zero));

@@ -1,7 +1,21 @@
 namespace Packman;
 
+/// <summary>
+/// Represents a potential layer height candidate with a scoring mechanism for optimization.
+/// Layer candidates are evaluated to determine the best starting height for packing layers.
+/// </summary>
+/// <param name="Height">The proposed height for the layer.</param>
+/// <param name="Score">The optimization score for this candidate (lower is better).</param>
 internal sealed record LayerCandidate(Length Height, int Score)
 {
+    /// <summary>
+    /// Finds all viable layer height candidates for the given items and available dimensions.
+    /// Candidates are derived from item heights in various orientations and scored for optimization.
+    /// </summary>
+    /// <typeparam name="TItem">The type of items to analyze.</typeparam>
+    /// <param name="items">The collection of items to consider.</param>
+    /// <param name="availableDimensions">The available dimensions for layer placement.</param>
+    /// <returns>Layer candidates ordered by score (best first).</returns>
     public static IEnumerable<LayerCandidate> FindAll<TItem>(
         IReadOnlyCollection<TItem> items,
         Dimensions availableDimensions
@@ -16,6 +30,14 @@ internal sealed record LayerCandidate(Length Height, int Score)
             .OrderBy(c => c.Score);
     }
 
+    /// <summary>
+    /// Finds the single best layer candidate for the given items and available dimensions.
+    /// This is an optimized version that returns only the top candidate instead of all possibilities.
+    /// </summary>
+    /// <typeparam name="TItem">The type of items to analyze.</typeparam>
+    /// <param name="items">The collection of items to consider.</param>
+    /// <param name="availableDimensions">The available dimensions for layer placement.</param>
+    /// <returns>The best layer candidate, or null if no candidates are viable.</returns>
     public static LayerCandidate FindBest<TItem>(
         IReadOnlyCollection<TItem> items,
         Dimensions availableDimensions

@@ -3,10 +3,23 @@ using Packman.Algorithm;
 
 namespace Packman;
 
+/// <summary>
+/// Core packing algorithm implementation that processes a single iteration to pack items into a container using a layer-based approach.
+/// </summary>
+/// <typeparam name="TItem">The type of items to pack.</typeparam>
+/// <typeparam name="TContainer">The type of container.</typeparam>
 internal sealed class PackingAlgorithm<TItem, TContainer>
     where TItem : IItem
     where TContainer : IContainer
 {
+    /// <summary>
+    /// Executes the packing algorithm for a specific iteration configuration.
+    /// </summary>
+    /// <param name="iteration">The iteration configuration specifying container orientation and initial layer height.</param>
+    /// <param name="positions">The items with quantities to pack.</param>
+    /// <param name="container">The container to pack items into.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The packing result showing packed and unpacked items.</returns>
     public static PackingResult<TItem, TContainer> Pack(
         Iteration iteration,
         IReadOnlyCollection<PackablePosition<TItem>> positions,

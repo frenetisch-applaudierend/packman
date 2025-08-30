@@ -3,6 +3,11 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Packman;
 
+/// <summary>
+/// Manages a collection of unpacked items during the packing process.
+/// Tracks remaining quantities and provides efficient access to items that still need to be packed.
+/// </summary>
+/// <typeparam name="TItem">The type of items being managed.</typeparam>
 internal sealed class UnpackedItems<TItem>
     where TItem : IItem
 {
@@ -10,13 +15,23 @@ internal sealed class UnpackedItems<TItem>
     // might allow Items to be IReadOnlyCollection<TItem>
     private readonly List<UnpackedPosition> unpackedPositions;
 
+    /// <summary>
+    /// Initializes a new UnpackedItems collection with the specified packable positions.
+    /// </summary>
+    /// <param name="packablePositions">The initial collection of items with quantities to track.</param>
     public UnpackedItems(IEnumerable<PackablePosition<TItem>> packablePositions)
     {
         unpackedPositions = [.. packablePositions.Select(UnpackedPosition.From)];
     }
 
+    /// <summary>
+    /// Gets the total count of individual items remaining to be packed.
+    /// </summary>
     public int Count => unpackedPositions.Sum(p => p.Quantity);
 
+    /// <summary>
+    /// Gets all unique items that still have remaining quantities to be packed.
+    /// </summary>
     public IEnumerable<TItem> Items =>
         unpackedPositions.Where(pos => pos.Quantity > 0).Select(pos => pos.Item);
 

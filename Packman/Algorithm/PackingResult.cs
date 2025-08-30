@@ -1,5 +1,14 @@
 namespace Packman;
 
+/// <summary>
+/// Represents the result of a packing operation, including successfully packed items and any remaining unpacked items.
+/// </summary>
+/// <typeparam name="TItem">The type of items that were packed.</typeparam>
+/// <typeparam name="TContainer">The type of container used for packing.</typeparam>
+/// <param name="Container">The container that was used for packing.</param>
+/// <param name="ContainerOrientation">The orientation of the container during packing.</param>
+/// <param name="PackedItems">The items that were successfully packed into the container.</param>
+/// <param name="UnpackedPositions">The items that could not be packed into the container.</param>
 public sealed record PackingResult<TItem, TContainer>(
     TContainer Container,
     Dimensions ContainerOrientation,
@@ -9,6 +18,9 @@ public sealed record PackingResult<TItem, TContainer>(
     where TContainer : IContainer
     where TItem : IItem
 {
+    /// <summary>
+    /// Gets a value indicating whether all items were successfully packed (no unpacked items remain).
+    /// </summary>
     public bool IsCompletelyPacked => UnpackedPositions.Count == 0;
 
     public bool Equals(PackingResult<TItem, TContainer>? other)
@@ -30,10 +42,27 @@ public sealed record PackingResult<TItem, TContainer>(
     }
 }
 
+/// <summary>
+/// Represents a single item that has been successfully packed into a container.
+/// </summary>
+/// <typeparam name="TItem">The type of the packed item.</typeparam>
+/// <param name="Item">The item that was packed.</param>
+/// <param name="Location">The 3D location where the item was placed in the container.</param>
+/// <param name="Orientation">The orientation (dimensions) of the item when packed.</param>
 public sealed record PackedItem<TItem>(TItem Item, Location Location, Dimensions Orientation);
 
+/// <summary>
+/// Provides utility methods for creating and working with packing result comparers.
+/// </summary>
 public static class PackingResults
 {
+    /// <summary>
+    /// Creates a comparer that ranks packing results by the number of successfully packed items.
+    /// Higher packed item counts are considered better results.
+    /// </summary>
+    /// <typeparam name="TItem">The type of items being packed.</typeparam>
+    /// <typeparam name="TContainer">The type of container being used.</typeparam>
+    /// <returns>A comparer that can be used to find the best packing result.</returns>
     public static IComparer<PackingResult<TItem, TContainer>> RankByPackedItemsCount<
         TItem,
         TContainer

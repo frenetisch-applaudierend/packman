@@ -317,7 +317,7 @@ public static class ReferenceTestRunner
 
         Console.WriteLine($"Initial layer height: {orderedItems[0].Orientation.Height}");
 
-        foreach (var (index, packedItem) in orderedItems.Index())
+        foreach (var (index, packedItem) in orderedItems.Select((item, index) => (index, item)))
         {
             Console.WriteLine(
                 $"- [{index + 1}] Packed Item {packedItem.Item.Id} at location {packedItem.Location.ToDisplayString()} with orientation {packedItem.Orientation.ToDisplayString()}"
