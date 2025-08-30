@@ -41,6 +41,11 @@ public static class SampleCommand
             description: "Optional stratification: items|item-volume"
         );
 
+        var statsOption = new Option<FileInfo?>(
+            name: "--stats",
+            description: "Path to stats file (JSON) to guide sampling distribution"
+        );
+
         var command = new Command("sample", "Extract a representative subset of orders")
         {
             inputOption,
@@ -49,6 +54,7 @@ public static class SampleCommand
             fractionOption,
             seedOption,
             stratifyOption,
+            statsOption,
         };
 
         command.SetHandler(
@@ -58,7 +64,8 @@ public static class SampleCommand
             seedOption,
             countOption,
             fractionOption,
-            stratifyOption
+            stratifyOption,
+            statsOption
         );
 
         return command;

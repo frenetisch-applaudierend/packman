@@ -4,8 +4,6 @@ namespace Packman.Util.Cli.Orders;
 
 internal static class OrdersStats
 {
-    private const long VolumeBucketSizeMm3 = 1_000_000L; // 1 liter
-
     public static async Task RunAsync(FileInfo input, string output)
     {
         await using var inStream = OrderInput.OpenJsonStream(input);
@@ -38,24 +36,15 @@ internal static class OrdersStats
                         continue;
 
                     totalItems += qty;
-
-                    var dims = item!.Dimensions;
-                    if (dims is not null)
-                    {
-                        var vol = dims.VolumeMm3;
-                        if (vol > 0)
-                        {
-                            totalVolume += vol * qty;
-                        }
-                    }
+                    totalVolume += OrderStatistics.CalculateItemVolume(item);
 
                     // distinct key by required item Id
-                    distinctSet.Add(item.Id);
+                    distinctSet.Add(item!.Id);
                 }
             }
 
             var distinctItems = distinctSet.Count;
-            var volBucket = (totalVolume / VolumeBucketSizeMm3) * VolumeBucketSizeMm3;
+            var volBucket = (totalVolume / OrderStatistics.VolumeBucketSizeMm3) * OrderStatistics.VolumeBucketSizeMm3;
 
             Increment(byTotalItems, totalItems);
             Increment(byDistinctItems, distinctItems);
@@ -66,7 +55,7 @@ internal static class OrdersStats
 
         var result = new StatsOutput
         {
-            VolumeBucketSizeMm3 = VolumeBucketSizeMm3,
+            VolumeBucketSizeMm3 = OrderStatistics.VolumeBucketSizeMm3,
             OrdersCount = ordersCount,
             ByTotalItems = byTotalItems
                 .OrderBy(kv => kv.Key)
@@ -79,7 +68,7 @@ internal static class OrdersStats
                 .ToDictionary(kv => kv.Key, kv => kv.Value),
         };
 
-        await WriteOutputAsync(result, output);
+        await OutputWriter.WriteJsonAsync(result, output, indent: true);
     }
 
     private static void Increment<TKey>(Dictionary<TKey, long> dict, TKey key)
@@ -89,23 +78,6 @@ internal static class OrdersStats
             dict[key] = count + 1;
         else
             dict[key] = 1;
-    }
-
-    // no helper needed for distinct key; Item.Id is required
-
-    private static async Task WriteOutputAsync(StatsOutput result, string output)
-    {
-        var options = new JsonSerializerOptions { WriteIndented = true };
-
-        if (output == "-")
-        {
-            await JsonSerializer.SerializeAsync(Console.OpenStandardOutput(), result, options);
-            await Console.Out.FlushAsync();
-            return;
-        }
-
-        await using var fs = File.Create(output);
-        await JsonSerializer.SerializeAsync(fs, result, options);
     }
 
     private sealed class OrderDto
