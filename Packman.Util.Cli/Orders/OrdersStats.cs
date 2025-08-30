@@ -31,7 +31,7 @@ internal static class OrdersStats
             {
                 foreach (var item in order.Items)
                 {
-                    var qty = item?.Quantity ?? 0;
+                    var qty = item.Quantity;
                     if (qty <= 0)
                         continue;
 
@@ -44,7 +44,9 @@ internal static class OrdersStats
             }
 
             var distinctItems = distinctSet.Count;
-            var volBucket = (totalVolume / OrderStatistics.VolumeBucketSizeMm3) * OrderStatistics.VolumeBucketSizeMm3;
+            var volBucket =
+                (totalVolume / OrderStatistics.VolumeBucketSizeMm3)
+                * OrderStatistics.VolumeBucketSizeMm3;
 
             Increment(byTotalItems, totalItems);
             Increment(byDistinctItems, distinctItems);
@@ -84,13 +86,6 @@ internal static class OrdersStats
     {
         public int? Id { get; set; }
         public List<ItemDto>? Items { get; set; }
-    }
-
-    private sealed class ItemDto
-    {
-        public int Id { get; set; }
-        public int Quantity { get; set; }
-        public DimensionsDto? Dimensions { get; set; }
     }
 
     private sealed class DimensionsDto

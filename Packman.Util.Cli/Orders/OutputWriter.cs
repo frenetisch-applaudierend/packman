@@ -24,7 +24,7 @@ internal static class OutputWriter
             using var archive = new ZipArchive(fileStream, ZipArchiveMode.Create);
             var jsonFileName = Path.GetFileNameWithoutExtension(output) + ".json";
             var entry = archive.CreateEntry(jsonFileName);
-            
+
             await using var entryStream = entry.Open();
             await JsonSerializer.SerializeAsync(entryStream, data, options);
         }

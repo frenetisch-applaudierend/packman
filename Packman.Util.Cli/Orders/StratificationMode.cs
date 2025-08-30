@@ -12,7 +12,7 @@ internal abstract class StratificationMode
         {
             "items" => Items,
             "item-volume" => ItemVolume,
-            _ => None
+            _ => None,
         };
     }
 
@@ -20,13 +20,15 @@ internal abstract class StratificationMode
         List<OrderData> allOrders,
         int targetSize,
         StatsData? targetStats,
-        Random random);
+        Random random
+    );
 
     protected static List<OrderData> AdjustSampleSize(
         List<OrderData> sampledOrders,
         List<OrderData> allOrders,
         int targetSize,
-        Random random)
+        Random random
+    )
     {
         // If we don't have enough orders due to rounding, fill up with random sampling
         if (sampledOrders.Count < targetSize)
@@ -53,7 +55,8 @@ internal sealed class NoStratificationMode : StratificationMode
         List<OrderData> allOrders,
         int targetSize,
         StatsData? targetStats,
-        Random random)
+        Random random
+    )
     {
         // Simple random sampling
         return allOrders.OrderBy(_ => random.Next()).Take(targetSize).ToList();
@@ -66,7 +69,8 @@ internal sealed class ItemsStratificationMode : StratificationMode
         List<OrderData> allOrders,
         int targetSize,
         StatsData? targetStats,
-        Random random)
+        Random random
+    )
     {
         if (targetStats == null)
         {
@@ -84,8 +88,9 @@ internal sealed class ItemsStratificationMode : StratificationMode
             var ordersInGroup = group.ToList();
 
             // Calculate target proportion for this group
-            var targetProportion = targetStats.ByTotalItems.GetValueOrDefault(itemCount, 0) /
-                                   (double)targetStats.OrdersCount;
+            var targetProportion =
+                targetStats.ByTotalItems.GetValueOrDefault(itemCount, 0)
+                / (double)targetStats.OrdersCount;
 
             var targetCountForGroup = (int)Math.Round(targetSize * targetProportion);
             targetCountForGroup = Math.Min(targetCountForGroup, ordersInGroup.Count);
@@ -105,7 +110,8 @@ internal sealed class ItemVolumeStratificationMode : StratificationMode
         List<OrderData> allOrders,
         int targetSize,
         StatsData? targetStats,
-        Random random)
+        Random random
+    )
     {
         if (targetStats == null)
         {
@@ -123,8 +129,9 @@ internal sealed class ItemVolumeStratificationMode : StratificationMode
             var ordersInGroup = group.ToList();
 
             // Calculate target proportion for this group
-            var targetProportion = targetStats.ByTotalItemVolumeBucketMm3.GetValueOrDefault(volumeBucket, 0) /
-                                   (double)targetStats.OrdersCount;
+            var targetProportion =
+                targetStats.ByTotalItemVolumeBucketMm3.GetValueOrDefault(volumeBucket, 0)
+                / (double)targetStats.OrdersCount;
 
             var targetCountForGroup = (int)Math.Round(targetSize * targetProportion);
             targetCountForGroup = Math.Min(targetCountForGroup, ordersInGroup.Count);
@@ -137,4 +144,3 @@ internal sealed class ItemVolumeStratificationMode : StratificationMode
         return AdjustSampleSize(sampledOrders, allOrders, targetSize, random);
     }
 }
-

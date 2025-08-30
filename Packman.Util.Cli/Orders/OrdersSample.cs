@@ -27,13 +27,20 @@ internal static class OrdersSample
         var stratificationMode = StratificationMode.FromString(stratify);
 
         // Perform sampling
-        var sampledOrders = await SampleOrdersAsync(input, seed, count, fraction, stratificationMode, targetStats);
+        var sampledOrders = await SampleOrdersAsync(
+            input,
+            seed,
+            count,
+            fraction,
+            stratificationMode,
+            targetStats
+        );
 
         // Write output
         Console.Error.WriteLine($"Writing {sampledOrders.Count} sampled orders to {output}...");
         var orders = sampledOrders.Select(od => od.Order).ToList();
         await OutputWriter.WriteJsonAsync(orders, output);
-        
+
         Console.Error.WriteLine("Sampling completed successfully.");
     }
 
@@ -43,26 +50,34 @@ internal static class OrdersSample
         int? count,
         double? fraction,
         StratificationMode stratificationMode,
-        StatsData? targetStats)
+        StatsData? targetStats
+    )
     {
         await using var inStream = OrderInput.OpenJsonStream(input);
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        
+
         var allOrders = new List<OrderData>();
-        
+
         // First pass: read all orders and compute their characteristics
-        await foreach (var order in JsonSerializer.DeserializeAsyncEnumerable<OrderDto>(inStream, options))
+        await foreach (
+            var order in JsonSerializer.DeserializeAsyncEnumerable<OrderDto>(inStream, options)
+        )
         {
-            if (order?.Items == null) continue;
-            
+            if (order?.Items == null)
+                continue;
+
             var orderData = new OrderData
             {
                 Order = order,
                 TotalItems = order.Items.Sum(i => i?.Quantity ?? 0),
-                DistinctItems = order.Items.Where(i => i != null).Select(i => i!.Id).Distinct().Count(),
-                TotalVolumeBucketMm3 = OrderStatistics.CalculateVolumeBucket(order.Items)
+                DistinctItems = order
+                    .Items.Where(i => i != null)
+                    .Select(i => i!.Id)
+                    .Distinct()
+                    .Count(),
+                TotalVolumeBucketMm3 = OrderStatistics.CalculateVolumeBucket(order.Items),
             };
-            
+
             allOrders.Add(orderData);
         }
 
@@ -75,11 +90,18 @@ internal static class OrdersSample
         var targetSize = count ?? (int)Math.Ceiling(allOrders.Count * fraction!.Value);
         targetSize = Math.Min(targetSize, allOrders.Count);
 
-        Console.Error.WriteLine($"Sampling {targetSize} orders from {allOrders.Count} total orders...");
+        Console.Error.WriteLine(
+            $"Sampling {targetSize} orders from {allOrders.Count} total orders..."
+        );
 
         // Perform sampling based on strategy
         var random = new Random(seed);
-        var sampledOrders = stratificationMode.PerformSampling(allOrders, targetSize, targetStats, random);
+        var sampledOrders = stratificationMode.PerformSampling(
+            allOrders,
+            targetSize,
+            targetStats,
+            random
+        );
 
         return sampledOrders;
     }
@@ -106,5 +128,4 @@ internal static class OrdersSample
             throw new ArgumentException("--fraction must be in range (0, 1]");
         }
     }
-
 }
