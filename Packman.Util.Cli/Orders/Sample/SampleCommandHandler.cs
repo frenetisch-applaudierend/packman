@@ -1,9 +1,9 @@
-using System.IO.Compression;
 using System.Text.Json;
+using Packman.Util.Cli.Orders;
 
-namespace Packman.Util.Cli.Orders;
+namespace Packman.Util.Cli.Orders.Sample;
 
-internal static class OrdersSample
+internal static class SampleCommandHandler
 {
     public static async Task RunAsync(
         FileInfo input,

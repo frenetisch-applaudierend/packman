@@ -1,4 +1,6 @@
 using System.CommandLine;
+using Packman.Util.Cli.Orders.Sample;
+using Packman.Util.Cli.Orders.Statistics;
 
 namespace Packman.Util.Cli.Orders;
 
@@ -11,7 +13,7 @@ public static class OrdersCommand
             "Work with large order datasets (items-only): stats and sampling"
         )
         {
-            StatsCommand.Create(),
+            StatisticsCommand.Create(),
             SampleCommand.Create(),
         };
 

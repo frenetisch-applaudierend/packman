@@ -1,4 +1,6 @@
-namespace Packman.Util.Cli.Orders;
+using Packman.Util.Cli.Orders;
+
+namespace Packman.Util.Cli.Orders.Sample;
 
 internal abstract class StratificationMode
 {

@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Packman.Util.Cli.Orders;
+namespace Packman.Util.Cli.Orders.Sample;
 
 public static class SampleCommand
 {
@@ -58,7 +58,7 @@ public static class SampleCommand
         };
 
         command.SetHandler(
-            OrdersSample.RunAsync,
+            SampleCommandHandler.RunAsync,
             inputOption,
             outputOption,
             seedOption,

@@ -1,8 +1,8 @@
 using System.CommandLine;
 
-namespace Packman.Util.Cli.Orders;
+namespace Packman.Util.Cli.Orders.Statistics;
 
-public static class StatsCommand
+public static class StatisticsCommand
 {
     public static Command Create()
     {
@@ -27,7 +27,7 @@ public static class StatsCommand
 
         command.AddOption(outputOption);
 
-        command.SetHandler(OrdersStats.RunAsync, inputOption, outputOption);
+        command.SetHandler(StatisticsCommandHandler.RunAsync, inputOption, outputOption);
 
         return command;
     }

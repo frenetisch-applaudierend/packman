@@ -1,8 +1,9 @@
 using System.Text.Json;
+using Packman.Util.Cli.Orders;
 
-namespace Packman.Util.Cli.Orders;
+namespace Packman.Util.Cli.Orders.Statistics;
 
-internal static class OrdersStats
+internal static class StatisticsCommandHandler
 {
     public static async Task RunAsync(FileInfo input, string output)
     {
