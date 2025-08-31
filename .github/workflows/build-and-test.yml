@@ -27,6 +27,12 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
         
+      - name: Restore local dotnet tools
+        run: dotnet tool restore
+        
+      - name: Code formatting check
+        run: dotnet csharpier check .
+        
       - name: Build solution (excluding ReferenceTests)
         run: |
           dotnet build Packman/Packman.csproj --no-restore --configuration Release
