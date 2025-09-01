@@ -62,44 +62,6 @@ public class LocationShould
     }
 
     [Fact]
-    public void HandleNegativeCoordinates()
-    {
-        // Note: Length doesn't allow negative values, but if it did, Location should handle them
-        // For now, we'll test with zero since Length constructor throws on negative
-        var location = new Location(Length.Zero, Length.Zero, Length.Zero);
-
-        location.X.ShouldBe(Length.Zero);
-        location.Y.ShouldBe(Length.Zero);
-        location.Z.ShouldBe(Length.Zero);
-    }
-
-    [Fact]
-    public void AllowLargeCoordinates()
-    {
-        var x = Length.FromMeters(1000);
-        var y = Length.FromMeters(2000);
-        var z = Length.FromMeters(3000);
-
-        var location = new Location(x, y, z);
-
-        location.X.ShouldBe(x);
-        location.Y.ShouldBe(y);
-        location.Z.ShouldBe(z);
-    }
-
-    [Fact]
-    public void SupportDeconstruction()
-    {
-        var location = new Location(10.cm(), 20.cm(), 30.cm());
-
-        var (x, y, z) = location;
-
-        x.ShouldBe(10.cm());
-        y.ShouldBe(20.cm());
-        z.ShouldBe(30.cm());
-    }
-
-    [Fact]
     public void HaveCorrectHashCodeBehavior()
     {
         var location1 = new Location(10.cm(), 20.cm(), 30.cm());

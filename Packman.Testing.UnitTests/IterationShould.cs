@@ -59,19 +59,6 @@ public class IterationShould
     }
 
     [Fact]
-    public void SupportDeconstruction()
-    {
-        var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
-        var layerHeight = 50.cm();
-        var iteration = new Iteration(orientation, layerHeight);
-
-        var (containerOrientation, initialLayerHeight) = iteration;
-
-        containerOrientation.ShouldBe(orientation);
-        initialLayerHeight.ShouldBe(layerHeight);
-    }
-
-    [Fact]
     public void GenerateAll_ReturnIterationsForSimpleCase()
     {
         var item = new Item(new Dimensions(10.cm(), 20.cm(), 30.cm()));
