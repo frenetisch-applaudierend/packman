@@ -24,6 +24,22 @@ jobs:
           dotnet-version: '9.0.x'
           global-json-file: './global.json'
           
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+            
+      - name: Cache dotnet tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.dotnet/tools
+          key: ${{ runner.os }}-dotnet-tools-${{ hashFiles('.config/dotnet-tools.json') }}
+          restore-keys: |
+            ${{ runner.os }}-dotnet-tools-
+          
       - name: Restore dependencies
         run: dotnet restore
         
@@ -33,11 +49,8 @@ jobs:
       - name: Code formatting check
         run: dotnet csharpier check .
         
-      - name: Build solution (excluding ReferenceTests)
-        run: |
-          dotnet build Packman/Packman.csproj --no-restore --configuration Release
-          dotnet build Packman.Testing/Packman.Testing.csproj --no-restore --configuration Release
-          dotnet build Packman.Testing.UnitTests/Packman.Testing.UnitTests.csproj --no-restore --configuration Release
+      - name: Build entire solution
+        run: dotnet build --no-restore --configuration Release
         
       - name: Run unit tests
         run: dotnet test Packman.Testing.UnitTests/Packman.Testing.UnitTests.csproj --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults
