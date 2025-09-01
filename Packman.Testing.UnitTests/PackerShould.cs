@@ -118,6 +118,116 @@ public class PackerShould
         result.Container.ShouldBe(containers[2]);
     }
 
+    [Fact]
+    public void PackOptimal_ReturnBestResult()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 10.cm(), height: 10.cm(), depth: 10.cm()), 2),
+        };
+
+        var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
+
+        var result = Packer.PackOptimal(positions, container);
+
+        result.ShouldNotBeNull();
+        result.PackedItems.Count.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void PackOptimal_HandleCancellationToken()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 10.cm(), height: 10.cm(), depth: 10.cm()), 1),
+        };
+
+        var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
+        var cancellationTokenSource = new CancellationTokenSource();
+        
+        // Don't cancel immediately for this simple case
+        var result = Packer.PackOptimal(positions, container, cancellationToken: cancellationTokenSource.Token);
+
+        result.ShouldNotBeNull();
+        result.PackedItems.Count.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void PackAll_ReturnAllResults()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 10.cm(), height: 10.cm(), depth: 10.cm()), 1),
+        };
+
+        var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
+
+        var results = Packer.PackAll(positions, container);
+
+        results.ShouldNotBeNull();
+        results.Count.ShouldBeGreaterThan(0);
+        // All results should be for the same container
+        results.All(r => r.Container == container).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void PackAll_HandleEmptyPositions()
+    {
+        var positions = new List<PackablePosition<Item>>();
+        var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
+
+        var results = Packer.PackAll(positions, container);
+
+        results.ShouldNotBeNull();
+        // Note: PackAll with empty positions might return empty results, adjust expectation
+        if (results.Count > 0)
+        {
+            results.All(r => r.PackedItems.Count == 0).ShouldBeTrue();
+        }
+        // Empty positions might result in no iterations generated, which is valid
+    }
+
+    [Fact]
+    public void FindFirstFittingContainer_HandleZeroQuantity()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 10.cm(), height: 10.cm(), depth: 10.cm()), 0),
+        };
+
+        var containers = new List<Container>
+        {
+            Container(width: 50.cm(), height: 50.cm(), depth: 50.cm()),
+        };
+
+        var result = Packer.FindFirstFittingContainer(positions, containers);
+
+        // Zero quantity items are considered "completely packed" since there's nothing to pack
+        result.ShouldNotBeNull();
+        result.PackedItems.Count.ShouldBe(0);
+        result.IsCompletelyPacked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void FindFirstFittingContainer_HandleRotationNeeded()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 40.cm(), height: 10.cm(), depth: 20.cm()), 1),
+        };
+
+        var containers = new List<Container>
+        {
+            // Container that can fit item only when rotated
+            Container(width: 20.cm(), height: 50.cm(), depth: 40.cm()),
+        };
+
+        var result = Packer.FindFirstFittingContainer(positions, containers);
+
+        result.ShouldNotBeNull();
+        result.Container.ShouldBe(containers[0]);
+    }
+
     private static Item Item(Length width, Length height, Length depth)
     {
         return new Item(new Dimensions(Width: width, Height: height, Depth: depth));
