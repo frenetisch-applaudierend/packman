@@ -99,7 +99,7 @@ public class LengthShould
     {
         var a = Length.FromMillimeters(100);
         var b = Length.FromMillimeters(80);
-        
+
         a.DifferenceTo(b).Millimeters.ShouldBe(20);
         b.DifferenceTo(a).Millimeters.ShouldBe(20);
     }
@@ -148,7 +148,7 @@ public class LengthShould
 
         Length.Min(zero, positive).ShouldBe(zero);
         Length.Max(zero, positive).ShouldBe(positive);
-        
+
         // Same lengths
         Length.Min(positive, positive).ShouldBe(positive);
         Length.Max(positive, positive).ShouldBe(positive);

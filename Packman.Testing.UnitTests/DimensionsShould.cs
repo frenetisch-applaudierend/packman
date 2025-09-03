@@ -58,14 +58,17 @@ public class DimensionsShould
         orientations.Count.ShouldBe(6);
 
         // Check that we get all expected permutations
-        orientations.ShouldBe([
-            new Dimensions(10.cm(), 20.cm(), 30.cm()),
-            new Dimensions(10.cm(), 30.cm(), 20.cm()),
-            new Dimensions(20.cm(), 10.cm(), 30.cm()),
-            new Dimensions(20.cm(), 30.cm(), 10.cm()),
-            new Dimensions(30.cm(), 10.cm(), 20.cm()),
-            new Dimensions(30.cm(), 20.cm(), 10.cm())
-        ], ignoreOrder: true);
+        orientations.ShouldBe(
+            [
+                new Dimensions(10.cm(), 20.cm(), 30.cm()),
+                new Dimensions(10.cm(), 30.cm(), 20.cm()),
+                new Dimensions(20.cm(), 10.cm(), 30.cm()),
+                new Dimensions(20.cm(), 30.cm(), 10.cm()),
+                new Dimensions(30.cm(), 10.cm(), 20.cm()),
+                new Dimensions(30.cm(), 20.cm(), 10.cm()),
+            ],
+            ignoreOrder: true
+        );
     }
 
     [Fact]
@@ -77,10 +80,13 @@ public class DimensionsShould
         // Two dimensions are equal, so should have 3 unique orientations
         orientations.Count.ShouldBe(3);
 
-        orientations.ShouldBe([
-            new Dimensions(10.cm(), 10.cm(), 20.cm()),
-            new Dimensions(10.cm(), 20.cm(), 10.cm()),
-            new Dimensions(20.cm(), 10.cm(), 10.cm())
-        ], ignoreOrder: true);
+        orientations.ShouldBe(
+            [
+                new Dimensions(10.cm(), 10.cm(), 20.cm()),
+                new Dimensions(10.cm(), 20.cm(), 10.cm()),
+                new Dimensions(20.cm(), 10.cm(), 10.cm()),
+            ],
+            ignoreOrder: true
+        );
     }
 }

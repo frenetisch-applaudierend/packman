@@ -144,9 +144,13 @@ public class PackerShould
 
         var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
         var cancellationTokenSource = new CancellationTokenSource();
-        
+
         // Don't cancel immediately for this simple case
-        var result = Packer.PackOptimal(positions, container, cancellationToken: cancellationTokenSource.Token);
+        var result = Packer.PackOptimal(
+            positions,
+            container,
+            cancellationToken: cancellationTokenSource.Token
+        );
 
         result.ShouldNotBeNull();
         result.PackedItems.Count.ShouldBeGreaterThan(0);

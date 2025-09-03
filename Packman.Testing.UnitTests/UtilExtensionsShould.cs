@@ -1,5 +1,5 @@
-using Shouldly;
 using Packman.Algorithm;
+using Shouldly;
 
 namespace Packman.Testing.UnitTests;
 
@@ -82,7 +82,7 @@ public class UtilExtensionsShould
         {
             new(new Dimensions(10.cm(), 20.cm(), 30.cm())),
             new(new Dimensions(5.cm(), 10.cm(), 15.cm())),
-            new(new Dimensions(1.cm(), 2.cm(), 3.cm()))
+            new(new Dimensions(1.cm(), 2.cm(), 3.cm())),
         };
 
         var result = items.Project(item => item.Dimensions);
@@ -127,11 +127,13 @@ public class UtilExtensionsShould
         {
             new Item(new Dimensions(10.cm(), 20.cm(), 30.cm())),
             new Item(new Dimensions(5.cm(), 10.cm(), 15.cm())),
-            new Item(new Dimensions(15.cm(), 5.cm(), 25.cm()))
+            new Item(new Dimensions(15.cm(), 5.cm(), 25.cm())),
         };
 
         // Compare by width
-        var comparer = Comparer<Item>.Create((a, b) => a.Dimensions.Width.CompareTo(b.Dimensions.Width));
+        var comparer = Comparer<Item>.Create(
+            (a, b) => a.Dimensions.Width.CompareTo(b.Dimensions.Width)
+        );
 
         var result = items.MinOrDefault(comparer);
 

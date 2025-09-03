@@ -26,5 +26,4 @@ public class ContainerShould
         container.Dimensions.ShouldBe(dimensions);
         container.Cost.ShouldBe(cost);
     }
-
 }

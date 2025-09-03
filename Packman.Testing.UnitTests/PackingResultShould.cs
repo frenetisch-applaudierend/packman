@@ -13,12 +13,13 @@ public class PackingResultShould
     {
         var packedItems = new List<PackedItem<Item>>
         {
-            new(_testItem, new Location(5.cm(), 10.cm(), 15.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm()))
+            new(
+                _testItem,
+                new Location(5.cm(), 10.cm(), 15.cm()),
+                new Dimensions(10.cm(), 20.cm(), 30.cm())
+            ),
         };
-        var unpackedPositions = new List<PackablePosition<Item>>
-        {
-            new(_testItem, 2)
-        };
+        var unpackedPositions = new List<PackablePosition<Item>> { new(_testItem, 2) };
 
         var result = new PackingResult<Item, Container>(
             _testContainer,
@@ -38,7 +39,11 @@ public class PackingResultShould
     {
         var packedItems = new List<PackedItem<Item>>
         {
-            new(_testItem, new Location(5.cm(), 10.cm(), 15.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm()))
+            new(
+                _testItem,
+                new Location(5.cm(), 10.cm(), 15.cm()),
+                new Dimensions(10.cm(), 20.cm(), 30.cm())
+            ),
         };
         var unpackedPositions = new List<PackablePosition<Item>>();
 
@@ -56,10 +61,7 @@ public class PackingResultShould
     public void IndicateNotCompletelyPackedWhenUnpackedItemsExist()
     {
         var packedItems = new List<PackedItem<Item>>();
-        var unpackedPositions = new List<PackablePosition<Item>>
-        {
-            new(_testItem, 1)
-        };
+        var unpackedPositions = new List<PackablePosition<Item>> { new(_testItem, 1) };
 
         var result = new PackingResult<Item, Container>(
             _testContainer,
@@ -76,12 +78,13 @@ public class PackingResultShould
     {
         var packedItems = new List<PackedItem<Item>>
         {
-            new(_testItem, new Location(5.cm(), 10.cm(), 15.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm()))
+            new(
+                _testItem,
+                new Location(5.cm(), 10.cm(), 15.cm()),
+                new Dimensions(10.cm(), 20.cm(), 30.cm())
+            ),
         };
-        var unpackedPositions = new List<PackablePosition<Item>>
-        {
-            new(_testItem, 1)
-        };
+        var unpackedPositions = new List<PackablePosition<Item>> { new(_testItem, 1) };
 
         var result1 = new PackingResult<Item, Container>(
             _testContainer,
@@ -176,7 +179,7 @@ public class PackingResultsShould
             _testOrientation,
             new List<PackedItem<Item>>
             {
-                new(_testItem, Location.Zero, new Dimensions(10.cm(), 20.cm(), 30.cm()))
+                new(_testItem, Location.Zero, new Dimensions(10.cm(), 20.cm(), 30.cm())),
             },
             new List<PackablePosition<Item>>()
         );
@@ -186,9 +189,21 @@ public class PackingResultsShould
             _testOrientation,
             new List<PackedItem<Item>>
             {
-                new(_testItem, new Location(0.cm(), 0.cm(), 0.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm())),
-                new(_testItem, new Location(10.cm(), 0.cm(), 0.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm())),
-                new(_testItem, new Location(20.cm(), 0.cm(), 0.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm()))
+                new(
+                    _testItem,
+                    new Location(0.cm(), 0.cm(), 0.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
+                new(
+                    _testItem,
+                    new Location(10.cm(), 0.cm(), 0.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
+                new(
+                    _testItem,
+                    new Location(20.cm(), 0.cm(), 0.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
             },
             new List<PackablePosition<Item>>()
         );
@@ -207,7 +222,7 @@ public class PackingResultsShould
             _testOrientation,
             new List<PackedItem<Item>>
             {
-                new(_testItem, Location.Zero, new Dimensions(10.cm(), 20.cm(), 30.cm()))
+                new(_testItem, Location.Zero, new Dimensions(10.cm(), 20.cm(), 30.cm())),
             },
             new List<PackablePosition<Item>>()
         );
@@ -217,7 +232,11 @@ public class PackingResultsShould
             _testOrientation,
             new List<PackedItem<Item>>
             {
-                new(_testItem, new Location(100.cm(), 0.cm(), 0.cm()), new Dimensions(10.cm(), 20.cm(), 30.cm()))
+                new(
+                    _testItem,
+                    new Location(100.cm(), 0.cm(), 0.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
             },
             new List<PackablePosition<Item>>()
         );

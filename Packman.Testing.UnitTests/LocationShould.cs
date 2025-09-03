@@ -79,7 +79,7 @@ public class LocationShould
         {
             new(10.cm(), 20.cm(), 30.cm()),
             new(10.cm(), 20.cm(), 30.cm()), // Duplicate
-            new(11.cm(), 20.cm(), 30.cm())
+            new(11.cm(), 20.cm(), 30.cm()),
         };
 
         locations.Count.ShouldBe(2); // Duplicate should be eliminated
