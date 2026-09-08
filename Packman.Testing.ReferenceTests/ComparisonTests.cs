@@ -163,14 +163,16 @@ file static class ShouldlyExtensions
         this IReadOnlyCollection<PackedItem<TestItem>> packedItems
     )
     {
-        foreach (var item in packedItems)
+        var items = packedItems.ToList();
+
+        for (var i = 0; i < items.Count; i++)
         {
-            foreach (var otherItem in packedItems)
+            for (var j = i + 1; j < items.Count; j++)
             {
-                if (item.Item.Id != otherItem.Item.Id && Overlaps(item, otherItem))
+                if (Overlaps(items[i], items[j]))
                 {
                     throw new ShouldAssertException(
-                        $"Items\n  {item}\nand\n  {otherItem} overlap."
+                        $"Items\n  {items[i]}\nand\n  {items[j]} overlap."
                     );
                 }
             }
