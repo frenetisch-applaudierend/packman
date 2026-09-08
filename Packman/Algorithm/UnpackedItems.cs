@@ -27,7 +27,7 @@ internal sealed class UnpackedItems<TItem>
     /// <summary>
     /// Gets the total count of individual items remaining to be packed.
     /// </summary>
-    public int Count => unpackedPositions.Sum(p => p.Quantity);
+    public int Count => unpackedPositions.Where(p => p.Quantity > 0).Sum(p => p.Quantity);
 
     /// <summary>
     /// Gets all unique items that still have remaining quantities to be packed.

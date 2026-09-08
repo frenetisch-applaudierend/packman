@@ -27,13 +27,11 @@ public class PackablePositionShould
     }
 
     [Fact]
-    public void AllowNegativeQuantity()
+    public void ThrowOnNegativeQuantity()
     {
         var item = new Item(new Dimensions(10.cm(), 20.cm(), 30.cm()));
-        var position = new PackablePosition<Item>(item, -1);
 
-        position.Item.ShouldBe(item);
-        position.Quantity.ShouldBe(-1);
+        Should.Throw<ArgumentOutOfRangeException>(() => new PackablePosition<Item>(item, -1));
     }
 
     [Fact]
