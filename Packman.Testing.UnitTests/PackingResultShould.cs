@@ -130,22 +130,37 @@ public class PackingResultShould
     [Fact]
     public void HaveConsistentHashCode()
     {
-        var packedItems = new List<PackedItem<Item>>();
-        var unpackedPositions = new List<PackablePosition<Item>>();
-
+        // Deliberately distinct List instances with content-equal elements: Equals() compares
+        // PackedItems/UnpackedPositions via SequenceEqual, so GetHashCode() must agree for
+        // these even though the list references themselves differ.
         var result1 = new PackingResult<Item, Container>(
             _testContainer,
             _testOrientation,
-            packedItems,
-            unpackedPositions
+            new List<PackedItem<Item>>
+            {
+                new(
+                    _testItem,
+                    new Location(5.cm(), 10.cm(), 15.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
+            },
+            new List<PackablePosition<Item>> { new(_testItem, 2) }
         );
         var result2 = new PackingResult<Item, Container>(
             _testContainer,
             _testOrientation,
-            packedItems,
-            unpackedPositions
+            new List<PackedItem<Item>>
+            {
+                new(
+                    _testItem,
+                    new Location(5.cm(), 10.cm(), 15.cm()),
+                    new Dimensions(10.cm(), 20.cm(), 30.cm())
+                ),
+            },
+            new List<PackablePosition<Item>> { new(_testItem, 2) }
         );
 
+        result1.ShouldBe(result2);
         result1.GetHashCode().ShouldBe(result2.GetHashCode());
     }
 

@@ -38,7 +38,27 @@ public sealed record PackingResult<TItem, TContainer>(
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Container, ContainerOrientation, PackedItems, UnpackedPositions);
+        // Equals compares PackedItems/UnpackedPositions by content (SequenceEqual), so the hash
+        // must be content-based too -- combining the list references directly (as HashCode.Combine
+        // would) breaks the Equals/GetHashCode contract, since IReadOnlyList/List don't override
+        // GetHashCode.
+        var hash = new HashCode();
+        hash.Add(Container);
+        hash.Add(ContainerOrientation);
+
+        hash.Add(PackedItems.Count);
+        foreach (var packedItem in PackedItems)
+        {
+            hash.Add(packedItem);
+        }
+
+        hash.Add(UnpackedPositions.Count);
+        foreach (var unpackedPosition in UnpackedPositions)
+        {
+            hash.Add(unpackedPosition);
+        }
+
+        return hash.ToHashCode();
     }
 }
 
