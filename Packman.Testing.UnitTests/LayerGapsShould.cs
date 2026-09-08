@@ -470,6 +470,49 @@ public class LayerGapsShould
     }
 
     [Fact]
+    public void PlaceItemAgainstTheRightNeighbourWhenTheGapIsAtTheLayerEdge()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 10.cm());
+        PlaceItem(gaps, width: 80.cm(), depth: 50.cm());
+
+        // Situation
+        //
+        // ┌───────┬───────────────┐
+        // │   1   │       2       │
+        // │       │               │
+        // │       ├───────────────┤
+        // ├───────┤///////////////│
+        // │///////│///////////////│
+        // └───────┴───────────────┘
+        //
+        // Gap 1 spans 0..20 from depth 10 and sits at the layer's left wall, so it has no
+        // neighbour on the left. A 10cm x 40cm item fills it to depth 50, which is where gap 2's
+        // column starts, so placing it on the right merges the two into a single 10..100 column.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        var itemDimensions = new Dimensions(Width: 10.cm(), Height: 10.cm(), Depth: 40.cm());
+
+        var placedOffset = gaps.PlaceItemInGap(gap, itemDimensions);
+
+        placedOffset.ShouldBe(new LayerGaps.GapOffset(X: 10.cm(), Z: 10.cm()));
+
+        // What is left of gap 1 is the 0..10 strip against the wall.
+        var leftover = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        leftover.ShouldMatch(
+            new ExpectedGap(
+                dimensions: new Dimensions(Width: 10.cm(), Height: 10.cm(), Depth: 40.cm()),
+                maxDepth: 190.cm(),
+                maxHeight: MaxHeight
+            )
+        );
+        gaps.PlaceItemInGap(leftover, leftover.Dimensions)
+            .ShouldBe(new LayerGaps.GapOffset(X: Length.Zero, Z: 10.cm()));
+    }
+
+    [Fact]
     public void PlaceItemAtTheLeftEdgeWhenTheGapHasNoRightNeighbour()
     {
         var gaps = new LayerGaps();

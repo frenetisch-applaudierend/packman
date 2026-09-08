@@ -142,26 +142,20 @@ internal sealed class LayerGaps
     /// join up with a neighbour: a column filled to exactly the same depth as an adjacent one
     /// merges into it, and a wide merged gap can take items that neither part could take on its
     /// own. Left-aligning already hugs the left neighbour, so the item is only moved over when
-    /// the right neighbour is the one it can merge with. This is the part of the EB-AFIT
-    /// reference algorithm's SUBSITUATION-4B that Packman was missing.
+    /// the right neighbour is the one it can merge with. This covers the alignment choices the
+    /// EB-AFIT reference algorithm makes in SITUATION-2 and SUBSITUATION-4B of <c>PackLayer</c>
+    /// that pay off for Packman; EB-AFIT hugs the right neighbour in SITUATION-2 even when the
+    /// columns do not merge, which measures worse here.
     /// </remarks>
     private static bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
     {
         var offsetNode = gap.OffsetNode;
 
-        // With a neighbour on at most one side there is nothing to choose between: either the
-        // gap is the layer's whole remaining footprint, or the only neighbour is the one the
-        // item already hugs by sitting at the gap's left edge.
-        if (
-            offsetNode.Previous is not { } leftNeighbour
-            || offsetNode.Next is not { } rightNeighbour
-        )
-        {
-            return false;
-        }
-
-        var mergesWithLeftNeighbour = newDepth == leftNeighbour.Value.Z;
-        var mergesWithRightNeighbour = newDepth == rightNeighbour.Value.Z;
+        // A missing neighbour is the layer's wall, which nothing can merge with.
+        var mergesWithLeftNeighbour =
+            offsetNode.Previous is { } leftNeighbour && newDepth == leftNeighbour.Value.Z;
+        var mergesWithRightNeighbour =
+            offsetNode.Next is { } rightNeighbour && newDepth == rightNeighbour.Value.Z;
 
         return mergesWithRightNeighbour && !mergesWithLeftNeighbour;
     }
