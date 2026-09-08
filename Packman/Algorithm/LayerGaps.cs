@@ -95,7 +95,10 @@ internal sealed class LayerGaps
         {
             // The item spans the gap's full width, so the whole column moves back to the item's
             // far edge. No new column is needed.
-            offsetNode.Value = gapOffset with { Z = newDepth };
+            offsetNode.Value = gapOffset with
+            {
+                Z = newDepth,
+            };
             MergeWithNeighboursIfPossible(offsetNode);
 
             return gapOffset;
