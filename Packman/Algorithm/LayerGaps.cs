@@ -53,6 +53,15 @@ internal sealed class LayerGaps
         var gapWidth = nextOffsetX - gapOffsetX;
         var gapDepth = Length.Min(prevOffsetZ, nextOffsetZ) - gapOffsetZ;
 
+        // This gap is the sole remaining gap when it has no neighbours, i.e. it spans the
+        // entire untouched footprint of the layer. Only then is it safe to grow the layer to
+        // accommodate an item taller than the current layer height (triggering a nested
+        // layer-in-layer pack): the nested layer can then reuse this exact footprint without
+        // overlapping items already packed elsewhere in the layer. See the EB-AFIT reference
+        // algorithm's "smallestZ.Pre == null && smallestZ.Post == null" condition, which this
+        // mirrors.
+        var isSoleGap = bestOffsetNode.Previous is null && bestOffsetNode.Next is null;
+
         return new LinkedGap(
             offsetNode: bestOffsetNode,
             dimensions: new Dimensions(
@@ -61,7 +70,8 @@ internal sealed class LayerGaps
                 Depth: gapDepth
             ),
             maxDepth: layerDimensions.Depth - gapOffsetZ,
-            maxHeight: maxHeight
+            maxHeight: maxHeight,
+            allowsLayerGrowth: isSoleGap
         );
     }
 
@@ -135,19 +145,32 @@ internal sealed class LayerGaps
         }
     }
 
-    public abstract class Gap(Dimensions dimensions, Length maxDepth, Length maxHeight)
+    public abstract class Gap(
+        Dimensions dimensions,
+        Length maxDepth,
+        Length maxHeight,
+        bool allowsLayerGrowth
+    )
     {
         public Dimensions Dimensions { get; } = dimensions;
         public Length MaxDepth { get; } = maxDepth;
         public Length MaxHeight { get; } = maxHeight;
+
+        /// <summary>
+        /// Whether an item taller than the current layer height may be placed in this gap,
+        /// growing the layer height and triggering a nested layer-in-layer pack. Only true
+        /// when this gap spans the entire untouched footprint of the layer.
+        /// </summary>
+        public bool AllowsLayerGrowth { get; } = allowsLayerGrowth;
     }
 
     private sealed class LinkedGap(
         LinkedListNode<GapOffset> offsetNode,
         Dimensions dimensions,
         Length maxDepth,
-        Length maxHeight
-    ) : Gap(dimensions, maxDepth, maxHeight)
+        Length maxHeight,
+        bool allowsLayerGrowth
+    ) : Gap(dimensions, maxDepth, maxHeight, allowsLayerGrowth)
     {
         public LinkedListNode<GapOffset> OffsetNode { get; } = offsetNode;
     }

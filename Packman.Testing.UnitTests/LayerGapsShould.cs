@@ -392,6 +392,82 @@ public class LayerGapsShould
         placedOffset.ShouldBe(new LayerGaps.GapOffset(X: 20.cm(), Z: 40.cm()));
     }
 
+    [Fact]
+    public void AllowLayerGrowthForTheSoleGapSpanningTheWholeLayer()
+    {
+        var gaps = new LayerGaps();
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │                       │
+        // │                       │
+        // │           1           │
+        // │                       │
+        // │                       │
+        // └───────────────────────┘
+        //
+        // Gap 1 has no neighbours, so it's safe to grow the layer for an oversized item here.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        gap.AllowsLayerGrowth.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void DisallowLayerGrowthForAGapWithNeighbours()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 40.cm());
+        PlaceItem(gaps, width: 30.cm(), depth: 80.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // │       ┊       ┌───────┤
+        // ├───────┐       │///////│
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Gap 2 has neighbours on both sides, so growing the layer here would overlap with
+        // items already placed in gaps 1 and 3.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        gap.AllowsLayerGrowth.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void DisallowLayerGrowthForAGapWithOnlyOneNeighbour()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
+
+        // Situation
+        //
+        // ┌───────────────┐
+        // │   1   ┊   2   │
+        // │       ┊       │
+        // │       ┊       │
+        // ├───────┐       │
+        // │///////│       │
+        // │///////│       │
+        // └───────┴───────┘
+        //
+        // Gap 2 has a neighbour (gap 1), so growing the layer here would overlap with the
+        // item already placed there.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        gap.AllowsLayerGrowth.ShouldBeFalse();
+    }
+
     private static void PlaceItem(LayerGaps gaps, Length width, Length depth)
     {
         var gap =

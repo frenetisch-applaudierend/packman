@@ -61,6 +61,21 @@ internal sealed class UnpackedItems<TItem>
         return true;
     }
 
+    /// <summary>
+    /// Reverts a previous <see cref="TryPickBestItemFittingGap"/> pick, returning the item to
+    /// the pool of items still needing to be packed. Used when a caller decides not to place an
+    /// item it picked after all, so it isn't silently lost from the count of packed and
+    /// unpacked items.
+    /// </summary>
+    public void PutBackItem(TItem item)
+    {
+        var position = unpackedPositions.First(pos =>
+            EqualityComparer<TItem>.Default.Equals(pos.Item, item)
+        );
+
+        position.Quantity += 1;
+    }
+
     public IReadOnlyList<PackablePosition<TItem>> CollectPackablePositions()
     {
         return

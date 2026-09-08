@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Packman.Algorithm;
 
 namespace Packman;
@@ -84,7 +83,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
         );
 
         var packedItems = new List<PackedItem<TItem>>();
-        var nestedLayerInfo = NestedLayerInfo.None;
+        NestedLayerInfo? nestedLayerInfo = null;
 
         while (layer.TryPackNextItem(unpackedItems) is { } packedItem)
         {
@@ -92,21 +91,21 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
 
             if (packedItem.Orientation.Height > layer.Dimensions.Height)
             {
-                nestedLayerInfo = nestedLayerInfo.UpdateForPackedItem(packedItem);
+                nestedLayerInfo = NestedLayerInfo.UpdateForPackedItem(nestedLayerInfo, packedItem);
                 layer.IncreaseHeightTo(packedItem.Orientation.Height);
             }
         }
 
-        if (nestedLayerInfo != NestedLayerInfo.None)
+        if (nestedLayerInfo is { } info)
         {
             var nestedLayerOffset = layerOffset + initialLayerHeight;
-            var nestedLayerHeight = nestedLayerInfo.Height - initialLayerHeight;
+            var nestedLayerHeight = info.Height - initialLayerHeight;
 
             var (nestedPackedItems, _) = PackLayer(
                 containerDimensions: new Dimensions(
                     Width: layer.Dimensions.Width,
                     Height: nestedLayerOffset + nestedLayerHeight,
-                    Depth: nestedLayerInfo.Depth
+                    Depth: info.Depth
                 ),
                 layerOffset: nestedLayerOffset,
                 initialLayerHeight: nestedLayerHeight,
@@ -120,15 +119,25 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
     }
 }
 
+/// <summary>
+/// Tracks the vertical extent (<see cref="Height"/>) and the depth boundary (<see cref="Depth"/>)
+/// of a pending layer-in-layer nested pack, triggered by an item that didn't fit within the
+/// current layer's height. <see cref="Depth"/> is fixed to the Z coordinate of the first such
+/// item so that the nested layer only reuses the footprint already occupied by shorter items
+/// (never the oversized item's own footprint), regardless of whether that Z coordinate happens
+/// to be zero.
+/// </summary>
 file sealed record NestedLayerInfo(Length Height, Length Depth)
 {
-    public static NestedLayerInfo None { get; } = new(Length.Zero, Length.Zero);
-
-    public NestedLayerInfo UpdateForPackedItem<TItem>(PackedItem<TItem> packedItem)
+    public static NestedLayerInfo UpdateForPackedItem<TItem>(
+        NestedLayerInfo? current,
+        PackedItem<TItem> packedItem
+    )
+        where TItem : IItem
     {
         return new NestedLayerInfo(
-            Height: Length.Max(Height, packedItem.Orientation.Height),
-            Depth: Depth == Length.Zero ? packedItem.Location.Z : Depth
+            Height: Length.Max(current?.Height ?? Length.Zero, packedItem.Orientation.Height),
+            Depth: current?.Depth ?? packedItem.Location.Z
         );
     }
 }

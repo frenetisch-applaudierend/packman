@@ -2,8 +2,12 @@ using Shouldly;
 
 namespace Packman.Testing.UnitTests;
 
-internal class ExpectedGap(Dimensions dimensions, Length maxDepth, Length maxHeight)
-    : LayerGaps.Gap(dimensions, maxDepth, maxHeight);
+internal class ExpectedGap(
+    Dimensions dimensions,
+    Length maxDepth,
+    Length maxHeight,
+    bool allowsLayerGrowth = false
+) : LayerGaps.Gap(dimensions, maxDepth, maxHeight, allowsLayerGrowth);
 
 internal static class ExpectedGapExtensions
 {

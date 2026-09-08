@@ -11,6 +11,7 @@ internal sealed class Layer<TItem>
     where TItem : IItem
 {
     private readonly Length yOffset;
+    private readonly Length originalHeight;
     private readonly Length remainingContainerHeight;
     private readonly LayerGaps gaps;
 
@@ -33,6 +34,7 @@ internal sealed class Layer<TItem>
     {
         Dimensions = dimensions;
         this.yOffset = yOffset;
+        originalHeight = dimensions.Height;
         this.remainingContainerHeight = remainingContainerHeight;
 
         gaps = new LayerGaps();
@@ -82,6 +84,26 @@ internal sealed class Layer<TItem>
         {
             if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
             {
+                if (item.Orientation.Height > originalHeight && !gap.AllowsLayerGrowth)
+                {
+                    // The item doesn't fit within the layer's original height, but this gap
+                    // doesn't span the whole (untouched) layer footprint. Placing it here would
+                    // grow the layer and trigger a nested layer-in-layer pack that reuses the
+                    // footprint above the *original* height boundary -- which would overlap
+                    // with this item, or with any other item placed elsewhere in the layer
+                    // above that boundary. Treat the gap as unusable instead. Comparing against
+                    // originalHeight (not the possibly-already-grown Dimensions.Height) ensures
+                    // this also rejects items that would fit under a previous growth but not the
+                    // original layer, since those would land in the same excluded space.
+                    //
+                    // TryPickBestItemFittingGap already removed this item from the unpacked
+                    // pool as a side effect, so it must be returned or it would be lost from
+                    // both the packed and unpacked counts.
+                    unpackedItems.PutBackItem(item.Item);
+                    IgnoreGap(gap);
+                    continue;
+                }
+
                 return PackItemIntoGap(gap, item);
             }
 
