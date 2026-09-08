@@ -128,7 +128,11 @@ public class PackerShould
 
         var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
 
-        var result = Packer.PackOptimal(positions, container);
+        var result = Packer.PackOptimal(
+            positions,
+            container,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldNotBeNull();
         result.PackedItems.Count.ShouldBeGreaterThan(0);
@@ -166,7 +170,11 @@ public class PackerShould
 
         var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
 
-        var results = Packer.PackAll(positions, container);
+        var results = Packer.PackAll(
+            positions,
+            container,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         results.ShouldNotBeNull();
         results.Count.ShouldBeGreaterThan(0);
@@ -180,7 +188,11 @@ public class PackerShould
         var positions = new List<PackablePosition<Item>>();
         var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
 
-        var results = Packer.PackAll(positions, container);
+        var results = Packer.PackAll(
+            positions,
+            container,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         results.ShouldNotBeNull();
         // Note: PackAll with empty positions might return empty results, adjust expectation

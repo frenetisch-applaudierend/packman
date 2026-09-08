@@ -10,4 +10,4 @@ var rootCommand = new RootCommand("Packman CLI utilities for testing and analysi
     OrdersCommand.Create(),
 };
 
-await rootCommand.InvokeAsync(args);
+return await rootCommand.Parse(args).InvokeAsync();

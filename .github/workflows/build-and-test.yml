@@ -18,10 +18,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         
-      - name: Setup .NET 9.0
+      - name: Setup .NET 10.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
           global-json-file: './global.json'
           
       - name: Cache NuGet packages
@@ -53,7 +53,7 @@ jobs:
         run: dotnet build --no-restore --configuration Release
         
       - name: Run unit tests
-        run: dotnet test Packman.Testing.UnitTests/Packman.Testing.UnitTests.csproj --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults
+        run: dotnet test Packman.Testing.UnitTests/Packman.Testing.UnitTests.csproj --no-build --configuration Release --report-trx --results-directory TestResults
         
       - name: Upload test results
         uses: actions/upload-artifact@v4

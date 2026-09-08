@@ -10,19 +10,20 @@ public static class ORLibraryCommand
 {
     public static Command Create()
     {
-        var inputFileArgument = new Argument<FileInfo>(
-            "input-file",
-            "Path to the OR-Library text file to convert"
-        );
+        var inputFileArgument = new Argument<FileInfo>("input-file")
+        {
+            Description = "Path to the OR-Library text file to convert",
+        };
 
         var command = new Command("orlibrary", "Convert OR-Library text files to JSON format")
         {
             inputFileArgument,
         };
 
-        command.SetHandler(
-            async (FileInfo inputFile) =>
+        command.SetAction(
+            async (parseResult, cancellationToken) =>
             {
+                var inputFile = parseResult.GetValue(inputFileArgument)!;
                 if (!inputFile.Exists)
                 {
                     Console.Error.WriteLine($"File not found: {inputFile.FullName}");
@@ -30,8 +31,7 @@ public static class ORLibraryCommand
                 }
 
                 await ConvertFileAsync(inputFile.FullName);
-            },
-            inputFileArgument
+            }
         );
 
         return command;

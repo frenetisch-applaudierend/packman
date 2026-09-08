@@ -79,9 +79,9 @@ public class LayerShould
 
         // Try to pack another item - should return null
         var additionalItem = MakeItem(width: 10.cm(), height: 10.cm(), depth: 10.cm());
-        var additionalItems = new UnpackedItems<Item>(
-            [new PackablePosition<Item>(additionalItem, 1)]
-        );
+        var additionalItems = new UnpackedItems<Item>([
+            new PackablePosition<Item>(additionalItem, 1),
+        ]);
 
         var result = layer.TryPackNextItem(additionalItems);
 
@@ -102,13 +102,11 @@ public class LayerShould
         var perfectItem = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm()); // Better fit
         var largeItem = MakeItem(width: 50.cm(), height: 10.cm(), depth: 100.cm());
 
-        var unpackedItems = new UnpackedItems<Item>(
-            [
-                new PackablePosition<Item>(smallItem, 1),
-                new PackablePosition<Item>(perfectItem, 1),
-                new PackablePosition<Item>(largeItem, 1),
-            ]
-        );
+        var unpackedItems = new UnpackedItems<Item>([
+            new PackablePosition<Item>(smallItem, 1),
+            new PackablePosition<Item>(perfectItem, 1),
+            new PackablePosition<Item>(largeItem, 1),
+        ]);
 
         var packedItem = layer.TryPackNextItem(unpackedItems)!;
 
@@ -147,13 +145,11 @@ public class LayerShould
         var item2 = MakeItem(width: 15.cm(), height: 10.cm(), depth: 25.cm());
         var item3 = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
 
-        var unpackedItems = new UnpackedItems<Item>(
-            [
-                new PackablePosition<Item>(item1, 1),
-                new PackablePosition<Item>(item2, 1),
-                new PackablePosition<Item>(item3, 1),
-            ]
-        );
+        var unpackedItems = new UnpackedItems<Item>([
+            new PackablePosition<Item>(item1, 1),
+            new PackablePosition<Item>(item2, 1),
+            new PackablePosition<Item>(item3, 1),
+        ]);
 
         // Pack first item
         var packed1 = layer.TryPackNextItem(unpackedItems)!;
