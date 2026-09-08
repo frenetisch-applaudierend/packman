@@ -393,6 +393,111 @@ public class LayerGapsShould
     }
 
     [Fact]
+    public void PlaceItemAgainstTheRightNeighbourWhenOnlyThatSideMergesColumns()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: 30.cm(), depth: 80.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // ├───────┐       ┊       │
+        // │///////│       ┌───────┤
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Gap 2 spans 20..70 at depth 60. A 20cm x 20cm item fills it to depth 80, which is
+        // exactly where gap 3's column starts, so placing it on the right merges the two into a
+        // single 20..100 column instead of leaving a 20cm sliver stranded between them.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        var itemDimensions = new Dimensions(Width: 20.cm(), Height: 10.cm(), Depth: 20.cm());
+
+        var placedOffset = gaps.PlaceItemInGap(gap, itemDimensions);
+
+        placedOffset.ShouldBe(new LayerGaps.GapOffset(X: 50.cm(), Z: 60.cm()));
+
+        // What is left of gap 2 is the 20..50 strip beside gap 1, not a strip stranded in the
+        // middle of the layer edge.
+        var leftover = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        leftover.ShouldMatch(
+            new ExpectedGap(
+                dimensions: new Dimensions(Width: 30.cm(), Height: 10.cm(), Depth: 20.cm()),
+                maxDepth: 140.cm(),
+                maxHeight: MaxHeight
+            )
+        );
+        gaps.PlaceItemInGap(leftover, leftover.Dimensions)
+            .ShouldBe(new LayerGaps.GapOffset(X: 20.cm(), Z: 60.cm()));
+    }
+
+    [Fact]
+    public void PlaceItemAtTheLeftEdgeWhenTheLeftNeighbourAlsoMergesColumns()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 80.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: 30.cm(), depth: 80.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // │       ┊       ┊       │
+        // ├───────┐       ┌───────┤
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Both neighbours of gap 2 sit at depth 80, so a 20cm x 20cm item merges into a
+        // neighbour either way. The item stays at the gap's left edge.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        var itemDimensions = new Dimensions(Width: 20.cm(), Height: 10.cm(), Depth: 20.cm());
+
+        var placedOffset = gaps.PlaceItemInGap(gap, itemDimensions);
+
+        placedOffset.ShouldBe(new LayerGaps.GapOffset(X: 20.cm(), Z: 60.cm()));
+    }
+
+    [Fact]
+    public void PlaceItemAtTheLeftEdgeWhenTheGapHasNoRightNeighbour()
+    {
+        var gaps = new LayerGaps();
+
+        PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
+
+        // Situation
+        //
+        // ┌───────────────┐
+        // │   1   ┊   2   │
+        // │       ┊       │
+        // ├───────┐       │
+        // │///////│       │
+        // │///////│       │
+        // └───────┴───────┘
+        //
+        // Gap 2 has no neighbour on the right to merge with, so the item stays at its left edge
+        // even though it would reach gap 1's depth.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        var itemDimensions = new Dimensions(Width: 20.cm(), Height: 10.cm(), Depth: 100.cm());
+
+        var placedOffset = gaps.PlaceItemInGap(gap, itemDimensions);
+
+        placedOffset.ShouldBe(new LayerGaps.GapOffset(X: 20.cm(), Z: Length.Zero));
+    }
+
+    [Fact]
     public void AllowLayerGrowthForTheSoleGapSpanningTheWholeLayer()
     {
         var gaps = new LayerGaps();

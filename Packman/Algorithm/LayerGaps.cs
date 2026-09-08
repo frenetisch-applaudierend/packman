@@ -71,7 +71,8 @@ internal sealed class LayerGaps
             ),
             maxDepth: layerDimensions.Depth - gapOffsetZ,
             maxHeight: maxHeight,
-            allowsLayerGrowth: isSoleGap
+            allowsLayerGrowth: isSoleGap,
+            endX: nextOffsetX
         );
     }
 
@@ -82,36 +83,87 @@ internal sealed class LayerGaps
     public GapOffset PlaceItemInGap(Gap gap, Dimensions itemDimensions)
     {
         var linkedGap = (LinkedGap)gap;
+        var offsetNode = linkedGap.OffsetNode;
 
-        Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
+        Debug.Assert(offsetNode.List == gapOffsets);
+        Debug.Assert(itemDimensions.Width <= gap.Dimensions.Width);
 
-        var newGapOffset = new GapOffset(
-            linkedGap.OffsetNode.Value.X,
-            linkedGap.OffsetNode.Value.Z + itemDimensions.Depth
-        );
-        var placedItemOffset = linkedGap.OffsetNode.Value;
+        var gapOffset = offsetNode.Value;
+        var newDepth = gapOffset.Z + itemDimensions.Depth;
 
-        LinkedListNode<GapOffset> newNode;
-
-        if (itemDimensions.Width < gap.Dimensions.Width)
+        if (itemDimensions.Width == gap.Dimensions.Width)
         {
-            newNode = gapOffsets.AddBefore(linkedGap.OffsetNode, newGapOffset);
-            linkedGap.OffsetNode.Value = new GapOffset(
-                X: linkedGap.OffsetNode.Value.X + itemDimensions.Width,
-                Z: linkedGap.OffsetNode.Value.Z
+            // The item spans the gap's full width, so the whole column moves back to the item's
+            // far edge. No new column is needed.
+            offsetNode.Value = gapOffset with { Z = newDepth };
+            MergeWithNeighboursIfPossible(offsetNode);
+
+            return gapOffset;
+        }
+
+        // The item is narrower than the gap, so the gap splits into the column the item now
+        // occupies and a shallower remainder that keeps the gap's original depth.
+        if (AlignsWithRightNeighbour(linkedGap, newDepth))
+        {
+            var placedItemOffset = new GapOffset(
+                X: linkedGap.EndX - itemDimensions.Width,
+                Z: gapOffset.Z
             );
+            var newNode = gapOffsets.AddAfter(
+                offsetNode,
+                new GapOffset(X: placedItemOffset.X, Z: newDepth)
+            );
+
+            MergeWithNeighboursIfPossible(newNode);
+
+            return placedItemOffset;
         }
         else
         {
-            Debug.Assert(itemDimensions.Width == gap.Dimensions.Width);
+            var newNode = gapOffsets.AddBefore(
+                offsetNode,
+                new GapOffset(X: gapOffset.X, Z: newDepth)
+            );
+            offsetNode.Value = gapOffset with { X = gapOffset.X + itemDimensions.Width };
 
-            linkedGap.OffsetNode.Value = newGapOffset;
-            newNode = linkedGap.OffsetNode;
+            MergeWithNeighboursIfPossible(newNode);
+
+            return gapOffset;
+        }
+    }
+
+    /// <summary>
+    /// Decides whether an item narrower than its gap is pushed against the column to the right of
+    /// the gap instead of being left-aligned within it.
+    /// </summary>
+    /// <remarks>
+    /// An item narrower than its gap splits the gap into the column the item occupies and a
+    /// leftover column beside it. Where the item sits only matters when it lets those columns
+    /// join up with a neighbour: a column filled to exactly the same depth as an adjacent one
+    /// merges into it, and a wide merged gap can take items that neither part could take on its
+    /// own. Left-aligning already hugs the left neighbour, so the item is only moved over when
+    /// the right neighbour is the one it can merge with. This is the part of the EB-AFIT
+    /// reference algorithm's SUBSITUATION-4B that Packman was missing.
+    /// </remarks>
+    private static bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
+    {
+        var offsetNode = gap.OffsetNode;
+
+        // With a neighbour on at most one side there is nothing to choose between: either the
+        // gap is the layer's whole remaining footprint, or the only neighbour is the one the
+        // item already hugs by sitting at the gap's left edge.
+        if (
+            offsetNode.Previous is not { } leftNeighbour
+            || offsetNode.Next is not { } rightNeighbour
+        )
+        {
+            return false;
         }
 
-        MergeWithNeighboursIfPossible(newNode);
+        var mergesWithLeftNeighbour = newDepth == leftNeighbour.Value.Z;
+        var mergesWithRightNeighbour = newDepth == rightNeighbour.Value.Z;
 
-        return placedItemOffset;
+        return mergesWithRightNeighbour && !mergesWithLeftNeighbour;
     }
 
     /// <summary>
@@ -169,10 +221,14 @@ internal sealed class LayerGaps
         Dimensions dimensions,
         Length maxDepth,
         Length maxHeight,
-        bool allowsLayerGrowth
+        bool allowsLayerGrowth,
+        Length endX
     ) : Gap(dimensions, maxDepth, maxHeight, allowsLayerGrowth)
     {
         public LinkedListNode<GapOffset> OffsetNode { get; } = offsetNode;
+
+        /// <summary>The gap's right edge, i.e. where the neighbouring column starts.</summary>
+        public Length EndX { get; } = endX;
     }
 
     public sealed record GapOffset(Length X, Length Z);
