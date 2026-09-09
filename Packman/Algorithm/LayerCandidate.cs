@@ -72,18 +72,10 @@ internal sealed record LayerCandidate(Length Height, long Score)
     }
 
     /// <summary>
-    /// Scores a candidate height by how badly the items still to be packed fit it, weighted by how
-    /// many of each remain. The weighting matches EB-AFIT's FindLayer/ListCanditLayers, which sum
-    /// over the quantity-expanded instance list rather than over distinct items, so the preferred
-    /// thickness tracks what is actually left to pack instead of treating a single leftover box as
-    /// equal to a pallet of them.
+    /// Scores a candidate height by how badly the items still to be packed fit it. Each item
+    /// contributes the smallest difference between any of its dimensions and the candidate height,
+    /// multiplied by its remaining quantity. Lower scores mean a better fit.
     /// </summary>
-    /// <remarks>
-    /// EB-AFIT also skips the one instance that produced the candidate height. That is a no-op: its
-    /// score term is the minimum over its own dimensions of the difference to the height, and the
-    /// height is one of those dimensions, so the term is zero either way. The sum is widened to
-    /// <see cref="long"/> because quantity weighting can push it past <see cref="int"/> range.
-    /// </remarks>
     private static long CandidateScore<TItem>(
         Length candidateHeight,
         IReadOnlyCollection<PackablePosition<TItem>> positions
