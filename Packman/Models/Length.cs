@@ -42,14 +42,16 @@ public readonly record struct Length : IComparable<Length>
     /// </summary>
     /// <param name="centimeters">The length in centimeters.</param>
     /// <returns>A new Length instance.</returns>
-    public static Length FromCentimeters(double centimeters) => new((int)(centimeters * 10));
+    public static Length FromCentimeters(double centimeters) =>
+        new((int)Math.Round(centimeters * 10, MidpointRounding.AwayFromZero));
 
     /// <summary>
     /// Creates a Length from a meter value.
     /// </summary>
     /// <param name="meters">The length in meters.</param>
     /// <returns>A new Length instance.</returns>
-    public static Length FromMeters(double meters) => new((int)(meters * 1000));
+    public static Length FromMeters(double meters) =>
+        new((int)Math.Round(meters * 1000, MidpointRounding.AwayFromZero));
 
     /// <summary>
     /// Calculates the absolute difference between this length and another length.

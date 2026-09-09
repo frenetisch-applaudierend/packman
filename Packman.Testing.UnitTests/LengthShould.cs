@@ -175,4 +175,27 @@ public class LengthShould
         var length = Length.FromMeters(meters);
         length.Millimeters.ShouldBe(expectedMillimeters);
     }
+
+    [Theory]
+    [InlineData(0.15, 2)] // rounds up rather than truncating to 1
+    [InlineData(0.14, 1)]
+    [InlineData(0.25, 3)]
+    [InlineData(12.34, 123)]
+    [InlineData(12.36, 124)]
+    public void RoundCentimetersToNearestMillimeter(double centimeters, int expectedMillimeters)
+    {
+        var length = Length.FromCentimeters(centimeters);
+        length.Millimeters.ShouldBe(expectedMillimeters);
+    }
+
+    [Theory]
+    [InlineData(1.001, 1001)] // rounds up rather than truncating to 1000
+    [InlineData(1.0004, 1000)]
+    [InlineData(1.0006, 1001)]
+    [InlineData(0.9999, 1000)]
+    public void RoundMetersToNearestMillimeter(double meters, int expectedMillimeters)
+    {
+        var length = Length.FromMeters(meters);
+        length.Millimeters.ShouldBe(expectedMillimeters);
+    }
 }
