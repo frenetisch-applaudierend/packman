@@ -11,8 +11,6 @@ namespace Packman;
 internal sealed class UnpackedItems<TItem>
     where TItem : IItem
 {
-    // TODO: Check if a bag would be a better data structure,
-    // might allow Items to be IReadOnlyCollection<TItem>
     private readonly List<UnpackedPosition> unpackedPositions;
 
     /// <summary>
@@ -28,12 +26,6 @@ internal sealed class UnpackedItems<TItem>
     /// Gets the total count of individual items remaining to be packed.
     /// </summary>
     public int Count => unpackedPositions.Where(p => p.Quantity > 0).Sum(p => p.Quantity);
-
-    /// <summary>
-    /// Gets all unique items that still have remaining quantities to be packed.
-    /// </summary>
-    public IEnumerable<TItem> Items =>
-        unpackedPositions.Where(pos => pos.Quantity > 0).Select(pos => pos.Item);
 
     public bool TryPickBestItemFittingGap(
         LayerGaps.Gap gap,

@@ -52,7 +52,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
             layerYOffset += actualLayerHeight;
             proposedLayerHeight = LayerCandidate
                 .FindBest(
-                    items: [.. unpackedItems.Items],
+                    positions: unpackedItems.CollectPackablePositions(),
                     availableDimensions: iteration.ContainerOrientation with
                     {
                         Height = iteration.ContainerOrientation.Height - layerYOffset,

@@ -23,11 +23,9 @@ internal sealed record Iteration(Dimensions ContainerOrientation, Length Initial
         where TItem : IItem
         where TContainer : IContainer
     {
-        var items = positions.Project(p => p.Item);
-
         foreach (var containerOrientation in container.Dimensions.UniqueOrientations())
         {
-            foreach (var layerCandidate in LayerCandidate.FindAll(items, containerOrientation))
+            foreach (var layerCandidate in LayerCandidate.FindAll(positions, containerOrientation))
             {
                 yield return new Iteration(
                     ContainerOrientation: containerOrientation,
