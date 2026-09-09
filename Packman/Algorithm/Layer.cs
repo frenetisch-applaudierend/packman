@@ -45,6 +45,12 @@ internal sealed class Layer<TItem>
     /// </summary>
     public Dimensions Dimensions { get; private set; }
 
+    /// <summary>
+    /// Whether the layer has already been grown past its original height by an oversized item,
+    /// which means a nested layer-in-layer pack is pending for this layer.
+    /// </summary>
+    private bool HasGrown => Dimensions.Height > originalHeight;
+
     private LayerGaps.Gap? FindBestGap()
     {
         return gaps.FindBestGap(Dimensions, remainingContainerHeight);
@@ -84,17 +90,26 @@ internal sealed class Layer<TItem>
         {
             if (unpackedItems.TryPickBestItemFittingGap(gap, out var item))
             {
-                if (item.Orientation.Height > originalHeight && !gap.AllowsLayerGrowth)
+                if (
+                    item.Orientation.Height > originalHeight
+                    && !(gap.AllowsLayerGrowth || HasGrown)
+                )
                 {
-                    // The item doesn't fit within the layer's original height, but this gap
-                    // doesn't span the whole (untouched) layer footprint. Placing it here would
-                    // grow the layer and trigger a nested layer-in-layer pack that reuses the
-                    // footprint above the *original* height boundary -- which would overlap
-                    // with this item, or with any other item placed elsewhere in the layer
-                    // above that boundary. Treat the gap as unusable instead. Comparing against
-                    // originalHeight (not the possibly-already-grown Dimensions.Height) ensures
-                    // this also rejects items that would fit under a previous growth but not the
-                    // original layer, since those would land in the same excluded space.
+                    // The item doesn't fit within the layer's original height, the layer hasn't
+                    // grown yet, and this gap doesn't span the whole (untouched) layer footprint.
+                    // Placing it here would grow the layer and trigger a nested layer-in-layer
+                    // pack that reuses the footprint above the *original* height boundary --
+                    // which would overlap with this item, or with any other item placed elsewhere
+                    // in the layer above that boundary. Treat the gap as unusable instead.
+                    // Comparing against originalHeight (not the possibly-already-grown
+                    // Dimensions.Height) ensures this also rejects items that would fit under a
+                    // previous growth but not the original layer, since those would land in the
+                    // same excluded space.
+                    //
+                    // Once the layer has grown, the nested pack is already bounded to the depth
+                    // of the item that triggered the first growth, and every later placement in
+                    // the layer sits beyond that boundary, so further growth from any gap stays
+                    // clear of the nested footprint.
                     //
                     // TryPickBestItemFittingGap already removed this item from the unpacked
                     // pool as a side effect, so it must be returned or it would be lost from
