@@ -23,8 +23,7 @@ internal sealed record LayerCandidate(Length Height, long Score)
         where TItem : IItem
     {
         return positions
-            .SelectMany(pos => FittingOrientations(pos.Item.Dimensions, availableDimensions))
-            .Select(dim => dim.Height)
+            .SelectMany(pos => FittingHeights(pos.Item.Dimensions, availableDimensions))
             .Distinct()
             .Select(height => new LayerCandidate(height, CandidateScore(height, positions)))
             .OrderBy(c => c.Score);
@@ -63,12 +62,40 @@ internal sealed record LayerCandidate(Length Height, long Score)
             );
     }
 
-    private static IEnumerable<Dimensions> FittingOrientations(
+    /// <summary>
+    /// Yields the heights an item can give a layer: its width, height and depth in that order,
+    /// each one whose other two dimensions fit the available footprint.
+    /// </summary>
+    /// <remarks>
+    /// The order matters because <see cref="FindAll{TItem}"/> keeps the first of equally scored
+    /// heights. Ties are common near the end of a packing, when a single item type is left and
+    /// every height it offers scores zero. The EB-AFIT reference algorithm's <c>FindLayer</c>
+    /// tries an item's width, height and depth in that order and keeps the first on a tie, so a
+    /// layer of the last item type is as thick as its width whenever that fits.
+    /// </remarks>
+    private static IEnumerable<Length> FittingHeights(
         Dimensions itemDimensions,
         Dimensions containerDimensions
     )
     {
-        return itemDimensions.UniqueOrientations().Where(dim => Fits(dim, containerDimensions));
+        Dimensions[] standingOnEachDimension =
+        [
+            itemDimensions with
+            {
+                Width = itemDimensions.Height,
+                Height = itemDimensions.Width,
+            },
+            itemDimensions,
+            itemDimensions with
+            {
+                Height = itemDimensions.Depth,
+                Depth = itemDimensions.Height,
+            },
+        ];
+
+        return standingOnEachDimension
+            .Where(dim => Fits(dim, containerDimensions))
+            .Select(dim => dim.Height);
     }
 
     /// <summary>
