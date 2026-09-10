@@ -141,22 +141,31 @@ internal sealed class LayerGaps
     /// </summary>
     /// <remarks>
     /// An item narrower than its gap splits the gap into the column the item occupies and a
-    /// leftover column beside it. Where the item sits only matters when it lets those columns
-    /// join up with a neighbour: a column filled to exactly the same depth as an adjacent one
-    /// merges into it, and a wide merged gap can take items that neither part could take on its
-    /// own. Left-aligning already hugs the left neighbour, so the item is only moved over when
-    /// the right neighbour is the one it can merge with. This covers the alignment choices the
-    /// EB-AFIT reference algorithm makes in SITUATION-2 and SUBSITUATION-4B of <c>PackLayer</c>
-    /// that pay off for Packman; EB-AFIT hugs the right neighbour in SITUATION-2 even when the
-    /// columns do not merge, which measures worse here.
+    /// leftover column beside it, and the alignment decides which side that leftover lands on.
+    /// A leftover is best left against one of the layer's outer walls, where a later dead column
+    /// can merge with it into a single wide strip, rather than stranded between two stacks. So a
+    /// gap with nothing to its left is against the left wall, and its item is pushed all the way
+    /// over against the stack on the right. Between two stacks there is no wall to retreat to,
+    /// and the alignment only matters when it joins the item's column to a neighbour: a column
+    /// filled to exactly the same depth as an adjacent one merges into it, and a wide merged gap
+    /// can take items that neither part could take alone. Left-aligning already hugs the left
+    /// neighbour, so the item is moved over only when the right neighbour is the one it merges
+    /// with. This is how the EB-AFIT reference algorithm aligns in SITUATION-1 through
+    /// SUBSITUATION-4B of <c>PackLayer</c>, less its choice by free space in SUBSITUATION-4A.
     /// </remarks>
     private static bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
     {
         var offsetNode = gap.OffsetNode;
 
-        // A missing neighbour is the layer's wall, which nothing can merge with.
-        var mergesWithLeftNeighbour =
-            offsetNode.Previous is { } leftNeighbour && newDepth == leftNeighbour.Value.Z;
+        // The first column always starts at x = 0, so a gap with no left neighbour is one that
+        // sits against the layer's left wall.
+        if (offsetNode.Previous is null)
+        {
+            return offsetNode.Next is not null;
+        }
+
+        // A missing neighbour is the layer's right wall, which nothing can merge with.
+        var mergesWithLeftNeighbour = newDepth == offsetNode.Previous.Value.Z;
         var mergesWithRightNeighbour =
             offsetNode.Next is { } rightNeighbour && newDepth == rightNeighbour.Value.Z;
 
