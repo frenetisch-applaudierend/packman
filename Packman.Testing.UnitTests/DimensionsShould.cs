@@ -89,4 +89,12 @@ public class DimensionsShould
             ignoreOrder: true
         );
     }
+
+    [Fact]
+    public void GenerateASingleOrientationForACube()
+    {
+        var dimensions = new Dimensions(10.cm(), 10.cm(), 10.cm());
+
+        dimensions.UniqueOrientations().ShouldBe([dimensions]);
+    }
 }
