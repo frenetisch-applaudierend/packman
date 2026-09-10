@@ -4,17 +4,26 @@ namespace Packman.Testing.ReferenceTests;
 
 public class KnownSolutionTests
 {
+    // A guard against a genuine hang, not a time budget. Cancelling PackOptimal throws rather
+    // than returning the best result so far, so a breach errors the test instead of lowering the
+    // packed count. It must therefore sit far above the slowest case on the slowest machine the
+    // suite runs on, or the suite's verdict depends on machine speed and load (packman-bit.3).
+    private static readonly TimeSpan HangGuard = TimeSpan.FromMinutes(1);
+
     [Theory]
     [MemberData(nameof(CompleteTestCases))]
     public void TestPackerPacking(TestCaseDescription testCase)
     {
-        var cancellationToken = new CancellationTokenSource(TimeSpan.FromMilliseconds(500)).Token;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(
+            TestContext.Current.CancellationToken
+        );
+        cancellation.CancelAfter(HangGuard);
 
         // Act
         var result = Packer.PackOptimal(
             testCase.Input.Positions,
             testCase.Input.Container,
-            cancellationToken: cancellationToken
+            cancellationToken: cancellation.Token
         );
 
         // Assert
