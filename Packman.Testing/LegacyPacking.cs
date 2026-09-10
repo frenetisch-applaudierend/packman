@@ -29,9 +29,9 @@ public static class LegacyPacker
     {
         return new Entities.Container(
             id: container.Id,
-            length: MapLength(container.Dimensions.Depth),
-            width: MapLength(container.Dimensions.Width),
-            height: MapLength(container.Dimensions.Height)
+            length: MapLength(container.Dimensions.Width),
+            width: MapLength(container.Dimensions.Height),
+            height: MapLength(container.Dimensions.Depth)
         );
     }
 
@@ -39,9 +39,9 @@ public static class LegacyPacker
     {
         return new Entities.Item(
             id: position.Item.Id,
-            dim1: MapLength(position.Item.Dimensions.Depth),
-            dim2: MapLength(position.Item.Dimensions.Width),
-            dim3: MapLength(position.Item.Dimensions.Height),
+            dim1: MapLength(position.Item.Dimensions.Width),
+            dim2: MapLength(position.Item.Dimensions.Height),
+            dim3: MapLength(position.Item.Dimensions.Depth),
             quantity: position.Quantity
         );
     }
@@ -97,9 +97,9 @@ public static class LegacyPacker
         return new TestItem(
             Id: item.ID,
             Dimensions: new Dimensions(
-                Width: Length.FromMeters((double)item.Dim2),
-                Height: Length.FromMeters((double)item.Dim3),
-                Depth: Length.FromMeters((double)item.Dim1)
+                Width: Length.FromMeters((double)item.Dim1),
+                Height: Length.FromMeters((double)item.Dim2),
+                Depth: Length.FromMeters((double)item.Dim3)
             )
         );
     }
