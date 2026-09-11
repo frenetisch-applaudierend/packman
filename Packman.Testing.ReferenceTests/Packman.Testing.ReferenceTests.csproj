@@ -27,5 +27,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Data\Complete.json" />
+    <EmbeddedResource Include="Data\PackerBaseline.json" />
   </ItemGroup>
 </Project>

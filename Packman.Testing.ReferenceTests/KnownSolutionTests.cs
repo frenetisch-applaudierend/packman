@@ -2,7 +2,7 @@ using Shouldly;
 
 namespace Packman.Testing.ReferenceTests;
 
-public class KnownSolutionTests
+public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerBaseline>
 {
     // A guard against a genuine hang, not a time budget. Cancelling PackOptimal throws rather
     // than returning the best result so far, so a breach errors the test instead of lowering the
@@ -31,6 +31,7 @@ public class KnownSolutionTests
         result
             .PackedItemsCount()
             .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
+        baseline.Verify(testCase, result.PackedItemsCount());
     }
 
     [Theory]
@@ -49,16 +50,20 @@ public class KnownSolutionTests
 
     public static TheoryData<TestCaseDescription> CompleteTestCases()
     {
-        using var stream = typeof(KnownSolutionTests).Assembly.GetManifestResourceStream(
-            "Packman.Testing.ReferenceTests.Data.Complete.json"
-        )!;
-
-        var testCases = Serialization.DeserializeTestCases(stream);
         var theoryData = new TheoryData<TestCaseDescription>();
-        foreach (var testCase in testCases)
+        foreach (var testCase in LoadCompleteTestCases())
         {
             theoryData.Add(testCase);
         }
         return theoryData;
+    }
+
+    internal static IReadOnlyList<TestCaseDescription> LoadCompleteTestCases()
+    {
+        using var stream = typeof(KnownSolutionTests).Assembly.GetManifestResourceStream(
+            "Packman.Testing.ReferenceTests.Data.Complete.json"
+        )!;
+
+        return Serialization.DeserializeTestCases(stream);
     }
 }
