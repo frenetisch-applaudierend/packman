@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Packman.Algorithm;
 
 namespace Packman;
 
@@ -9,12 +10,15 @@ namespace Packman;
 internal sealed class LayerGaps
 {
     private readonly LinkedList<GapOffset> gapOffsets = [];
+    private readonly AlignmentRule alignmentRule;
 
     /// <summary>
     /// Initializes a new LayerGaps instance with a single gap covering the entire layer.
     /// </summary>
-    public LayerGaps()
+    /// <param name="alignmentRule">How items narrower than their gap are aligned within it.</param>
+    public LayerGaps(AlignmentRule alignmentRule)
     {
+        this.alignmentRule = alignmentRule;
         gapOffsets.AddFirst(new GapOffset(X: Length.Zero, Z: Length.Zero));
     }
 
@@ -142,32 +146,38 @@ internal sealed class LayerGaps
     /// <remarks>
     /// An item narrower than its gap splits the gap into the column the item occupies and a
     /// leftover column beside it, and the alignment decides which side that leftover lands on.
-    /// A leftover is best left against one of the layer's outer walls, where a later dead column
-    /// can merge with it into a single wide strip, rather than stranded between two stacks. So a
-    /// gap with nothing to its left is against the left wall, and its item is pushed all the way
-    /// over against the stack on the right. Between two stacks there is no wall to retreat to,
-    /// and the alignment only matters when it joins the item's column to a neighbour: a column
-    /// filled to exactly the same depth as an adjacent one merges into it, and a wide merged gap
-    /// can take items that neither part could take alone. Left-aligning already hugs the left
-    /// neighbour, so the item is moved over only when the right neighbour is the one it merges
-    /// with. This is how the EB-AFIT reference algorithm aligns in SITUATION-1 through
-    /// SUBSITUATION-4B of <c>PackLayer</c>, less its choice by free space in SUBSITUATION-4A.
+    /// Under either rule the alignment matters when it joins the item's column to a neighbour: a
+    /// column filled to exactly the same depth as an adjacent one merges into it, and a wide
+    /// merged gap can take items that neither part could take alone. Left-aligning already hugs
+    /// the left neighbour, so the item is moved over when the right neighbour is the one it
+    /// merges with.
+    ///
+    /// <see cref="AlignmentRule.EbAfit"/> also moves the item over, merge or not, when the gap has
+    /// nothing to its left and so lies against the layer's left wall. That leaves the leftover
+    /// against the wall, where a later dead column can merge with it into a single wide strip,
+    /// rather than stranded next to the stack on the right. This is how the EB-AFIT reference
+    /// algorithm aligns in SITUATION-1 through SUBSITUATION-4B of <c>PackLayer</c>, less its
+    /// choice by free space in SUBSITUATION-4A. Neither rule packs better for every input, which
+    /// is why <see cref="PackingGoal"/> can try both.
     /// </remarks>
-    private static bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
+    private bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
     {
         var offsetNode = gap.OffsetNode;
 
-        // The first column always starts at x = 0, so a gap with no left neighbour is one that
-        // sits against the layer's left wall.
-        if (offsetNode.Previous is null)
+        // A missing neighbour is a layer wall, which nothing can merge with. The first column
+        // always starts at x = 0, so a gap with no left neighbour sits against the left wall.
+        if (offsetNode.Next is not { } rightNeighbour)
         {
-            return offsetNode.Next is not null;
+            return false;
         }
 
-        // A missing neighbour is the layer's right wall, which nothing can merge with.
-        var mergesWithLeftNeighbour = newDepth == offsetNode.Previous.Value.Z;
-        var mergesWithRightNeighbour =
-            offsetNode.Next is { } rightNeighbour && newDepth == rightNeighbour.Value.Z;
+        if (offsetNode.Previous is not { } leftNeighbour)
+        {
+            return alignmentRule == AlignmentRule.EbAfit || newDepth == rightNeighbour.Value.Z;
+        }
+
+        var mergesWithLeftNeighbour = newDepth == leftNeighbour.Value.Z;
+        var mergesWithRightNeighbour = newDepth == rightNeighbour.Value.Z;
 
         return mergesWithRightNeighbour && !mergesWithLeftNeighbour;
     }

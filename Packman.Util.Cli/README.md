@@ -108,6 +108,9 @@ dotnet run --project Packman.Util.Cli -- reference testdata.json --detail full -
 
 # Run with timeout per test case
 dotnet run --project Packman.Util.Cli -- reference testdata.json --timeout 30 --detail summary
+
+# Pack with a different packing goal
+dotnet run --project Packman.Util.Cli -- reference testdata.json --goal quality
 ```
 
 **Parameters:**
@@ -116,6 +119,7 @@ dotnet run --project Packman.Util.Cli -- reference testdata.json --timeout 30 --
 - `-d, --detail <level>`: Detail level for output - `Summary`, `Moderate`, or `Full` (default: `Summary`)
 - `--compare-all`: Compare all available algorithms and orientations (default: `False`)
 - `--timeout <seconds>`: Timeout in seconds for each test case, 0 = no timeout (default: 0)
+- `-g, --goal <goal>`: Packing goal - `Speed`, `Balanced`, or `Quality` (default: `Balanced`); see `PackingGoal`
 
 **Detail Levels:**
 - **Summary**: Basic results showing packed item counts and timing

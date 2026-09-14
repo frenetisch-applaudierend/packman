@@ -62,4 +62,22 @@ public class PackerBenchmark
 
         return Packer.PackOptimal(_positions, _container, cancellationToken: cancellationToken);
     }
+
+    [Benchmark]
+    public object PackOptimalForSpeed() => PackOptimalFor(PackingGoal.Speed);
+
+    [Benchmark]
+    public object PackOptimalForQuality() => PackOptimalFor(PackingGoal.Quality);
+
+    private object PackOptimalFor(PackingGoal goal)
+    {
+        var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(10)).Token;
+
+        return Packer.PackOptimal(
+            _positions,
+            _container,
+            options: new PackingOptions { Goal = goal },
+            cancellationToken: cancellationToken
+        );
+    }
 }

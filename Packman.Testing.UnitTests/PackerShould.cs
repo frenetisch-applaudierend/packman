@@ -244,6 +244,123 @@ public class PackerShould
         result.Container.ShouldBe(containers[0]);
     }
 
+    [Fact]
+    public void DefaultToTheBalancedGoal()
+    {
+        PackingOptions.Default.Goal.ShouldBe(PackingGoal.Balanced);
+        new PackingOptions().Goal.ShouldBe(PackingGoal.Balanced);
+    }
+
+    [Fact]
+    public void PackAll_PackEveryIterationWithBothRulesForQuality()
+    {
+        var speed = PackAll(MixedPositions(), MixedContainer(), PackingGoal.Speed);
+        var quality = PackAll(MixedPositions(), MixedContainer(), PackingGoal.Quality);
+
+        quality.Count.ShouldBe(2 * speed.Count);
+    }
+
+    [Fact]
+    public void PackAll_RepackOnlyTheIterationsWithinTwoPercentOfTheBestForBalanced()
+    {
+        var speed = PackAll(MixedPositions(), MixedContainer(), PackingGoal.Speed);
+        var balanced = PackAll(MixedPositions(), MixedContainer(), PackingGoal.Balanced);
+
+        var bestCount = speed.Max(result => result.PackedItems.Count);
+        var repacked = speed.Count(result => result.PackedItems.Count * 100 >= bestCount * 98);
+
+        // The input is chosen so that the window excludes some iterations and includes more than
+        // the best one, or this test could not tell the window from repacking all or one.
+        repacked.ShouldBeInRange(2, speed.Count - 1);
+        balanced.Count.ShouldBe(speed.Count + repacked);
+    }
+
+    [Fact]
+    public void PackOptimal_NeverPackFewerItemsForAMoreThoroughGoal()
+    {
+        var speed = PackOptimal(MixedPositions(), MixedContainer(), PackingGoal.Speed);
+        var balanced = PackOptimal(MixedPositions(), MixedContainer(), PackingGoal.Balanced);
+        var quality = PackOptimal(MixedPositions(), MixedContainer(), PackingGoal.Quality);
+
+        balanced.PackedItems.Count.ShouldBeGreaterThanOrEqualTo(speed.PackedItems.Count);
+        quality.PackedItems.Count.ShouldBeGreaterThanOrEqualTo(balanced.PackedItems.Count);
+    }
+
+    [Fact]
+    public void PackOptimal_RejectAnUnknownGoal()
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() =>
+            PackOptimal(MixedPositions(), MixedContainer(), (PackingGoal)42)
+        );
+    }
+
+    [Theory]
+    [InlineData(PackingGoal.Speed)]
+    [InlineData(PackingGoal.Balanced)]
+    [InlineData(PackingGoal.Quality)]
+    public void FindFirstFittingContainer_FindTheFittingContainerForEveryGoal(PackingGoal goal)
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 40.cm(), height: 40.cm(), depth: 40.cm()), 2),
+        };
+
+        var containers = new List<Container>
+        {
+            Container(width: 50.cm(), height: 50.cm(), depth: 50.cm()),
+            Container(width: 100.cm(), height: 50.cm(), depth: 50.cm()),
+        };
+
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            new PackingOptions { Goal = goal }
+        );
+
+        result.ShouldNotBeNull();
+        result.Container.ShouldBe(containers[1]);
+    }
+
+    private static PackingResult<Item, Container> PackOptimal(
+        List<PackablePosition<Item>> positions,
+        Container container,
+        PackingGoal goal
+    )
+    {
+        return Packer.PackOptimal(
+            positions,
+            container,
+            options: new PackingOptions { Goal = goal },
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+    }
+
+    private static IReadOnlyCollection<PackingResult<Item, Container>> PackAll(
+        List<PackablePosition<Item>> positions,
+        Container container,
+        PackingGoal goal
+    )
+    {
+        return Packer.PackAll(
+            positions,
+            container,
+            new PackingOptions { Goal = goal },
+            TestContext.Current.CancellationToken
+        );
+    }
+
+    // The first reference corpus case: three item types too many to fit, so that the iterations
+    // differ in how many items they pack.
+    private static List<PackablePosition<Item>> MixedPositions() =>
+        [
+            new(Item(width: 108.mm(), height: 76.mm(), depth: 30.mm()), 40),
+            new(Item(width: 110.mm(), height: 43.mm(), depth: 25.mm()), 33),
+            new(Item(width: 92.mm(), height: 81.mm(), depth: 55.mm()), 39),
+        ];
+
+    private static Container MixedContainer() =>
+        Container(width: 587.mm(), height: 233.mm(), depth: 220.mm());
+
     private static Item Item(Length width, Length height, Length depth)
     {
         return new Item(new Dimensions(Width: width, Height: height, Depth: depth));

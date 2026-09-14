@@ -11,5 +11,10 @@ public static class LengthExtensions
         return Length.FromCentimeters(centimeters);
     }
 
+    public static Length mm(this int millimeters)
+    {
+        return Length.FromMillimeters(millimeters);
+    }
+
 #pragma warning restore IDE1006 // Naming Styles
 }

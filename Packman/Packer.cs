@@ -15,18 +15,22 @@ public static class Packer
     /// <typeparam name="TContainer">The container type.</typeparam>
     /// <param name="positions">The positions to fit in the container.</param>
     /// <param name="containers">The containers to check in the order of preference.</param>
+    /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <returns>The first container in the given list that can fit all the given positions, or null if none found.</returns>
     public static PackingResult<TItem, TContainer>? FindFirstFittingContainer<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
-        IReadOnlyList<TContainer> containers
+        IReadOnlyList<TContainer> containers,
+        PackingOptions? options = null
     )
         where TItem : IItem
         where TContainer : IContainer
     {
+        options ??= PackingOptions.Default;
+
         foreach (var container in containers)
         {
             if (
-                PackAllIterations(positions, container, CancellationToken.None)
+                Search(positions, container, options.Goal, CancellationToken.None)
                     .FirstOrDefault(result => result.IsCompletelyPacked) is
                 { } result
             )
@@ -46,20 +50,23 @@ public static class Packer
     /// <param name="positions">The items with quantities to pack.</param>
     /// <param name="container">The container to pack items into.</param>
     /// <param name="resultComparer">Optional custom comparer to determine what constitutes the "best" result. Defaults to ranking by packed items count.</param>
+    /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
     /// <returns>The optimal packing result according to the specified comparer.</returns>
     public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         IComparer<PackingResult<TItem, TContainer>>? resultComparer = null,
+        PackingOptions? options = null,
         CancellationToken cancellationToken = default
     )
         where TItem : IItem
         where TContainer : IContainer
     {
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
+        options ??= PackingOptions.Default;
 
-        var bestResult = PackAllIterations(positions, container, cancellationToken)
+        var bestResult = Search(positions, container, options.Goal, cancellationToken)
             .Max(resultComparer);
 
         Debug.Assert(bestResult is not null);
@@ -73,23 +80,76 @@ public static class Packer
     /// <typeparam name="TContainer">The container type.</typeparam>
     /// <param name="positions">The items with quantities to pack.</param>
     /// <param name="container">The container to pack items into.</param>
+    /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
     /// <returns>All packing results from different iterations.</returns>
     public static IReadOnlyCollection<PackingResult<TItem, TContainer>> PackAll<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
+        PackingOptions? options = null,
         CancellationToken cancellationToken = default
     )
         where TItem : IItem
         where TContainer : IContainer
     {
-        return PackAllIterations(positions, container, cancellationToken).ToList();
+        options ??= PackingOptions.Default;
+
+        return Search(positions, container, options.Goal, cancellationToken).ToList();
     }
 
-    private static ParallelQuery<PackingResult<TItem, TContainer>> PackAllIterations<
-        TItem,
-        TContainer
-    >(
+    /// <summary>
+    /// Packs every iteration the goal calls for, yielding each result as soon as it is ready so
+    /// that a caller looking for the first complete packing can stop the search early.
+    /// </summary>
+    private static IEnumerable<PackingResult<TItem, TContainer>> Search<TItem, TContainer>(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container,
+        PackingGoal goal,
+        CancellationToken cancellationToken
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        var mergeOnlyIterations = Iteration.GenerateAll(
+            positions,
+            container,
+            AlignmentRule.MergeOnly
+        );
+
+        return goal switch
+        {
+            PackingGoal.Speed => Pack(mergeOnlyIterations, positions, container, cancellationToken)
+                .Select(packed => packed.Result),
+            PackingGoal.Balanced => SearchBalanced(
+                mergeOnlyIterations,
+                positions,
+                container,
+                cancellationToken
+            ),
+            PackingGoal.Quality => Pack(
+                    mergeOnlyIterations.Concat(
+                        Iteration.GenerateAll(positions, container, AlignmentRule.EbAfit)
+                    ),
+                    positions,
+                    container,
+                    cancellationToken
+                )
+                .Select(packed => packed.Result),
+            _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Unknown packing goal."),
+        };
+    }
+
+    /// <summary>
+    /// Packs every iteration with <see cref="AlignmentRule.MergeOnly"/>, then repacks with
+    /// <see cref="AlignmentRule.EbAfit"/> the iterations that came within 2% of the best result.
+    /// </summary>
+    /// <remarks>
+    /// Which rule packs better depends on the iteration, but an iteration that does well under one
+    /// rule tends to do well under the other. Over the reference corpus, repacking the iterations
+    /// within 2% recovers most of what repacking all of them would, for about 7% more work.
+    /// </remarks>
+    private static IEnumerable<PackingResult<TItem, TContainer>> SearchBalanced<TItem, TContainer>(
+        IEnumerable<Iteration> iterations,
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         CancellationToken cancellationToken
@@ -97,16 +157,56 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
-        return Iteration
-            .GenerateAll(positions, container)
+        var firstPass = new List<(Iteration Iteration, int PackedItemsCount)>();
+
+        foreach (
+            var (iteration, result) in Pack(iterations, positions, container, cancellationToken)
+        )
+        {
+            firstPass.Add((iteration, result.PackedItems.Count));
+            yield return result;
+        }
+
+        if (firstPass.Count == 0)
+        {
+            yield break;
+        }
+
+        var bestCount = firstPass.Max(packed => packed.PackedItemsCount);
+        var secondPass = firstPass
+            .Where(packed => packed.PackedItemsCount * 100 >= bestCount * 98)
+            .Select(packed => packed.Iteration with { AlignmentRule = AlignmentRule.EbAfit });
+
+        foreach (var (_, result) in Pack(secondPass, positions, container, cancellationToken))
+        {
+            yield return result;
+        }
+    }
+
+    private static ParallelQuery<(
+        Iteration Iteration,
+        PackingResult<TItem, TContainer> Result
+    )> Pack<TItem, TContainer>(
+        IEnumerable<Iteration> iterations,
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container,
+        CancellationToken cancellationToken
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        return iterations
             .AsParallel()
             .WithCancellation(cancellationToken)
             .Select(iteration =>
-                PackingAlgorithm<TItem, TContainer>.Pack(
-                    iteration: iteration,
-                    positions: positions,
-                    container: container,
-                    cancellationToken: cancellationToken
+                (
+                    iteration,
+                    PackingAlgorithm<TItem, TContainer>.Pack(
+                        iteration: iteration,
+                        positions: positions,
+                        container: container,
+                        cancellationToken: cancellationToken
+                    )
                 )
             );
     }

@@ -11,10 +11,23 @@ public class IterationShould
         var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
         var layerHeight = 50.cm();
 
-        var iteration = new Iteration(orientation, layerHeight);
+        var iteration = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
 
         iteration.ContainerOrientation.ShouldBe(orientation);
         iteration.InitialLayerHeight.ShouldBe(layerHeight);
+        iteration.AlignmentRule.ShouldBe(AlignmentRule.MergeOnly);
+    }
+
+    [Fact]
+    public void NotBeEqualWhenAlignmentRulesDiffer()
+    {
+        var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
+        var layerHeight = 50.cm();
+
+        var iteration1 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
+        var iteration2 = new Iteration(orientation, layerHeight, AlignmentRule.EbAfit);
+
+        iteration1.ShouldNotBe(iteration2);
     }
 
     [Fact]
@@ -23,8 +36,8 @@ public class IterationShould
         var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
         var layerHeight = 50.cm();
 
-        var iteration1 = new Iteration(orientation, layerHeight);
-        var iteration2 = new Iteration(orientation, layerHeight);
+        var iteration1 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
+        var iteration2 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
 
         iteration1.ShouldBe(iteration2);
         (iteration1 == iteration2).ShouldBeTrue();
@@ -37,8 +50,8 @@ public class IterationShould
         var orientation2 = new Dimensions(300.cm(), 200.cm(), 100.cm());
         var layerHeight = 50.cm();
 
-        var iteration1 = new Iteration(orientation1, layerHeight);
-        var iteration2 = new Iteration(orientation2, layerHeight);
+        var iteration1 = new Iteration(orientation1, layerHeight, AlignmentRule.MergeOnly);
+        var iteration2 = new Iteration(orientation2, layerHeight, AlignmentRule.MergeOnly);
 
         iteration1.ShouldNotBe(iteration2);
         (iteration1 != iteration2).ShouldBeTrue();
@@ -51,8 +64,8 @@ public class IterationShould
         var layerHeight1 = 50.cm();
         var layerHeight2 = 75.cm();
 
-        var iteration1 = new Iteration(orientation, layerHeight1);
-        var iteration2 = new Iteration(orientation, layerHeight2);
+        var iteration1 = new Iteration(orientation, layerHeight1, AlignmentRule.MergeOnly);
+        var iteration2 = new Iteration(orientation, layerHeight2, AlignmentRule.MergeOnly);
 
         iteration1.ShouldNotBe(iteration2);
         (iteration1 != iteration2).ShouldBeTrue();
@@ -65,7 +78,9 @@ public class IterationShould
         var positions = new List<PackablePosition<Item>> { new(item, 2) };
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
         // Each iteration should have valid container orientations
@@ -79,7 +94,9 @@ public class IterationShould
         var positions = new List<PackablePosition<Item>>();
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         // Should still generate some iterations based on container orientations
         // even with empty positions (the algorithm may still need to process container orientations)
@@ -99,7 +116,9 @@ public class IterationShould
         var positions = new List<PackablePosition<Item>> { new(item1, 1), new(item2, 1) };
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
         // Should have different layer height options based on different item sizes
@@ -115,7 +134,9 @@ public class IterationShould
         // Container with unique dimensions in all axes
         var container = new Container(new Dimensions(50.cm(), 100.cm(), 150.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
 
@@ -132,7 +153,9 @@ public class IterationShould
         // Square container (cube) - fewer unique orientations
         var container = new Container(new Dimensions(100.cm(), 100.cm(), 100.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
 
@@ -152,12 +175,30 @@ public class IterationShould
         var positions = new List<PackablePosition<Item>> { new(smallItem, 1), new(largeItem, 1) };
         var container = new Container(new Dimensions(100.cm(), 100.cm(), 100.cm()));
 
-        var iterations = Iteration.GenerateAll(positions, container).ToList();
+        var iterations = Iteration
+            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
 
         // Should have different initial layer heights corresponding to different item orientations
         var layerHeights = iterations.Select(i => i.InitialLayerHeight).Distinct().ToList();
         layerHeights.Count.ShouldBeGreaterThan(1);
+    }
+
+    [Fact]
+    public void GenerateAll_AssignTheGivenAlignmentRuleToEveryIteration()
+    {
+        var item = new Item(new Dimensions(10.cm(), 20.cm(), 30.cm()));
+        var positions = new List<PackablePosition<Item>> { new(item, 2) };
+        var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
+
+        foreach (var alignmentRule in Enum.GetValues<AlignmentRule>())
+        {
+            var iterations = Iteration.GenerateAll(positions, container, alignmentRule).ToList();
+
+            iterations.ShouldNotBeEmpty();
+            iterations.ShouldAllBe(iteration => iteration.AlignmentRule == alignmentRule);
+        }
     }
 }

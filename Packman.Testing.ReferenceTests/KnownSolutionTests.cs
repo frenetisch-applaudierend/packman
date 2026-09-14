@@ -11,8 +11,8 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
     private static readonly TimeSpan HangGuard = TimeSpan.FromMinutes(1);
 
     [Theory]
-    [MemberData(nameof(CompleteTestCases))]
-    public void TestPackerPacking(TestCaseDescription testCase)
+    [MemberData(nameof(CompleteTestCasesForEveryGoal))]
+    public void TestPackerPacking(TestCaseDescription testCase, PackingGoal goal)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken
@@ -23,15 +23,24 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
         var result = Packer.PackOptimal(
             testCase.Input.Positions,
             testCase.Input.Container,
+            options: new PackingOptions { Goal = goal },
             cancellationToken: cancellation.Token
         );
 
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
-        result
-            .PackedItemsCount()
-            .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
-        baseline.Verify(testCase, result.PackedItemsCount());
+
+        // The expectations are EB-AFIT's own results (packman-bit.1), and only Quality packs
+        // every iteration with EB-AFIT's alignment rule. The faster goals give up a few of these
+        // cases for more items elsewhere (packman-bit.7), so for them the baseline is the check.
+        if (goal == PackingGoal.Quality)
+        {
+            result
+                .PackedItemsCount()
+                .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
+        }
+
+        baseline.Verify(testCase, goal, result.PackedItemsCount());
     }
 
     [Theory]
@@ -46,6 +55,19 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
         result
             .PackedItemsCount()
             .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
+    }
+
+    public static TheoryData<TestCaseDescription, PackingGoal> CompleteTestCasesForEveryGoal()
+    {
+        var theoryData = new TheoryData<TestCaseDescription, PackingGoal>();
+        foreach (var testCase in LoadCompleteTestCases())
+        {
+            foreach (var goal in Enum.GetValues<PackingGoal>())
+            {
+                theoryData.Add(testCase, goal);
+            }
+        }
+        return theoryData;
     }
 
     public static TheoryData<TestCaseDescription> CompleteTestCases()

@@ -1,3 +1,4 @@
+using Packman.Algorithm;
 using Shouldly;
 
 namespace Packman.Testing.UnitTests;
@@ -243,7 +244,7 @@ public class UnpackedItemsShould
         Length? maxHeight = null
     )
     {
-        return new LayerGaps().FindBestGap(
+        return new LayerGaps(AlignmentRule.EbAfit).FindBestGap(
             new Dimensions(width, height, depth),
             maxHeight ?? 100.cm()
         )!;

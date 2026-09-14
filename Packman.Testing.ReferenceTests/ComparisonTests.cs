@@ -146,7 +146,13 @@ public class ComparisonTests
         TestContainer container
     )
     {
-        var result = Packer.PackOptimal(positions, container);
+        // Quality is the goal that packs every iteration with EB-AFIT's alignment rule, and so the
+        // one expected never to fall short of EB-AFIT itself.
+        var result = Packer.PackOptimal(
+            positions,
+            container,
+            options: new PackingOptions { Goal = PackingGoal.Quality }
+        );
         var legacyResult = LegacyPacker.Pack(positions, container);
 
         result.PackedItems.ShouldNotBeOverlapping();

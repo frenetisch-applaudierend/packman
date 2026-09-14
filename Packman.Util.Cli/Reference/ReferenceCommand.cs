@@ -33,6 +33,12 @@ public static class ReferenceCommand
             Description = "Timeout in seconds for each test case (0 = no timeout)",
         };
 
+        var goalOption = new Option<PackingGoal>("--goal", "-g")
+        {
+            Description = "What the packing search favours",
+            DefaultValueFactory = _ => PackingOptions.Default.Goal,
+        };
+
         var referenceCommand = new Command("reference", "Work with reference test data files")
         {
             inputFileArgument,
@@ -40,6 +46,7 @@ public static class ReferenceCommand
             detailOption,
             compareAllOption,
             timeoutOption,
+            goalOption,
         };
 
         referenceCommand.SetAction(
@@ -49,7 +56,8 @@ public static class ReferenceCommand
                     parseResult.GetValue(testCasesOption)!,
                     parseResult.GetValue(detailOption),
                     parseResult.GetValue(compareAllOption),
-                    parseResult.GetValue(timeoutOption)
+                    parseResult.GetValue(timeoutOption),
+                    new PackingOptions { Goal = parseResult.GetValue(goalOption) }
                 )
         );
 

@@ -10,8 +10,11 @@ namespace Packman.Testing.UnitTests;
 /// </summary>
 public class PackingOverlapRegressionShould
 {
-    [Fact]
-    public void NeverProduceOverlappingPackedItems()
+    [Theory]
+    [InlineData(PackingGoal.Speed)]
+    [InlineData(PackingGoal.Balanced)]
+    [InlineData(PackingGoal.Quality)]
+    public void NeverProduceOverlappingPackedItems(PackingGoal goal)
     {
         var random = new Random(20260908);
         var container = new Container(new Dimensions(100.cm(), 100.cm(), 100.cm()));
@@ -23,6 +26,7 @@ public class PackingOverlapRegressionShould
             var result = Packer.PackOptimal(
                 positions,
                 container,
+                options: new PackingOptions { Goal = goal },
                 cancellationToken: TestContext.Current.CancellationToken
             );
 

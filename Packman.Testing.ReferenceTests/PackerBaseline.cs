@@ -6,16 +6,18 @@ using Shouldly;
 namespace Packman.Testing.ReferenceTests;
 
 /// <summary>
-/// The number of items <see cref="Packer.PackOptimal{TItem,TContainer}"/> packs on each corpus case,
-/// as recorded in Data/PackerBaseline.json.
+/// The number of items <see cref="Packer.PackOptimal{TItem,TContainer}"/> packs on each corpus case
+/// for each <see cref="PackingGoal"/>, as recorded in Data/PackerBaseline.json.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The corpus expectations are a floor: Packman must pack at least as many items as EB-AFIT, but
 /// it packs more on many cases, and a change that gives that surplus back stays above the floor.
-/// The baseline pins the current count exactly, so any movement in packing density, up or down,
-/// fails the suite until it is accepted by re-recording the baseline, and the accepted movement
-/// shows up case by case in the baseline's diff (packman-bit.8).
+/// Only <see cref="PackingGoal.Quality"/> is held to that floor at all. The baseline pins the
+/// current count of every goal exactly, so any movement in packing density, up or down, fails
+/// the suite until it is accepted by re-recording the baseline, and the accepted movement shows
+/// up case by case in the baseline's diff (packman-bit.8). Each case is one line holding the
+/// counts of all goals.
 /// </para>
 /// <para>
 /// To re-record, run the suite with the <c>PACKMAN_UPDATE_BASELINE</c> environment variable set:
@@ -28,36 +30,37 @@ public sealed class PackerBaseline : IDisposable
 {
     private const string UpdateVariable = "PACKMAN_UPDATE_BASELINE";
 
-    private readonly IReadOnlyDictionary<string, int> recordedCounts = Load();
-    private readonly ConcurrentDictionary<string, int> actualCounts = new();
+    private readonly IReadOnlyDictionary<string, Dictionary<string, int>> recordedCounts = Load();
+    private readonly ConcurrentDictionary<(string CaseId, PackingGoal Goal), int> actualCounts =
+        new();
 
     public bool IsUpdating { get; } =
         !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(UpdateVariable));
 
     /// <summary>
-    /// Asserts <paramref name="packedCount"/> matches the baseline for <paramref name="testCase"/>,
-    /// or, when re-recording, records it as the new baseline instead.
+    /// Asserts <paramref name="packedCount"/> matches the baseline for <paramref name="testCase"/>
+    /// packed with <paramref name="goal"/>, or, when re-recording, records it as the new baseline
+    /// instead.
     /// </summary>
-    public void Verify(TestCaseDescription testCase, int packedCount)
+    public void Verify(TestCaseDescription testCase, PackingGoal goal, int packedCount)
     {
-        actualCounts[testCase.Id] = packedCount;
+        actualCounts[(testCase.Id, goal)] = packedCount;
 
         if (IsUpdating)
         {
             return;
         }
 
-        recordedCounts.ShouldContainKey(
-            testCase.Id,
-            $"The case has no packed count in the baseline; {UpdateHint}"
+        var hasBaseline = TryGetRecordedCount(testCase.Id, goal, out var baselineCount);
+        hasBaseline.ShouldBeTrue(
+            $"The case has no packed count for {goal} in the baseline; {UpdateHint}"
         );
 
-        var baselineCount = recordedCounts[testCase.Id];
         var difference = packedCount - baselineCount;
         packedCount.ShouldBe(
             baselineCount,
             $"The case packs {Math.Abs(difference)} {(difference < 0 ? "fewer" : "more")} items "
-                + $"than the baseline records (reference expectation "
+                + $"for {goal} than the baseline records (reference expectation "
                 + $"{testCase.ExpectedResults.PackedItems}). If this change in packing density is "
                 + $"intended, {UpdateHint}"
         );
@@ -75,39 +78,53 @@ public sealed class PackerBaseline : IDisposable
         $"re-record the baseline with `{UpdateVariable}=1 dotnet test --project "
         + "Packman.Testing.ReferenceTests` and review the diff of Data/PackerBaseline.json.";
 
-    private static IReadOnlyDictionary<string, int> Load()
+    private bool TryGetRecordedCount(string caseId, PackingGoal goal, out int count)
+    {
+        count = 0;
+        return recordedCounts.TryGetValue(caseId, out var counts)
+            && counts.TryGetValue(goal.ToString(), out count);
+    }
+
+    private static IReadOnlyDictionary<string, Dictionary<string, int>> Load()
     {
         using var stream = typeof(PackerBaseline).Assembly.GetManifestResourceStream(
             "Packman.Testing.ReferenceTests.Data.PackerBaseline.json"
         )!;
 
-        return JsonSerializer.Deserialize<Dictionary<string, int>>(stream) ?? [];
+        return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, int>>>(stream)
+            ?? [];
     }
 
     private void Write()
     {
-        // Cases that did not run this time, for instance under a test filter, keep their recorded
-        // count. Entries follow the corpus order, so the file lines up with Complete.json and
-        // cases no longer in the corpus drop out.
-        var path = SourcePath();
-        using var stream = File.Create(path);
-        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
-
-        writer.WriteStartObject();
+        // Counts that were not produced this time, for instance under a test filter, keep their
+        // recorded value. Cases follow the corpus order, so the file lines up with Complete.json
+        // and cases no longer in the corpus drop out. Each case is written on a single line so
+        // that a change to any of its counts is a one-line diff.
+        var lines = new List<string>();
         foreach (var testCase in KnownSolutionTests.LoadCompleteTestCases())
         {
-            if (
-                actualCounts.TryGetValue(testCase.Id, out var count)
-                || recordedCounts.TryGetValue(testCase.Id, out count)
-            )
+            var counts = new List<string>();
+            foreach (var goal in Enum.GetValues<PackingGoal>())
             {
-                writer.WriteNumber(testCase.Id, count);
+                if (
+                    actualCounts.TryGetValue((testCase.Id, goal), out var count)
+                    || TryGetRecordedCount(testCase.Id, goal, out count)
+                )
+                {
+                    counts.Add($"\"{goal}\": {count}");
+                }
+            }
+
+            if (counts.Count > 0)
+            {
+                lines.Add(
+                    $"  {JsonSerializer.Serialize(testCase.Id)}: {{ {string.Join(", ", counts)} }}"
+                );
             }
         }
-        writer.WriteEndObject();
-        writer.Flush();
 
-        stream.Write("\n"u8);
+        File.WriteAllText(SourcePath(), $"{{\n{string.Join(",\n", lines)}\n}}\n");
     }
 
     private static string SourcePath([CallerFilePath] string sourceFile = "")

@@ -10,7 +10,8 @@ public static class ReferenceTestRunner
         string[] testCases,
         DetailLevel detailLevel,
         bool compareAll,
-        int timeoutSeconds
+        int timeoutSeconds,
+        PackingOptions options
     )
     {
         if (!inputFile.Exists)
@@ -20,6 +21,7 @@ public static class ReferenceTestRunner
         }
 
         Console.WriteLine($"Reading reference test data from {inputFile.FullName}");
+        Console.WriteLine($"Packing with goal {options.Goal}");
 
         if (compareAll)
         {
@@ -31,7 +33,14 @@ public static class ReferenceTestRunner
             Console.WriteLine($"Using timeout of {timeoutSeconds} seconds per test case");
         }
 
-        await ExecuteReferenceAsync(inputFile, testCases, detailLevel, compareAll, timeoutSeconds);
+        await ExecuteReferenceAsync(
+            inputFile,
+            testCases,
+            detailLevel,
+            compareAll,
+            timeoutSeconds,
+            options
+        );
     }
 
     private static async Task ExecuteReferenceAsync(
@@ -39,7 +48,8 @@ public static class ReferenceTestRunner
         string[] testCases,
         DetailLevel detailLevel,
         bool compareAll,
-        int timeoutSeconds
+        int timeoutSeconds,
+        PackingOptions options
     )
     {
         await using var stream = inputFile.OpenRead();
@@ -80,7 +90,8 @@ public static class ReferenceTestRunner
                                 currentTestNumber,
                                 totalTestCases,
                                 stats,
-                                compareAll
+                                compareAll,
+                                options
                             ),
                         cts.Token
                     );
@@ -102,7 +113,8 @@ public static class ReferenceTestRunner
                     currentTestNumber,
                     totalTestCases,
                     stats,
-                    compareAll
+                    compareAll,
+                    options
                 );
             }
         }
@@ -117,14 +129,15 @@ public static class ReferenceTestRunner
         int currentTestNumber,
         int totalTestCases,
         TestStatistics stats,
-        bool compareAll
+        bool compareAll,
+        PackingOptions options
     )
     {
         // Measure Packman timing
         var packmanStopwatch = System.Diagnostics.Stopwatch.StartNew();
         var packmanResults = compareAll
-            ? Packer.PackAll(input.Positions, input.Container)
-            : [Packer.PackOptimal(input.Positions, input.Container)];
+            ? Packer.PackAll(input.Positions, input.Container, options)
+            : [Packer.PackOptimal(input.Positions, input.Container, options: options)];
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();

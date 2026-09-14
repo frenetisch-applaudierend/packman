@@ -1,3 +1,4 @@
+using Packman.Algorithm;
 using Shouldly;
 
 namespace Packman.Testing.UnitTests;
@@ -16,7 +17,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
@@ -42,7 +44,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 30.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
@@ -65,7 +68,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // Fill the layer completely
@@ -94,7 +98,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // Create items with different sizes - the algorithm should pick the best fit
@@ -122,7 +127,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 10.cm(),
-            height: 5.cm()
+            height: 5.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         layer.Dimensions.Height.ShouldBe(5.cm());
@@ -138,7 +144,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var item1 = MakeItem(width: 20.cm(), height: 10.cm(), depth: 30.cm());
@@ -176,7 +183,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var emptyItems = new UnpackedItems<Item>([]);
@@ -192,7 +200,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 40.cm(), // This leaves only 10cm of remaining height
-            height: 5.cm()
+            height: 5.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // Item that exceeds the remaining container height in all orientations
@@ -210,7 +219,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 10.cm());
@@ -239,7 +249,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: new Dimensions(Width: 50.cm(), Height: 20.cm(), Depth: 30.cm()),
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // Item that needs rotation to fit optimally
@@ -262,7 +273,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 5.cm(),
-            height: 12.cm()
+            height: 12.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         var originalDimensions = layer.Dimensions;
@@ -282,7 +294,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // No rotation of this item fits within the 10cm layer height, but the layer is still
@@ -304,7 +317,8 @@ public class LayerShould
         var layer = Layer<Item>.Create(
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
-            height: 10.cm()
+            height: 10.cm(),
+            alignmentRule: AlignmentRule.EbAfit
         );
 
         // Fills the first 20cm of width for the full depth, splitting off a second gap that no

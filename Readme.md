@@ -38,6 +38,28 @@ foreach (var packedItem in result.PackedItems)
 }
 ```
 
+### Packing goals
+
+`PackOptimal`, `PackAll` and `FindFirstFittingContainer` take optional `PackingOptions`. Its `Goal`
+trades search time for packing density:
+
+| Goal | Search | Work |
+|---|---|---|
+| `Speed` | One packing per container orientation and initial layer height | 1× |
+| `Balanced` (default) | As `Speed`, then repacks the packings within 2% of the best one using EB-AFIT's rule for aligning items within gaps | about 1.07× |
+| `Quality` | Every packing with both alignment rules | 2× |
+
+A more thorough goal never packs fewer items than a faster one for the same input. `Balanced`
+runs its second pass after the first, so on machines with many cores its wall time grows by more
+than its work does.
+
+```csharp
+var result = Packer.PackOptimal(
+    items,
+    container,
+    options: new PackingOptions { Goal = PackingGoal.Quality });
+```
+
 ## Other Implementations
 
 There are previous implementations of this algorithm in various languages:
