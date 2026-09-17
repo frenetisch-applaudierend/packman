@@ -16,8 +16,7 @@ namespace Packman.Testing.ReferenceTests;
 /// Only <see cref="PackingGoal.Quality"/> is held to that floor at all. The baseline pins the
 /// current count of every goal exactly, so any movement in packing density, up or down, fails
 /// the suite until it is accepted by re-recording the baseline, and the accepted movement shows
-/// up case by case in the baseline's diff (packman-bit.8). Each case is one line holding the
-/// counts of all goals.
+/// up case by case in the baseline's diff. Each case is one line holding the counts of all goals.
 /// </para>
 /// <para>
 /// To re-record, run the suite with the <c>PACKMAN_UPDATE_BASELINE</c> environment variable set:

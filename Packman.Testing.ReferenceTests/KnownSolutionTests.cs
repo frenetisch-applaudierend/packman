@@ -7,7 +7,7 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
     // A guard against a genuine hang, not a time budget. Cancelling PackOptimal throws rather
     // than returning the best result so far, so a breach errors the test instead of lowering the
     // packed count. It must therefore sit far above the slowest case on the slowest machine the
-    // suite runs on, or the suite's verdict depends on machine speed and load (packman-bit.3).
+    // suite runs on, or the suite's verdict depends on machine speed and load.
     private static readonly TimeSpan HangGuard = TimeSpan.FromMinutes(1);
 
     [Theory]
@@ -30,9 +30,9 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
 
-        // The expectations are EB-AFIT's own results (packman-bit.1), and only Quality packs
-        // every iteration with EB-AFIT's alignment rule. The faster goals give up a few of these
-        // cases for more items elsewhere (packman-bit.7), so for them the baseline is the check.
+        // The expectations are EB-AFIT's own results, and only Quality packs every iteration with
+        // EB-AFIT's alignment rule. The faster goals give up a few of these cases for more items
+        // elsewhere, so for them the baseline is the check.
         if (goal == PackingGoal.Quality)
         {
             result

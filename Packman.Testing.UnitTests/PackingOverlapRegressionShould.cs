@@ -3,7 +3,7 @@ using Shouldly;
 namespace Packman.Testing.UnitTests;
 
 /// <summary>
-/// Regression coverage for packman-2s2: layer-in-layer nesting used to produce physically
+/// Regression coverage for layer-in-layer nesting, which used to produce physically
 /// overlapping packed items whenever an oversized item was packed into a gap that wasn't the
 /// sole remaining footprint of its layer. Runs many randomized trials, mirroring the fuzz test
 /// originally used to diagnose the bug, and fails on the first overlap found.
