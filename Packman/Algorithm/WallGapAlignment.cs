@@ -8,8 +8,7 @@ internal enum WallGapAlignment
 {
     /// <summary>
     /// The item is moved against the column to the right of the gap, whether or not the two then
-    /// merge, leaving the space it does not fill against the wall. This is what SITUATION-2 of
-    /// <c>PackLayer</c> does.
+    /// merge, leaving the space it does not fill against the wall.
     /// </summary>
     PreferNeighbour,
 
