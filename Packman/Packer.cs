@@ -113,7 +113,7 @@ public static class Packer
         var mergeOnlyIterations = Iteration.GenerateAll(
             positions,
             container,
-            AlignmentRule.MergeOnly
+            WallGapAlignment.PreferWall
         );
 
         return goal switch
@@ -128,7 +128,11 @@ public static class Packer
             ),
             PackingGoal.Quality => Pack(
                     mergeOnlyIterations.Concat(
-                        Iteration.GenerateAll(positions, container, AlignmentRule.EbAfit)
+                        Iteration.GenerateAll(
+                            positions,
+                            container,
+                            WallGapAlignment.PreferNeighbour
+                        )
                     ),
                     positions,
                     container,
@@ -140,13 +144,15 @@ public static class Packer
     }
 
     /// <summary>
-    /// Packs every iteration with <see cref="AlignmentRule.MergeOnly"/>, then repacks with
-    /// <see cref="AlignmentRule.EbAfit"/> the iterations that came within 2% of the best result.
+    /// Packs every iteration with <see cref="WallGapAlignment.PreferWall"/>, then repacks with
+    /// <see cref="WallGapAlignment.PreferNeighbour"/> the iterations that came within 2% of the
+    /// best result.
     /// </summary>
     /// <remarks>
-    /// Which rule packs better depends on the iteration, but an iteration that does well under one
-    /// rule tends to do well under the other. Over the reference corpus, repacking the iterations
-    /// within 2% recovers most of what repacking all of them would, for about 7% more work.
+    /// Which alignment packs better depends on the iteration, but an iteration that does well
+    /// under one tends to do well under the other. Over the reference corpus, repacking the
+    /// iterations within 2% recovers most of what repacking all of them would, for about 7% more
+    /// work.
     /// </remarks>
     private static IEnumerable<PackingResult<TItem, TContainer>> SearchBalanced<TItem, TContainer>(
         IEnumerable<Iteration> iterations,
@@ -175,7 +181,12 @@ public static class Packer
         var bestCount = firstPass.Max(packed => packed.PackedItemsCount);
         var secondPass = firstPass
             .Where(packed => packed.PackedItemsCount * 100 >= bestCount * 98)
-            .Select(packed => packed.Iteration with { AlignmentRule = AlignmentRule.EbAfit });
+            .Select(packed =>
+                packed.Iteration with
+                {
+                    WallGapAlignment = WallGapAlignment.PreferNeighbour,
+                }
+            );
 
         foreach (var (_, result) in Pack(secondPass, positions, container, cancellationToken))
         {

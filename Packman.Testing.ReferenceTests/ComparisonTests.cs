@@ -146,8 +146,8 @@ public class ComparisonTests
         TestContainer container
     )
     {
-        // Quality is the goal that packs every iteration with EB-AFIT's alignment rule, and so the
-        // one expected never to fall short of EB-AFIT itself.
+        // Quality is the goal that packs every iteration with both gap alignments, and so the one
+        // expected never to fall short of the reference implementation.
         var result = Packer.PackOptimal(
             positions,
             container,

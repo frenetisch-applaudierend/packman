@@ -143,7 +143,7 @@ public class PackingAlgorithmShould
 
         Should.Throw<OperationCanceledException>(() =>
             PackingAlgorithm<Item, Container>.Pack(
-                new Iteration(container.Dimensions, 50.cm(), AlignmentRule.EbAfit),
+                new Iteration(container.Dimensions, 50.cm(), WallGapAlignment.PreferNeighbour),
                 [new PackablePosition<Item>(cube, 1)],
                 container,
                 new CancellationToken(canceled: true)
@@ -158,7 +158,11 @@ public class PackingAlgorithmShould
     )
     {
         return PackingAlgorithm<Item, Container>.Pack(
-            new Iteration(container.Dimensions, initialLayerHeight, AlignmentRule.EbAfit),
+            new Iteration(
+                container.Dimensions,
+                initialLayerHeight,
+                WallGapAlignment.PreferNeighbour
+            ),
             [.. positions.Select(p => new PackablePosition<Item>(p.Item, p.Quantity))],
             container,
             TestContext.Current.CancellationToken

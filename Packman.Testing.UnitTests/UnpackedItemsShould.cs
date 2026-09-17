@@ -244,7 +244,7 @@ public class UnpackedItemsShould
         Length? maxHeight = null
     )
     {
-        return new LayerGaps(AlignmentRule.EbAfit).FindBestGap(
+        return new LayerGaps(WallGapAlignment.PreferNeighbour).FindBestGap(
             new Dimensions(width, height, depth),
             maxHeight ?? 100.cm()
         )!;

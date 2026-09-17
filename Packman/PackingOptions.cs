@@ -22,29 +22,29 @@ public sealed record PackingOptions
 /// </summary>
 /// <remarks>
 /// Every goal packs the container once per combination of container orientation and initial
-/// layer height, and keeps the best result. The goals differ in how an item narrower than its gap
-/// is aligned within it, which decides where the leftover space ends up. The merge rule moves the
-/// item against the neighbouring column only when their depths then match, so that the two merge
-/// into one. The EB-AFIT rule, used by the reference implementation, also moves it against its
-/// neighbour whenever the gap lies against the container's side wall. Neither rule is better for
+/// layer height, and keeps the best result. The goals differ in where an item narrower than its
+/// gap sits when the gap lies against the container's side wall, which decides where the leftover
+/// space ends up: one alignment always moves the item against the neighbouring column, the other
+/// leaves it at the wall unless moving it makes the two columns merge. Neither is better for
 /// every packing, so the slower goals try both and keep the better result.
 /// </remarks>
 public enum PackingGoal
 {
     /// <summary>
-    /// Packs every combination with the merge rule only.
+    /// Packs every combination with a single alignment.
     /// </summary>
     Speed,
 
     /// <summary>
-    /// Packs like <see cref="Speed"/>, then repacks with the EB-AFIT rule the combinations whose
-    /// result came within 2% of the best one. Never packs fewer items than <see cref="Speed"/>,
-    /// for a few percent more work.
+    /// Packs like <see cref="Speed"/>, then repacks with the other alignment the combinations
+    /// whose result came within 2% of the best one. Never packs fewer items than
+    /// <see cref="Speed"/>, for a few percent more work.
     /// </summary>
     Balanced,
 
     /// <summary>
-    /// Packs every combination with both rules, for about twice the work of <see cref="Speed"/>.
+    /// Packs every combination with both alignments, for about twice the work of
+    /// <see cref="Speed"/>.
     /// Never packs fewer items than <see cref="Balanced"/>.
     /// </summary>
     Quality,

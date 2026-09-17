@@ -10,15 +10,15 @@ namespace Packman;
 internal sealed class LayerGaps
 {
     private readonly LinkedList<GapOffset> gapOffsets = [];
-    private readonly AlignmentRule alignmentRule;
+    private readonly WallGapAlignment wallGapAlignment;
 
     /// <summary>
     /// Initializes a new LayerGaps instance with a single gap covering the entire layer.
     /// </summary>
-    /// <param name="alignmentRule">How items narrower than their gap are aligned within it.</param>
-    public LayerGaps(AlignmentRule alignmentRule)
+    /// <param name="wallGapAlignment">Where items narrower than their gap sit in a gap against the layer's wall.</param>
+    public LayerGaps(WallGapAlignment wallGapAlignment)
     {
-        this.alignmentRule = alignmentRule;
+        this.wallGapAlignment = wallGapAlignment;
         gapOffsets.AddFirst(new GapOffset(X: Length.Zero, Z: Length.Zero));
     }
 
@@ -61,9 +61,8 @@ internal sealed class LayerGaps
         // entire untouched footprint of the layer. Only then is it safe to grow the layer to
         // accommodate an item taller than the current layer height (triggering a nested
         // layer-in-layer pack): the nested layer can then reuse this exact footprint without
-        // overlapping items already packed elsewhere in the layer. See the EB-AFIT reference
-        // algorithm's "smallestZ.Pre == null && smallestZ.Post == null" condition, which this
-        // mirrors.
+        // overlapping items already packed elsewhere in the layer. This mirrors the reference
+        // algorithm's "smallestZ.Pre == null && smallestZ.Post == null" condition.
         var isSoleGap = bestOffsetNode.Previous is null && bestOffsetNode.Next is null;
 
         return new LinkedGap(
@@ -146,19 +145,19 @@ internal sealed class LayerGaps
     /// <remarks>
     /// An item narrower than its gap splits the gap into the column the item occupies and a
     /// leftover column beside it, and the alignment decides which side that leftover lands on.
-    /// Under either rule the alignment matters when it joins the item's column to a neighbour: a
+    /// Under either alignment it matters when it joins the item's column to a neighbour: a
     /// column filled to exactly the same depth as an adjacent one merges into it, and a wide
     /// merged gap can take items that neither part could take alone. Left-aligning already hugs
     /// the left neighbour, so the item is moved over when the right neighbour is the one it
     /// merges with.
     ///
-    /// <see cref="AlignmentRule.EbAfit"/> also moves the item over, merge or not, when the gap has
-    /// nothing to its left and so lies against the layer's left wall. That leaves the leftover
-    /// against the wall, where a later dead column can merge with it into a single wide strip,
-    /// rather than stranded next to the stack on the right. This is how the EB-AFIT reference
-    /// algorithm aligns in SITUATION-1 through SUBSITUATION-4B of <c>PackLayer</c>, less its
-    /// choice by free space in SUBSITUATION-4A. Neither rule packs better for every input, which
-    /// is why <see cref="PackingGoal"/> can try both.
+    /// <see cref="WallGapAlignment.PreferNeighbour"/> also moves the item over, merge or not,
+    /// when the gap has nothing to its left and so lies against the layer's left wall. That
+    /// leaves the leftover against the wall, where a later dead column can merge with it into a
+    /// single wide strip, rather than stranded next to the stack on the right. It is how
+    /// SITUATION-1 through SUBSITUATION-4B of <c>PackLayer</c> align, less their choice by free
+    /// space in SUBSITUATION-4A. Neither alignment packs better for every input, which is why
+    /// <see cref="PackingGoal"/> can try both.
     /// </remarks>
     private bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
     {
@@ -173,7 +172,8 @@ internal sealed class LayerGaps
 
         if (offsetNode.Previous is not { } leftNeighbour)
         {
-            return alignmentRule == AlignmentRule.EbAfit || newDepth == rightNeighbour.Value.Z;
+            return wallGapAlignment == WallGapAlignment.PreferNeighbour
+                || newDepth == rightNeighbour.Value.Z;
         }
 
         var mergesWithLeftNeighbour = newDepth == leftNeighbour.Value.Z;

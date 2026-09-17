@@ -1,15 +1,15 @@
 namespace Packman.Algorithm;
 
 /// <summary>
-/// Represents a single iteration configuration for the packing algorithm, defining the container orientation, initial layer height and alignment rule.
+/// Represents a single iteration configuration for the packing algorithm, defining the container orientation, initial layer height and gap alignment.
 /// </summary>
 /// <param name="ContainerOrientation">The orientation of the container for this iteration.</param>
 /// <param name="InitialLayerHeight">The height of the first layer to attempt in this iteration.</param>
-/// <param name="AlignmentRule">How items narrower than their gap are aligned within it.</param>
+/// <param name="WallGapAlignment">Where items narrower than their gap sit in a gap against the layer's wall.</param>
 internal sealed record Iteration(
     Dimensions ContainerOrientation,
     Length InitialLayerHeight,
-    AlignmentRule AlignmentRule
+    WallGapAlignment WallGapAlignment
 )
 {
     /// <summary>
@@ -20,12 +20,12 @@ internal sealed record Iteration(
     /// <typeparam name="TContainer">The type of container.</typeparam>
     /// <param name="positions">The items with quantities to pack.</param>
     /// <param name="container">The container to pack items into.</param>
-    /// <param name="alignmentRule">The alignment rule every generated iteration uses.</param>
+    /// <param name="wallGapAlignment">The alignment every generated iteration uses.</param>
     /// <returns>All possible iteration configurations.</returns>
     public static IEnumerable<Iteration> GenerateAll<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
-        AlignmentRule alignmentRule
+        WallGapAlignment wallGapAlignment
     )
         where TItem : IItem
         where TContainer : IContainer
@@ -37,7 +37,7 @@ internal sealed record Iteration(
                 yield return new Iteration(
                     ContainerOrientation: containerOrientation,
                     InitialLayerHeight: layerCandidate.Height,
-                    AlignmentRule: alignmentRule
+                    WallGapAlignment: wallGapAlignment
                 );
             }
         }

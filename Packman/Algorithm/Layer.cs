@@ -22,26 +22,26 @@ internal sealed class Layer<TItem>
     /// <param name="containerDimensions">The dimensions of the container.</param>
     /// <param name="yOffset">The vertical offset where this layer starts.</param>
     /// <param name="height">The height of the layer.</param>
-    /// <param name="alignmentRule">How items narrower than their gap are aligned within it.</param>
+    /// <param name="wallGapAlignment">Where items narrower than their gap sit in a gap against the layer's wall.</param>
     /// <returns>A new layer instance.</returns>
     public static Layer<TItem> Create(
         Dimensions containerDimensions,
         Length yOffset,
         Length height,
-        AlignmentRule alignmentRule
+        WallGapAlignment wallGapAlignment
     )
     {
         var dimensions = containerDimensions with { Height = height };
         var remainingContainerHeight = containerDimensions.Height - yOffset;
 
-        return new Layer<TItem>(dimensions, yOffset, remainingContainerHeight, alignmentRule);
+        return new Layer<TItem>(dimensions, yOffset, remainingContainerHeight, wallGapAlignment);
     }
 
     private Layer(
         Dimensions dimensions,
         Length yOffset,
         Length remainingContainerHeight,
-        AlignmentRule alignmentRule
+        WallGapAlignment wallGapAlignment
     )
     {
         Dimensions = dimensions;
@@ -49,7 +49,7 @@ internal sealed class Layer<TItem>
         originalHeight = dimensions.Height;
         this.remainingContainerHeight = remainingContainerHeight;
 
-        gaps = new LayerGaps(alignmentRule);
+        gaps = new LayerGaps(wallGapAlignment);
     }
 
     /// <summary>

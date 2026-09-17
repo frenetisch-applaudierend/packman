@@ -11,21 +11,21 @@ public class IterationShould
         var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
         var layerHeight = 50.cm();
 
-        var iteration = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
+        var iteration = new Iteration(orientation, layerHeight, WallGapAlignment.PreferWall);
 
         iteration.ContainerOrientation.ShouldBe(orientation);
         iteration.InitialLayerHeight.ShouldBe(layerHeight);
-        iteration.AlignmentRule.ShouldBe(AlignmentRule.MergeOnly);
+        iteration.WallGapAlignment.ShouldBe(WallGapAlignment.PreferWall);
     }
 
     [Fact]
-    public void NotBeEqualWhenAlignmentRulesDiffer()
+    public void NotBeEqualWhenWallGapAlignmentsDiffer()
     {
         var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
         var layerHeight = 50.cm();
 
-        var iteration1 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
-        var iteration2 = new Iteration(orientation, layerHeight, AlignmentRule.EbAfit);
+        var iteration1 = new Iteration(orientation, layerHeight, WallGapAlignment.PreferWall);
+        var iteration2 = new Iteration(orientation, layerHeight, WallGapAlignment.PreferNeighbour);
 
         iteration1.ShouldNotBe(iteration2);
     }
@@ -36,8 +36,8 @@ public class IterationShould
         var orientation = new Dimensions(100.cm(), 200.cm(), 300.cm());
         var layerHeight = 50.cm();
 
-        var iteration1 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
-        var iteration2 = new Iteration(orientation, layerHeight, AlignmentRule.MergeOnly);
+        var iteration1 = new Iteration(orientation, layerHeight, WallGapAlignment.PreferWall);
+        var iteration2 = new Iteration(orientation, layerHeight, WallGapAlignment.PreferWall);
 
         iteration1.ShouldBe(iteration2);
         (iteration1 == iteration2).ShouldBeTrue();
@@ -50,8 +50,8 @@ public class IterationShould
         var orientation2 = new Dimensions(300.cm(), 200.cm(), 100.cm());
         var layerHeight = 50.cm();
 
-        var iteration1 = new Iteration(orientation1, layerHeight, AlignmentRule.MergeOnly);
-        var iteration2 = new Iteration(orientation2, layerHeight, AlignmentRule.MergeOnly);
+        var iteration1 = new Iteration(orientation1, layerHeight, WallGapAlignment.PreferWall);
+        var iteration2 = new Iteration(orientation2, layerHeight, WallGapAlignment.PreferWall);
 
         iteration1.ShouldNotBe(iteration2);
         (iteration1 != iteration2).ShouldBeTrue();
@@ -64,8 +64,8 @@ public class IterationShould
         var layerHeight1 = 50.cm();
         var layerHeight2 = 75.cm();
 
-        var iteration1 = new Iteration(orientation, layerHeight1, AlignmentRule.MergeOnly);
-        var iteration2 = new Iteration(orientation, layerHeight2, AlignmentRule.MergeOnly);
+        var iteration1 = new Iteration(orientation, layerHeight1, WallGapAlignment.PreferWall);
+        var iteration2 = new Iteration(orientation, layerHeight2, WallGapAlignment.PreferWall);
 
         iteration1.ShouldNotBe(iteration2);
         (iteration1 != iteration2).ShouldBeTrue();
@@ -79,7 +79,7 @@ public class IterationShould
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
@@ -95,7 +95,7 @@ public class IterationShould
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         // Should still generate some iterations based on container orientations
@@ -117,7 +117,7 @@ public class IterationShould
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
@@ -135,7 +135,7 @@ public class IterationShould
         var container = new Container(new Dimensions(50.cm(), 100.cm(), 150.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
@@ -154,7 +154,7 @@ public class IterationShould
         var container = new Container(new Dimensions(100.cm(), 100.cm(), 100.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
@@ -176,7 +176,7 @@ public class IterationShould
         var container = new Container(new Dimensions(100.cm(), 100.cm(), 100.cm()));
 
         var iterations = Iteration
-            .GenerateAll(positions, container, AlignmentRule.MergeOnly)
+            .GenerateAll(positions, container, WallGapAlignment.PreferWall)
             .ToList();
 
         iterations.Count.ShouldBeGreaterThan(0);
@@ -187,18 +187,18 @@ public class IterationShould
     }
 
     [Fact]
-    public void GenerateAll_AssignTheGivenAlignmentRuleToEveryIteration()
+    public void GenerateAll_AssignTheGivenWallGapAlignmentToEveryIteration()
     {
         var item = new Item(new Dimensions(10.cm(), 20.cm(), 30.cm()));
         var positions = new List<PackablePosition<Item>> { new(item, 2) };
         var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
 
-        foreach (var alignmentRule in Enum.GetValues<AlignmentRule>())
+        foreach (var wallGapAlignment in Enum.GetValues<WallGapAlignment>())
         {
-            var iterations = Iteration.GenerateAll(positions, container, alignmentRule).ToList();
+            var iterations = Iteration.GenerateAll(positions, container, wallGapAlignment).ToList();
 
             iterations.ShouldNotBeEmpty();
-            iterations.ShouldAllBe(iteration => iteration.AlignmentRule == alignmentRule);
+            iterations.ShouldAllBe(iteration => iteration.WallGapAlignment == wallGapAlignment);
         }
     }
 }

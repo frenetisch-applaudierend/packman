@@ -11,8 +11,9 @@ namespace Packman.Testing.ReferenceTests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The corpus expectations are a floor: Packman must pack at least as many items as EB-AFIT, but
-/// it packs more on many cases, and a change that gives that surplus back stays above the floor.
+/// The corpus expectations are a floor: Packman must pack at least as many items as the reference
+/// implementation, but it packs more on many cases, and a change that gives that surplus back
+/// stays above the floor.
 /// Only <see cref="PackingGoal.Quality"/> is held to that floor at all. The baseline pins the
 /// current count of every goal exactly, so any movement in packing density, up or down, fails
 /// the suite until it is accepted by re-recording the baseline, and the accepted movement shows

@@ -16,7 +16,7 @@ public class LayerGapsShould
     [Fact]
     public void FindFullLayerGapIfEmpty()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         // Situation
         //
@@ -44,7 +44,7 @@ public class LayerGapsShould
     [Fact]
     public void FindClosestGapToTheLeft()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 10.cm(), depth: 30.cm());
 
@@ -75,7 +75,7 @@ public class LayerGapsShould
     [Fact]
     public void FindClosestGapToTheRight()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 90.cm(), depth: 20.cm());
         PlaceItem(gaps, width: 10.cm(), depth: 60.cm());
@@ -107,7 +107,7 @@ public class LayerGapsShould
     [Fact]
     public void FindClosestGapInTheCenter()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 40.cm());
@@ -144,7 +144,7 @@ public class LayerGapsShould
     [Fact]
     public void FindBestGapOfDisconnectedAlternatives()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         // First Row
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
@@ -185,7 +185,7 @@ public class LayerGapsShould
     [Fact]
     public void FindMergedGapOverSameDepthItems()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 50.cm(), depth: 100.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 100.cm());
@@ -216,7 +216,7 @@ public class LayerGapsShould
     [Fact]
     public void FindNoGapWhenLayerIsFull()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: LayerDimensions.Width, depth: LayerDimensions.Depth);
 
@@ -241,7 +241,7 @@ public class LayerGapsShould
     [Fact]
     public void SkipIgnoredGap()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 40.cm());
@@ -277,7 +277,7 @@ public class LayerGapsShould
     [Fact]
     public void MergeGapsIfCenterGapWasIgnored()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 30.cm(), depth: 100.cm());
         PlaceItem(gaps, width: 40.cm(), depth: 50.cm());
@@ -312,7 +312,7 @@ public class LayerGapsShould
     [Fact]
     public void ReportNoMoreGapsAfterIgnoringLastGap()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 90.cm(), depth: 20.cm());
         PlaceItem(gaps, width: 10.cm(), depth: 200.cm());
@@ -339,7 +339,7 @@ public class LayerGapsShould
     [Fact]
     public void ReportNoMoreGapsAfterIgnoringLastMergedGap()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 50.cm(), depth: 100.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 100.cm());
@@ -366,7 +366,7 @@ public class LayerGapsShould
     [Fact]
     public void ReturnCorrectGapOffsetWhenPlacingItem()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 40.cm());
@@ -396,7 +396,7 @@ public class LayerGapsShould
     [Fact]
     public void PlaceItemAgainstTheRightNeighbourWhenOnlyThatSideMergesColumns()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
@@ -442,7 +442,7 @@ public class LayerGapsShould
     [Fact]
     public void PlaceItemAtTheLeftEdgeWhenTheLeftNeighbourAlsoMergesColumns()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 80.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
@@ -473,17 +473,17 @@ public class LayerGapsShould
     [Fact]
     public void PlaceItemAgainstTheRightNeighbourWhenTheGapIsAtTheLayerEdgeUnderEitherRule()
     {
-        foreach (var alignmentRule in Enum.GetValues<AlignmentRule>())
+        foreach (var wallGapAlignment in Enum.GetValues<WallGapAlignment>())
         {
-            PlaceItemAgainstTheRightNeighbourWhenTheGapIsAtTheLayerEdge(alignmentRule);
+            PlaceItemAgainstTheRightNeighbourWhenTheGapIsAtTheLayerEdge(wallGapAlignment);
         }
     }
 
     private static void PlaceItemAgainstTheRightNeighbourWhenTheGapIsAtTheLayerEdge(
-        AlignmentRule alignmentRule
+        WallGapAlignment wallGapAlignment
     )
     {
-        var gaps = new LayerGaps(alignmentRule);
+        var gaps = new LayerGaps(wallGapAlignment);
 
         PlaceItem(gaps, width: 20.cm(), depth: 10.cm());
         PlaceItem(gaps, width: 80.cm(), depth: 50.cm());
@@ -524,9 +524,9 @@ public class LayerGapsShould
     }
 
     [Fact]
-    public void PlaceItemAgainstTheRightNeighbourAtTheLayerEdgeEvenWithoutMergingUnderTheEbAfitRule()
+    public void PlaceItemAgainstTheRightNeighbourAtTheLayerEdgeEvenWithoutMergingWhenPreferringTheNeighbour()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 10.cm());
         PlaceItem(gaps, width: 80.cm(), depth: 50.cm());
@@ -542,8 +542,8 @@ public class LayerGapsShould
         // └───────┴───────────────┘
         //
         // A 10cm x 20cm item fills gap 1 only to depth 30, short of gap 2's column at 50, so it
-        // merges with nothing. Gap 1 sits at the layer's left wall, so the EB-AFIT rule still
-        // pushes the item against gap 2's column.
+        // merges with nothing. Gap 1 sits at the layer's left wall, so preferring the neighbour
+        // still pushes the item against gap 2's column.
 
         var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
         var itemDimensions = new Dimensions(Width: 10.cm(), Height: 10.cm(), Depth: 20.cm());
@@ -560,9 +560,9 @@ public class LayerGapsShould
     }
 
     [Fact]
-    public void PlaceItemAtTheLayerEdgeWhenItMergesWithNothingUnderTheMergeOnlyRule()
+    public void PlaceItemAtTheLayerEdgeWhenItMergesWithNothingWhenPreferringTheWall()
     {
-        var gaps = new LayerGaps(AlignmentRule.MergeOnly);
+        var gaps = new LayerGaps(WallGapAlignment.PreferWall);
 
         PlaceItem(gaps, width: 20.cm(), depth: 10.cm());
         PlaceItem(gaps, width: 80.cm(), depth: 50.cm());
@@ -577,8 +577,8 @@ public class LayerGapsShould
         // │///////│///////////////│
         // └───────┴───────────────┘
         //
-        // The same 10cm x 20cm item merges with nothing, so the merge rule leaves it against the
-        // layer's left wall.
+        // The same 10cm x 20cm item merges with nothing, so preferring the wall leaves it against
+        // the layer's left wall.
 
         var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
         var itemDimensions = new Dimensions(Width: 10.cm(), Height: 10.cm(), Depth: 20.cm());
@@ -597,7 +597,7 @@ public class LayerGapsShould
     [Fact]
     public void PlaceItemAtTheLeftEdgeWhenTheGapHasNoRightNeighbour()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
 
@@ -625,7 +625,7 @@ public class LayerGapsShould
     [Fact]
     public void AllowLayerGrowthForTheSoleGapSpanningTheWholeLayer()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         // Situation
         //
@@ -647,7 +647,7 @@ public class LayerGapsShould
     [Fact]
     public void DisallowLayerGrowthForAGapWithNeighbours()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
         PlaceItem(gaps, width: 50.cm(), depth: 40.cm());
@@ -675,7 +675,7 @@ public class LayerGapsShould
     [Fact]
     public void DisallowLayerGrowthForAGapWithOnlyOneNeighbour()
     {
-        var gaps = new LayerGaps(AlignmentRule.EbAfit);
+        var gaps = new LayerGaps(WallGapAlignment.PreferNeighbour);
 
         PlaceItem(gaps, width: 20.cm(), depth: 60.cm());
 

@@ -18,7 +18,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
@@ -45,7 +45,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 30.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 20.cm());
@@ -69,7 +69,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // Fill the layer completely
@@ -99,7 +99,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // Create items with different sizes - the algorithm should pick the best fit
@@ -128,7 +128,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 10.cm(),
             height: 5.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         layer.Dimensions.Height.ShouldBe(5.cm());
@@ -145,7 +145,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var item1 = MakeItem(width: 20.cm(), height: 10.cm(), depth: 30.cm());
@@ -184,7 +184,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var emptyItems = new UnpackedItems<Item>([]);
@@ -201,7 +201,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 40.cm(), // This leaves only 10cm of remaining height
             height: 5.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // Item that exceeds the remaining container height in all orientations
@@ -220,7 +220,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var item = MakeItem(width: 10.cm(), height: 10.cm(), depth: 10.cm());
@@ -250,7 +250,7 @@ public class LayerShould
             containerDimensions: new Dimensions(Width: 50.cm(), Height: 20.cm(), Depth: 30.cm()),
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // Item that needs rotation to fit optimally
@@ -274,7 +274,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 5.cm(),
             height: 12.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         var originalDimensions = layer.Dimensions;
@@ -295,7 +295,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // No rotation of this item fits within the 10cm layer height, but the layer is still
@@ -318,7 +318,7 @@ public class LayerShould
             containerDimensions: ContainerDimensions,
             yOffset: 0.cm(),
             height: 10.cm(),
-            alignmentRule: AlignmentRule.EbAfit
+            wallGapAlignment: WallGapAlignment.PreferNeighbour
         );
 
         // Fills the first 20cm of width for the full depth, splitting off a second gap that no

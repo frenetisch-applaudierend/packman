@@ -30,9 +30,9 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
         // Assert
         result.TotalItemsCount().ShouldBe(testCase.ExpectedResults.TotalItems);
 
-        // The expectations are EB-AFIT's own results, and only Quality packs every iteration with
-        // EB-AFIT's alignment rule. The faster goals give up a few of these cases for more items
-        // elsewhere, so for them the baseline is the check.
+        // The expectations are the reference implementation's own results, and only Quality packs
+        // every iteration with both gap alignments. The faster goals give up a few of these cases
+        // for more items elsewhere, so for them the baseline is the check.
         if (goal == PackingGoal.Quality)
         {
             result

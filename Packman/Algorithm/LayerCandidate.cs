@@ -69,9 +69,9 @@ internal sealed record LayerCandidate(Length Height, long Score)
     /// <remarks>
     /// The order matters because <see cref="FindAll{TItem}"/> keeps the first of equally scored
     /// heights. Ties are common near the end of a packing, when a single item type is left and
-    /// every height it offers scores zero. The EB-AFIT reference algorithm's <c>FindLayer</c>
-    /// tries an item's width, height and depth in that order and keeps the first on a tie, so a
-    /// layer of the last item type is as thick as its width whenever that fits.
+    /// every height it offers scores zero. The reference algorithm's <c>FindLayer</c> tries an
+    /// item's width, height and depth in that order and keeps the first on a tie, so a layer of
+    /// the last item type is as thick as its width whenever that fits.
     /// </remarks>
     private static IEnumerable<Length> FittingHeights(
         Dimensions itemDimensions,

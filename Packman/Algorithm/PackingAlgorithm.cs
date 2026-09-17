@@ -44,7 +44,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
                 containerDimensions: iteration.ContainerOrientation,
                 layerOffset: layerYOffset,
                 initialLayerHeight: proposedLayerHeight,
-                alignmentRule: iteration.AlignmentRule,
+                wallGapAlignment: iteration.WallGapAlignment,
                 unpackedItems: unpackedItems
             );
 
@@ -74,7 +74,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
         Dimensions containerDimensions,
         Length layerOffset,
         Length initialLayerHeight,
-        AlignmentRule alignmentRule,
+        WallGapAlignment wallGapAlignment,
         UnpackedItems<TItem> unpackedItems
     )
     {
@@ -82,7 +82,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
             containerDimensions: containerDimensions,
             yOffset: layerOffset,
             height: initialLayerHeight,
-            alignmentRule: alignmentRule
+            wallGapAlignment: wallGapAlignment
         );
 
         var packedItems = new List<PackedItem<TItem>>();
@@ -112,7 +112,7 @@ internal sealed class PackingAlgorithm<TItem, TContainer>
                 ),
                 layerOffset: nestedLayerOffset,
                 initialLayerHeight: nestedLayerHeight,
-                alignmentRule: alignmentRule,
+                wallGapAlignment: wallGapAlignment,
                 unpackedItems: unpackedItems
             );
 
