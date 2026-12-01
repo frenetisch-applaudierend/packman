@@ -31,9 +31,9 @@ internal sealed class UnpackedItems<TItem>
         [MaybeNullWhen(false)] out RotatedItem<TItem> item
     )
     {
-        // Hot path: called once per gap probe. A manual loop instead of a LINQ pipeline avoids
-        // allocating iterators, a comparer and a wrapper per candidate on every call; only the
-        // winning orientation is turned into a RotatedItem.
+        // Hot path: called once per gap probe. A manual loop over precomputed orientations
+        // instead of a LINQ pipeline avoids allocating on every call; only the winning
+        // orientation is turned into a RotatedItem.
         UnpackedPosition? bestPosition = null;
         var bestOrientation = default(Dimensions);
 
@@ -44,7 +44,7 @@ internal sealed class UnpackedItems<TItem>
                 continue;
             }
 
-            foreach (var orientation in position.Item.Dimensions.UniqueOrientations())
+            foreach (var orientation in position.Orientations)
             {
                 if (
                     orientation.Height > gap.MaxHeight
@@ -108,9 +108,20 @@ internal sealed class UnpackedItems<TItem>
         public required TItem Item { get; init; }
         public required int Quantity { get; set; }
 
+        /// <summary>
+        /// The unique orientations of <see cref="Item"/>, computed once up front because the
+        /// item's dimensions never change and they are scanned on every gap probe.
+        /// </summary>
+        public required Dimensions[] Orientations { get; init; }
+
         public static UnpackedPosition From(PackablePosition<TItem> position)
         {
-            return new UnpackedPosition { Item = position.Item, Quantity = position.Quantity };
+            return new UnpackedPosition
+            {
+                Item = position.Item,
+                Quantity = position.Quantity,
+                Orientations = [.. position.Item.Dimensions.UniqueOrientations()],
+            };
         }
     }
 
