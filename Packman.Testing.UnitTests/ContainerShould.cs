@@ -17,7 +17,6 @@ public class ContainerShould
     [Theory]
     [InlineData(150)]
     [InlineData(0)]
-    [InlineData(-10)]
     public void CreateWithDimensionsAndCustomCost(int cost)
     {
         var dimensions = new Dimensions(100.cm(), 200.cm(), 300.cm());
@@ -25,5 +24,38 @@ public class ContainerShould
 
         container.Dimensions.ShouldBe(dimensions);
         container.Cost.ShouldBe(cost);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void RejectNegativeCost(int cost)
+    {
+        var dimensions = new Dimensions(100.cm(), 200.cm(), 300.cm());
+
+        var exception = Should.Throw<ArgumentOutOfRangeException>(() =>
+            new Container(dimensions, cost)
+        );
+        exception.ParamName.ShouldBe("cost");
+    }
+
+    [Fact]
+    public void NotBeEqualToAnotherContainerWithSameDimensionsAndCost()
+    {
+        var dimensions = new Dimensions(100.cm(), 200.cm(), 300.cm());
+        var container1 = new Container(dimensions, 5);
+        var container2 = new Container(dimensions, 5);
+
+        container1.ShouldNotBe(container2);
+        container1.Equals(container2).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void BeEqualToItself()
+    {
+        var container = new Container(new Dimensions(100.cm(), 200.cm(), 300.cm()));
+
+        container.Equals(container).ShouldBeTrue();
+        container.GetHashCode().ShouldBe(container.GetHashCode());
     }
 }
