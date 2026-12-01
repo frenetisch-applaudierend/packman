@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Packman;
@@ -130,11 +129,8 @@ internal sealed class UnpackedItems<TItem>
             // Maximum dimensions were already checked in TryPickBestItemFittingGap
 
             // Items cannot be null since we only use it in MaxOrDefault()
-            Debug.Assert(first is not null);
-            Debug.Assert(second is not null);
-
-            var firstDim = first.RotatedItem.Orientation;
-            var secondDim = second.RotatedItem.Orientation;
+            var firstDim = first!.RotatedItem.Orientation;
+            var secondDim = second!.RotatedItem.Orientation;
 
             // Items that are up to the gap height are preferred
             if (

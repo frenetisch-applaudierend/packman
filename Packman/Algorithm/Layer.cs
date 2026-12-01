@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Packman.Algorithm;
 
 namespace Packman;
@@ -86,8 +85,8 @@ internal sealed class Layer<TItem>
 
     public void IncreaseHeightTo(Length newHeight)
     {
-        Debug.Assert(newHeight > Dimensions.Height);
-        Debug.Assert(newHeight <= remainingContainerHeight);
+        Check.That(newHeight > Dimensions.Height);
+        Check.That(newHeight <= remainingContainerHeight);
 
         Dimensions = Dimensions with { Height = newHeight };
     }

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Packman.Algorithm;
 
 namespace Packman;
@@ -28,7 +27,7 @@ internal sealed class LayerGaps
     /// </summary>
     public Gap? FindBestGap(Dimensions layerDimensions, Length maxHeight)
     {
-        Debug.Assert(gapOffsets.Count > 0);
+        Check.That(gapOffsets.Count > 0);
 
         var bestOffsetNode = gapOffsets.First!;
         var candidateOffsetNode = bestOffsetNode.Next;
@@ -88,8 +87,8 @@ internal sealed class LayerGaps
         var linkedGap = (LinkedGap)gap;
         var offsetNode = linkedGap.OffsetNode;
 
-        Debug.Assert(offsetNode.List == gapOffsets);
-        Debug.Assert(itemDimensions.Width <= gap.Dimensions.Width);
+        Check.That(offsetNode.List == gapOffsets);
+        Check.That(itemDimensions.Width <= gap.Dimensions.Width);
 
         var gapOffset = offsetNode.Value;
         var newDepth = gapOffset.Z + itemDimensions.Depth;
@@ -189,7 +188,7 @@ internal sealed class LayerGaps
     {
         var linkedGap = (LinkedGap)gap;
 
-        Debug.Assert(linkedGap.OffsetNode.List == gapOffsets);
+        Check.That(linkedGap.OffsetNode.List == gapOffsets);
 
         var newGapOffset = new GapOffset(
             linkedGap.OffsetNode.Value.X,
