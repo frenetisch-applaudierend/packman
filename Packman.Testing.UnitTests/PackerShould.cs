@@ -309,6 +309,49 @@ public class PackerShould
         }
     }
 
+    [Theory]
+    [InlineData(PackingGoal.Speed)]
+    [InlineData(PackingGoal.Balanced)]
+    [InlineData(PackingGoal.Quality)]
+    public void FindFirstFittingContainer_ReturnTheSameLayoutOnEveryRun(PackingGoal goal)
+    {
+        var positions = FittingTiedPositions();
+        var containers = new[] { TiedContainer() };
+        var options = new PackingOptions { Goal = goal };
+        var first = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            options,
+            TestContext.Current.CancellationToken
+        );
+
+        first.ShouldNotBeNull();
+        for (var run = 0; run < 20; run++)
+        {
+            Packer
+                .FindFirstFittingContainer(
+                    positions,
+                    containers,
+                    options,
+                    TestContext.Current.CancellationToken
+                )
+                .ShouldBe(first);
+        }
+    }
+
+    [Fact]
+    public void PackAll_ReturnTheResultsInTheSameOrderOnEveryRun()
+    {
+        var positions = TiedPositions();
+        var container = TiedContainer();
+        var first = PackAll(positions, container, PackingGoal.Balanced);
+
+        for (var run = 0; run < 20; run++)
+        {
+            PackAll(positions, container, PackingGoal.Balanced).ShouldBe(first);
+        }
+    }
+
     [Fact]
     public void PackOptimal_ReturnTheLargestPackedVolumeAmongEqualCounts()
     {
@@ -509,6 +552,14 @@ public class PackerShould
             new(Item(width: 102.mm(), height: 90.mm(), depth: 51.mm()), 34),
             new(Item(width: 107.mm(), height: 67.mm(), depth: 49.mm()), 30),
             new(Item(width: 100.mm(), height: 58.mm(), depth: 93.mm()), 32),
+        ];
+
+    // Fits completely in many iterations, with different layouts.
+    private static List<PackablePosition<Item>> FittingTiedPositions() =>
+        [
+            new(Item(width: 102.mm(), height: 90.mm(), depth: 51.mm()), 15),
+            new(Item(width: 107.mm(), height: 67.mm(), depth: 49.mm()), 15),
+            new(Item(width: 100.mm(), height: 58.mm(), depth: 93.mm()), 15),
         ];
 
     private static Container TiedContainer() =>

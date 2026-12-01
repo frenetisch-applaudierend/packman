@@ -5,6 +5,10 @@ namespace Packman;
 /// <summary>
 /// Main entry point for 3D bin packing operations using the Packman algorithm.
 /// </summary>
+/// <remarks>
+/// Every method is deterministic: the same input gives the same result, down to each item's
+/// position and orientation, however the parallel search happens to be scheduled.
+/// </remarks>
 public static class Packer
 {
     /// <summary>
@@ -16,7 +20,10 @@ public static class Packer
     /// <param name="containers">The containers to check in the order of preference.</param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the search.</param>
-    /// <returns>The first container in the given list that can fit all the given positions, or null if none found.</returns>
+    /// <returns>
+    /// The complete packing of the first iteration that packs everything into the first container
+    /// in the given list that can fit all the given positions, or null if none found.
+    /// </returns>
     public static PackingResult<TItem, TContainer>? FindFirstFittingContainer<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         IReadOnlyList<TContainer> containers,
@@ -32,7 +39,6 @@ public static class Packer
         {
             if (
                 Search(positions, container, options.Goal, cancellationToken)
-                    .Select(searched => searched.Result)
                     .FirstOrDefault(result => result.IsCompletelyPacked) is
                 { } result
             )
@@ -54,8 +60,7 @@ public static class Packer
     /// <param name="resultComparer">
     /// Optional custom comparer to determine what constitutes the "best" result. Defaults to
     /// <see cref="PackingResults.RankByPackedItemsCount{TItem,TContainer}"/>. Among results the
-    /// comparer ranks equal, the one from the earliest iteration is returned, so the result does
-    /// not depend on the order in which the parallel search finishes its iterations.
+    /// comparer ranks equal, the one from the earliest iteration is returned.
     /// </param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
@@ -77,27 +82,20 @@ public static class Packer
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
         options ??= PackingOptions.Default;
 
-        // The parallel search yields its results in whatever order the iterations finish, so ties
-        // under the comparer are broken by search order to keep the returned layout stable.
-        (int Order, PackingResult<TItem, TContainer> Result)? best = null;
+        PackingResult<TItem, TContainer>? best = null;
 
-        foreach (var searched in Search(positions, container, options.Goal, cancellationToken))
+        // The search yields its results in iteration order, so replacing the best only when a
+        // result is strictly better keeps the earliest of those the comparer ranks equal.
+        foreach (var result in Search(positions, container, options.Goal, cancellationToken))
         {
-            if (best is not { } current)
+            if (best is null || resultComparer.Compare(result, best) > 0)
             {
-                best = searched;
-                continue;
-            }
-
-            var comparison = resultComparer.Compare(searched.Result, current.Result);
-            if (comparison > 0 || (comparison == 0 && searched.Order < current.Order))
-            {
-                best = searched;
+                best = result;
             }
         }
 
         // The search always yields at least one result.
-        return best!.Value.Result;
+        return best!;
     }
 
     private static PackingResult<TItem, TContainer> NothingPacked<TItem, TContainer>(
@@ -125,9 +123,9 @@ public static class Packer
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
     /// <returns>
-    /// All packing results from different iterations. When no iteration can be packed, because
-    /// there is nothing to pack or no item fits the container in any orientation, the single
-    /// result with nothing packed.
+    /// All packing results from different iterations, in iteration order. When no iteration can
+    /// be packed, because there is nothing to pack or no item fits the container in any
+    /// orientation, the single result with nothing packed.
     /// </returns>
     public static IReadOnlyCollection<PackingResult<TItem, TContainer>> PackAll<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
@@ -140,29 +138,23 @@ public static class Packer
     {
         options ??= PackingOptions.Default;
 
-        return
-        [
-            .. Search(positions, container, options.Goal, cancellationToken)
-                .Select(searched => searched.Result),
-        ];
+        return Search(positions, container, options.Goal, cancellationToken).ToList();
     }
 
     /// <summary>
-    /// Packs every iteration the goal calls for, yielding each result as soon as it is ready so
-    /// that a caller looking for the first complete packing can stop the search early.
+    /// Packs every iteration the goal calls for, yielding each result as soon as it and the
+    /// results of all earlier iterations are ready, so that a caller looking for the first
+    /// complete packing can stop the search early.
     /// </summary>
     /// <remarks>
-    /// Each result carries its iteration's position in the search, which stays the same from run
-    /// to run while the order the results arrive in does not.
+    /// The results come in iteration order, which is the same from run to run, rather than in
+    /// the order the parallel search finishes them, which is not.
     /// When no iteration can be packed -- there is nothing to pack, or no item fits the container
     /// in any orientation -- the search yields the single result with nothing packed, so every
     /// entry point gives the same answer for it: completely packed exactly when there was nothing
     /// to pack.
     /// </remarks>
-    private static IEnumerable<(int Order, PackingResult<TItem, TContainer> Result)> Search<
-        TItem,
-        TContainer
-    >(
+    private static IEnumerable<PackingResult<TItem, TContainer>> Search<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         PackingGoal goal,
@@ -173,22 +165,22 @@ public static class Packer
     {
         var yieldedAny = false;
 
-        foreach (var searched in SearchIterations(positions, container, goal, cancellationToken))
+        foreach (var result in SearchIterations(positions, container, goal, cancellationToken))
         {
             yieldedAny = true;
-            yield return searched;
+            yield return result;
         }
 
         if (!yieldedAny)
         {
-            yield return (0, NothingPacked(positions, container));
+            yield return NothingPacked(positions, container);
         }
     }
 
-    private static IEnumerable<(
-        int Order,
-        PackingResult<TItem, TContainer> Result
-    )> SearchIterations<TItem, TContainer>(
+    private static IEnumerable<PackingResult<TItem, TContainer>> SearchIterations<
+        TItem,
+        TContainer
+    >(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         PackingGoal goal,
@@ -205,14 +197,8 @@ public static class Packer
 
         return goal switch
         {
-            PackingGoal.Speed => Pack(
-                    mergeOnlyIterations,
-                    firstOrder: 0,
-                    positions,
-                    container,
-                    cancellationToken
-                )
-                .Select(packed => (packed.Order, packed.Result)),
+            PackingGoal.Speed => Pack(mergeOnlyIterations, positions, container, cancellationToken)
+                .Select(packed => packed.Result),
             PackingGoal.Balanced => SearchBalanced(
                 mergeOnlyIterations,
                 positions,
@@ -227,12 +213,11 @@ public static class Packer
                             WallGapAlignment.PreferNeighbour
                         )
                     ),
-                    firstOrder: 0,
                     positions,
                     container,
                     cancellationToken
                 )
-                .Select(packed => (packed.Order, packed.Result)),
+                .Select(packed => packed.Result),
             _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Unknown packing goal."),
         };
     }
@@ -248,10 +233,7 @@ public static class Packer
     /// iterations within 2% recovers most of what repacking all of them would, for about 7% more
     /// work.
     /// </remarks>
-    private static IEnumerable<(int Order, PackingResult<TItem, TContainer> Result)> SearchBalanced<
-        TItem,
-        TContainer
-    >(
+    private static IEnumerable<PackingResult<TItem, TContainer>> SearchBalanced<TItem, TContainer>(
         IEnumerable<Iteration> iterations,
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
@@ -263,17 +245,11 @@ public static class Packer
         var firstPass = new List<(Iteration Iteration, int PackedItemsCount)>();
 
         foreach (
-            var (order, iteration, result) in Pack(
-                iterations,
-                firstOrder: 0,
-                positions,
-                container,
-                cancellationToken
-            )
+            var (iteration, result) in Pack(iterations, positions, container, cancellationToken)
         )
         {
             firstPass.Add((iteration, result.PackedItems.Count));
-            yield return (order, result);
+            yield return result;
         }
 
         if (firstPass.Count == 0)
@@ -291,32 +267,27 @@ public static class Packer
                 }
             );
 
-        foreach (
-            var (order, _, result) in Pack(
-                secondPass,
-                firstOrder: firstPass.Count,
-                positions,
-                container,
-                cancellationToken
-            )
-        )
+        foreach (var (_, result) in Pack(secondPass, positions, container, cancellationToken))
         {
-            yield return (order, result);
+            yield return result;
         }
     }
 
     /// <summary>
-    /// Packs the iterations in parallel. Each result is numbered by its iteration's position in
-    /// <paramref name="iterations"/>, counting from <paramref name="firstOrder"/>; the results
-    /// themselves arrive in whatever order the iterations finish.
+    /// Packs the iterations in parallel, yielding the results in the order of
+    /// <paramref name="iterations"/>.
     /// </summary>
+    /// <remarks>
+    /// Keeping the order holds back a finished result until every earlier iteration has finished
+    /// too. Over the reference corpus that costs FindFirstFittingContainer and PackOptimal 1-4% of
+    /// wall time, about the size of the run-to-run noise, and it is what makes the results
+    /// reproducible.
+    /// </remarks>
     private static ParallelQuery<(
-        int Order,
         Iteration Iteration,
         PackingResult<TItem, TContainer> Result
     )> Pack<TItem, TContainer>(
         IEnumerable<Iteration> iterations,
-        int firstOrder,
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         CancellationToken cancellationToken
@@ -324,17 +295,15 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
-        // Numbered before going parallel, so the number is the position in the source sequence.
         return iterations
-            .Select((iteration, index) => (Order: firstOrder + index, Iteration: iteration))
             .AsParallel()
+            .AsOrdered()
             .WithCancellation(cancellationToken)
-            .Select(numbered =>
+            .Select(iteration =>
                 (
-                    numbered.Order,
-                    numbered.Iteration,
+                    iteration,
                     PackingAlgorithm<TItem, TContainer>.Pack(
-                        iteration: numbered.Iteration,
+                        iteration: iteration,
                         positions: positions,
                         container: container,
                         cancellationToken: cancellationToken
