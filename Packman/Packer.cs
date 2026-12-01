@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Packman.Algorithm;
 
 namespace Packman;
@@ -52,7 +51,10 @@ public static class Packer
     /// <param name="resultComparer">Optional custom comparer to determine what constitutes the "best" result. Defaults to ranking by packed items count.</param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
-    /// <returns>The optimal packing result according to the specified comparer.</returns>
+    /// <returns>
+    /// The optimal packing result according to the specified comparer. When no item fits the
+    /// container in any orientation, a result with nothing packed and every position unpacked.
+    /// </returns>
     public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
@@ -66,11 +68,25 @@ public static class Packer
         resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
         options ??= PackingOptions.Default;
 
-        var bestResult = Search(positions, container, options.Goal, cancellationToken)
-            .Max(resultComparer);
+        // The search yields nothing when no item fits the container in any orientation, and Max
+        // then returns null.
+        return Search(positions, container, options.Goal, cancellationToken).Max(resultComparer)
+            ?? NothingPacked(positions, container);
+    }
 
-        Debug.Assert(bestResult is not null);
-        return bestResult;
+    private static PackingResult<TItem, TContainer> NothingPacked<TItem, TContainer>(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        return new PackingResult<TItem, TContainer>(
+            Container: container,
+            ContainerOrientation: container.Dimensions,
+            PackedItems: [],
+            UnpackedPositions: new UnpackedItems<TItem>(positions).CollectPackablePositions()
+        );
     }
 
     /// <summary>

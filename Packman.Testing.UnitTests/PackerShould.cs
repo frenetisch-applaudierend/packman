@@ -160,6 +160,36 @@ public class PackerShould
         result.PackedItems.Count.ShouldBeGreaterThan(0);
     }
 
+    [Theory]
+    [InlineData(PackingGoal.Speed)]
+    [InlineData(PackingGoal.Balanced)]
+    [InlineData(PackingGoal.Quality)]
+    public void PackOptimal_ReturnNothingPackedWhenNoItemFitsTheContainer(PackingGoal goal)
+    {
+        var item = Item(width: 100.cm(), height: 50.cm(), depth: 200.cm());
+        var positions = new List<PackablePosition<Item>> { new(item, 2) };
+        var container = Container(width: 50.cm(), height: 25.cm(), depth: 100.cm());
+
+        var result = PackOptimal(positions, container, goal);
+
+        result.Container.ShouldBe(container);
+        result.ContainerOrientation.ShouldBe(container.Dimensions);
+        result.PackedItems.ShouldBeEmpty();
+        result.UnpackedPositions.ShouldBe([new PackablePosition<Item>(item, 2)]);
+        result.IsCompletelyPacked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void PackOptimal_ReturnACompletePackingForEmptyPositions()
+    {
+        var container = Container(width: 50.cm(), height: 50.cm(), depth: 50.cm());
+
+        var result = PackOptimal([], container, PackingGoal.Balanced);
+
+        result.PackedItems.ShouldBeEmpty();
+        result.IsCompletelyPacked.ShouldBeTrue();
+    }
+
     [Fact]
     public void PackAll_ReturnAllResults()
     {
