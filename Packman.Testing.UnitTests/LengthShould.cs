@@ -198,4 +198,44 @@ public class LengthShould
         var length = Length.FromMeters(meters);
         length.Millimeters.ShouldBe(expectedMillimeters);
     }
+
+    [Theory]
+    [InlineData(-1.0)]
+    [InlineData(-0.04)] // rounds to 0mm, but is still a negative length
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.MaxValue)]
+    [InlineData(214748364.8)] // int.MaxValue + 1 millimeters, would saturate at int.MaxValue
+    public void ThrowOnInvalidCentimeters(double centimeters)
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() => Length.FromCentimeters(centimeters));
+    }
+
+    [Theory]
+    [InlineData(-1.0)]
+    [InlineData(-0.0004)] // rounds to 0mm, but is still a negative length
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.MaxValue)]
+    [InlineData(2147483.648)] // int.MaxValue + 1 millimeters, would saturate at int.MaxValue
+    public void ThrowOnInvalidMeters(double meters)
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() => Length.FromMeters(meters));
+    }
+
+    [Fact]
+    public void AcceptNegativeZeroAsZero()
+    {
+        Length.FromCentimeters(-0.0).ShouldBe(Length.Zero);
+        Length.FromMeters(-0.0).ShouldBe(Length.Zero);
+    }
+
+    [Fact]
+    public void AcceptTheLargestRepresentableLength()
+    {
+        Length.FromCentimeters(214748364.7).Millimeters.ShouldBe(int.MaxValue);
+        Length.FromMeters(2147483.647).Millimeters.ShouldBe(int.MaxValue);
+    }
 }
