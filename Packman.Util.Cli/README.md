@@ -85,7 +85,8 @@ The OR-Library format consists of:
 - Expected results line (6 numbers: case_id, total_items, packed_items, volume_util%, packed_vol%, runtime)
 - Container dimensions line (3 numbers: width, height, depth)
 - Number of item types line (1 number)
-- Item lines (8 numbers each: id, width, height, length, depth, weight, quantity, value)
+- Item lines (8 numbers each: id, width, width_flag, height, height_flag, depth, depth_flag, quantity)
+  - Each `_flag` is 1 if the item may stand on that dimension and 0 if not. The converter ignores the flags.
 
 **Output Format:**
 JSON format compatible with other Packman utilities, containing:
