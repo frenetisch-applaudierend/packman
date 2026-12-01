@@ -17,26 +17,3 @@ internal static class DimensionExtensions
         yield return new Dimensions(dimensions.Depth, dimensions.Height, dimensions.Width);
     }
 }
-
-internal static class EnumerableExtensions
-{
-    public static T? MinOrDefault<T>(this IEnumerable<T> source, IComparer<T> comparer)
-    {
-        using var enumerator = source.GetEnumerator();
-        if (!enumerator.MoveNext())
-        {
-            return default;
-        }
-
-        var min = enumerator.Current;
-        while (enumerator.MoveNext())
-        {
-            if (comparer.Compare(enumerator.Current, min) < 0)
-            {
-                min = enumerator.Current;
-            }
-        }
-
-        return min;
-    }
-}
