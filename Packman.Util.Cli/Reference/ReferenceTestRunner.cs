@@ -125,14 +125,9 @@ public static class ReferenceTestRunner
     {
         // Measure Packman timing
         var packmanStopwatch = System.Diagnostics.Stopwatch.StartNew();
-        // PackAll yields no results when no item fits in any orientation; PackOptimal then
-        // still reports the nothing-packed result.
         IReadOnlyCollection<PackingResult<TestItem, TestContainer>> packmanResults = compareAll
             ? Packer.PackAll(input.Positions, input.Container, options, cancellationToken)
-            : [];
-        if (packmanResults.Count == 0)
-        {
-            packmanResults =
+            :
             [
                 Packer.PackOptimal(
                     input.Positions,
@@ -141,7 +136,6 @@ public static class ReferenceTestRunner
                     cancellationToken: cancellationToken
                 ),
             ];
-        }
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();

@@ -61,7 +61,8 @@ public static class Packer
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
     /// <returns>
     /// The optimal packing result according to the specified comparer. When no item fits the
-    /// container in any orientation, a result with nothing packed and every position unpacked.
+    /// container in any orientation, a result with nothing packed and every position unpacked;
+    /// when there is nothing to pack, a completely packed result with nothing in it.
     /// </returns>
     public static PackingResult<TItem, TContainer> PackOptimal<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
@@ -95,8 +96,8 @@ public static class Packer
             }
         }
 
-        // The search yields nothing when no item fits the container in any orientation.
-        return best?.Result ?? NothingPacked(positions, container);
+        // The search always yields at least one result.
+        return best!.Value.Result;
     }
 
     private static PackingResult<TItem, TContainer> NothingPacked<TItem, TContainer>(
@@ -123,7 +124,11 @@ public static class Packer
     /// <param name="container">The container to pack items into.</param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
-    /// <returns>All packing results from different iterations.</returns>
+    /// <returns>
+    /// All packing results from different iterations. When no iteration can be packed, because
+    /// there is nothing to pack or no item fits the container in any orientation, the single
+    /// result with nothing packed.
+    /// </returns>
     public static IReadOnlyCollection<PackingResult<TItem, TContainer>> PackAll<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
@@ -149,11 +154,41 @@ public static class Packer
     /// <remarks>
     /// Each result carries its iteration's position in the search, which stays the same from run
     /// to run while the order the results arrive in does not.
+    /// When no iteration can be packed -- there is nothing to pack, or no item fits the container
+    /// in any orientation -- the search yields the single result with nothing packed, so every
+    /// entry point gives the same answer for it: completely packed exactly when there was nothing
+    /// to pack.
     /// </remarks>
     private static IEnumerable<(int Order, PackingResult<TItem, TContainer> Result)> Search<
         TItem,
         TContainer
     >(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        TContainer container,
+        PackingGoal goal,
+        CancellationToken cancellationToken
+    )
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        var yieldedAny = false;
+
+        foreach (var searched in SearchIterations(positions, container, goal, cancellationToken))
+        {
+            yieldedAny = true;
+            yield return searched;
+        }
+
+        if (!yieldedAny)
+        {
+            yield return (0, NothingPacked(positions, container));
+        }
+    }
+
+    private static IEnumerable<(
+        int Order,
+        PackingResult<TItem, TContainer> Result
+    )> SearchIterations<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         TContainer container,
         PackingGoal goal,

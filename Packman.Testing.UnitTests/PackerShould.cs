@@ -98,7 +98,7 @@ public class PackerShould
     }
 
     [Fact]
-    public void FindFirstFittingContainer_ReturnNullForEmptyPositionsList()
+    public void FindFirstFittingContainer_ReturnFirstContainerForEmptyPositionsList()
     {
         var positions = new List<PackablePosition<Item>>();
 
@@ -113,7 +113,11 @@ public class PackerShould
             cancellationToken: TestContext.Current.CancellationToken
         );
 
-        result.ShouldBeNull();
+        // Nothing to pack fits any container, the same answer as for zero-quantity positions.
+        result.ShouldNotBeNull();
+        result.Container.ShouldBe(containers[0]);
+        result.PackedItems.ShouldBeEmpty();
+        result.IsCompletelyPacked.ShouldBeTrue();
     }
 
     [Fact]
@@ -269,13 +273,27 @@ public class PackerShould
             cancellationToken: TestContext.Current.CancellationToken
         );
 
-        results.ShouldNotBeNull();
-        // Note: PackAll with empty positions might return empty results, adjust expectation
-        if (results.Count > 0)
-        {
-            results.All(r => r.PackedItems.Count == 0).ShouldBeTrue();
-        }
-        // Empty positions might result in no iterations generated, which is valid
+        var result = results.ShouldHaveSingleItem();
+        result.PackedItems.ShouldBeEmpty();
+        result.IsCompletelyPacked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void PackAll_ReturnNothingPackedWhenNoItemFitsTheContainer()
+    {
+        var item = Item(width: 100.cm(), height: 50.cm(), depth: 200.cm());
+        var positions = new List<PackablePosition<Item>> { new(item, 2) };
+        var container = Container(width: 50.cm(), height: 25.cm(), depth: 100.cm());
+
+        var results = Packer.PackAll(
+            positions,
+            container,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        var result = results.ShouldHaveSingleItem();
+        result.PackedItems.ShouldBeEmpty();
+        result.UnpackedPositions.ShouldBe([new PackablePosition<Item>(item, 2)]);
     }
 
     [Fact]
