@@ -49,6 +49,39 @@ public class DimensionsShould
     }
 
     [Fact]
+    public void CreateDefaultDimensions()
+    {
+        var dimensions = default(Dimensions);
+
+        dimensions.Width.ShouldBe(Length.Zero);
+        dimensions.Height.ShouldBe(Length.Zero);
+        dimensions.Depth.ShouldBe(Length.Zero);
+        dimensions.ShouldBe(new Dimensions(Length.Zero, Length.Zero, Length.Zero));
+    }
+
+    [Fact]
+    public void HaveEqualHashCodesWhenEqual()
+    {
+        var dimensions1 = new Dimensions(100.cm(), 200.cm(), 300.cm());
+        var dimensions2 = new Dimensions(100.cm(), 200.cm(), 300.cm());
+
+        dimensions1.GetHashCode().ShouldBe(dimensions2.GetHashCode());
+    }
+
+    [Fact]
+    public void BeUsableInCollections()
+    {
+        var dimensions = new HashSet<Dimensions>
+        {
+            new(100.cm(), 200.cm(), 300.cm()),
+            new(100.cm(), 200.cm(), 300.cm()), // Duplicate
+            new(300.cm(), 200.cm(), 100.cm()), // Same values, different axes
+        };
+
+        dimensions.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void GenerateCorrectOrientationsForRectangularBox()
     {
         var dimensions = new Dimensions(10.cm(), 20.cm(), 30.cm());
