@@ -135,9 +135,18 @@ public static class ReferenceTestRunner
     {
         // Measure Packman timing
         var packmanStopwatch = System.Diagnostics.Stopwatch.StartNew();
-        var packmanResults = compareAll
+        // PackAll yields no results when no item fits in any orientation; PackOptimal then
+        // still reports the nothing-packed result.
+        IReadOnlyCollection<PackingResult<TestItem, TestContainer>> packmanResults = compareAll
             ? Packer.PackAll(input.Positions, input.Container, options)
-            : [Packer.PackOptimal(input.Positions, input.Container, options: options)];
+            : [];
+        if (packmanResults.Count == 0)
+        {
+            packmanResults =
+            [
+                Packer.PackOptimal(input.Positions, input.Container, options: options),
+            ];
+        }
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();
@@ -314,9 +323,10 @@ public static class ReferenceTestRunner
     private static void PrintResultDetails(PackingResult<TestItem, TestContainer> result)
     {
         var containerOrientation =
-            result.ContainerOrientation == default
+            result.ContainerOrientation != default ? result.ContainerOrientation.ToDisplayString()
+            : result.PackedItems.Count > 0
                 ? $"{EstimateContainerOrientation(result).ToDisplayString()} (estimated)"
-                : result.ContainerOrientation.ToDisplayString();
+            : "unknown";
 
         Console.WriteLine(
             $"Packed {result.PackedItems.Count} items into container with orientation {containerOrientation}"
@@ -328,7 +338,10 @@ public static class ReferenceTestRunner
             .ThenBy(item => item.Location.X)
             .ToList();
 
-        Console.WriteLine($"Initial layer height: {orderedItems[0].Orientation.Height}");
+        if (result.InitialLayerHeight() is { } initialLayerHeight)
+        {
+            Console.WriteLine($"Initial layer height: {initialLayerHeight}");
+        }
 
         foreach (var (index, packedItem) in orderedItems.Select((item, index) => (index, item)))
         {
@@ -356,9 +369,15 @@ public static class ReferenceTestRunner
 
 public static class ResultExtensions
 {
-    public static Length InitialLayerHeight(this PackingResult<TestItem, TestContainer> result)
+    /// <summary>
+    /// The height of the item packed at the container's origin, or null when nothing is packed there.
+    /// </summary>
+    public static Length? InitialLayerHeight(this PackingResult<TestItem, TestContainer> result)
     {
-        return result.PackedItems.Single(item => item.Location == Location.Zero).Orientation.Height;
+        return result
+            .PackedItems.Where(item => item.Location == Location.Zero)
+            .Select(item => (Length?)item.Orientation.Height)
+            .SingleOrDefault();
     }
 }
 
