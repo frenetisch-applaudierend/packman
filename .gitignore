@@ -8,5 +8,7 @@ TestResults/
 BenchmarkDotNet.Artifacts/
 .claude/settings.local.json
 /_ReSharper.Caches/
-# Temporary files created by workflows
-COPILOT_QUICKSTART.md
+
+# Local editor settings
+.idea/
+.vscode/
