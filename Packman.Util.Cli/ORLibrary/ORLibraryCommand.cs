@@ -30,7 +30,7 @@ public static class ORLibraryCommand
                     return 1;
                 }
 
-                return await ConvertFileAsync(inputFile.FullName) ? 0 : 1;
+                return await ConvertFileAsync(inputFile.FullName, cancellationToken) ? 0 : 1;
             }
         );
 
@@ -42,7 +42,10 @@ public static class ORLibraryCommand
     /// entry converted. Conversion stops at the first invalid entry, leaving the entries before
     /// it in the array.
     /// </summary>
-    private static async Task<bool> ConvertFileAsync(string filePath)
+    private static async Task<bool> ConvertFileAsync(
+        string filePath,
+        CancellationToken cancellationToken
+    )
     {
         await using var fileStream = File.OpenRead(filePath);
         using var streamReader = new StreamReader(fileStream);
@@ -60,7 +63,12 @@ public static class ORLibraryCommand
         EntryConversion conversion;
         do
         {
-            conversion = await ConvertEntryAsync(streamReader, jsonWriter, knownIdentifiers);
+            conversion = await ConvertEntryAsync(
+                streamReader,
+                jsonWriter,
+                knownIdentifiers,
+                cancellationToken
+            );
         } while (conversion == EntryConversion.Converted);
 
         jsonWriter.WriteEndArray();
@@ -81,27 +89,28 @@ public static class ORLibraryCommand
     private static async Task<EntryConversion> ConvertEntryAsync(
         StreamReader input,
         Utf8JsonWriter output,
-        Dictionary<string, int> knownIdentifiers
+        Dictionary<string, int> knownIdentifiers,
+        CancellationToken cancellationToken
     )
     {
-        if (await input.ReadLineAsync() is not { } identifierLine)
+        if (await input.ReadLineAsync(cancellationToken) is not { } identifierLine)
         {
             return EntryConversion.EndOfFile;
         }
 
-        if (await ParseResultAsync(input) is not { } result)
+        if (await ParseResultAsync(input, cancellationToken) is not { } result)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
             return EntryConversion.Invalid;
         }
 
-        if (await ParseDimensionsAsync(input) is not { } containerDimensions)
+        if (await ParseDimensionsAsync(input, cancellationToken) is not { } containerDimensions)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
             return EntryConversion.Invalid;
         }
 
-        if (await input.ParseLineAsync(length: 1) is not { } lengthLine)
+        if (await input.ParseLineAsync(length: 1, cancellationToken) is not { } lengthLine)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
             return EntryConversion.Invalid;
@@ -112,7 +121,7 @@ public static class ORLibraryCommand
 
         for (var i = 0; i < itemCount; i++)
         {
-            if (await ParsePositionAsync(input) is not { } position)
+            if (await ParsePositionAsync(input, cancellationToken) is not { } position)
             {
                 Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
                 return EntryConversion.Invalid;
@@ -139,9 +148,12 @@ public static class ORLibraryCommand
         return EntryConversion.Converted;
     }
 
-    private static async Task<TestCaseResult?> ParseResultAsync(StreamReader input)
+    private static async Task<TestCaseResult?> ParseResultAsync(
+        StreamReader input,
+        CancellationToken cancellationToken
+    )
     {
-        return await input.ParseLineAsync(length: 6) is { } line
+        return await input.ParseLineAsync(length: 6, cancellationToken) is { } line
             ? new TestCaseResult(
                 TotalItems: (int)line[1],
                 PackedItems: (int)line[2],
@@ -151,9 +163,12 @@ public static class ORLibraryCommand
             : null;
     }
 
-    private static async Task<Dimensions?> ParseDimensionsAsync(StreamReader input)
+    private static async Task<Dimensions?> ParseDimensionsAsync(
+        StreamReader input,
+        CancellationToken cancellationToken
+    )
     {
-        return await input.ParseLineAsync(length: 3) is { } line
+        return await input.ParseLineAsync(length: 3, cancellationToken) is { } line
             ? new Dimensions(
                 Width: Length.FromMillimeters((int)line[0]),
                 Height: Length.FromMillimeters((int)line[1]),
@@ -162,9 +177,12 @@ public static class ORLibraryCommand
             : null;
     }
 
-    private static async Task<PackablePosition<TestItem>?> ParsePositionAsync(StreamReader input)
+    private static async Task<PackablePosition<TestItem>?> ParsePositionAsync(
+        StreamReader input,
+        CancellationToken cancellationToken
+    )
     {
-        if (!(await input.ParseLineAsync(length: 8) is { } line))
+        if (!(await input.ParseLineAsync(length: 8, cancellationToken) is { } line))
         {
             return null;
         }
@@ -201,9 +219,13 @@ public static class ORLibraryCommand
 
 internal static class StreamReaderExtensions
 {
-    public static async Task<decimal[]?> ParseLineAsync(this StreamReader input, int length)
+    public static async Task<decimal[]?> ParseLineAsync(
+        this StreamReader input,
+        int length,
+        CancellationToken cancellationToken
+    )
     {
-        if (await input.ReadLineAsync() is not { } line)
+        if (await input.ReadLineAsync(cancellationToken) is not { } line)
         {
             return null;
         }
