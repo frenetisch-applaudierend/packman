@@ -5,22 +5,58 @@ namespace Packman.Util.Cli.Reference;
 
 public static class ReferenceTestRunner
 {
-    public static async Task ExecuteAsync(
+    /// <summary>
+    /// Runs the reference test cases and returns the process exit code: 0 when every requested
+    /// test case ran or timed out, 1 when the input file or a requested test case is missing.
+    /// </summary>
+    /// <param name="timeout">
+    /// The time Packman may spend packing each test case, or null for no limit. A case that runs
+    /// out of time is reported as a timeout and left out of the statistics.
+    /// </param>
+    /// <param name="cancellationToken">Cancels the whole run, e.g. on Ctrl+C.</param>
+    public static async Task<int> ExecuteAsync(
         FileInfo inputFile,
         string[] testCases,
         DetailLevel detailLevel,
         bool compareAll,
-        int timeoutSeconds,
-        PackingOptions options
+        TimeSpan? timeout,
+        PackingOptions options,
+        CancellationToken cancellationToken = default
     )
     {
         if (!inputFile.Exists)
         {
             Console.Error.WriteLine($"Input file '{inputFile.FullName}' does not exist.");
-            return;
+            return 1;
         }
 
         Console.WriteLine($"Reading reference test data from {inputFile.FullName}");
+
+        Dictionary<string, TestCaseInput> inputsById;
+        await using (var stream = inputFile.OpenRead())
+        {
+            inputsById = Serialization
+                .DeserializeTestCases(stream)
+                .ToDictionary(testCase => testCase.Id, testCase => testCase.Input);
+        }
+
+        if (testCases.Length == 0)
+        {
+            testCases = inputsById.Keys.Order().ToArray();
+        }
+
+        // Check every requested test case before running any, so that a typo fails fast instead
+        // of after a long run.
+        var missingTestCases = testCases.Where(id => !inputsById.ContainsKey(id)).ToList();
+        if (missingTestCases.Count > 0)
+        {
+            foreach (var testCaseId in missingTestCases)
+            {
+                Console.Error.WriteLine($"Test case '{testCaseId}' not found in the input file.");
+            }
+            return 1;
+        }
+
         Console.WriteLine($"Packing with goal {options.Goal}");
 
         if (compareAll)
@@ -28,98 +64,51 @@ public static class ReferenceTestRunner
             Console.WriteLine("Comparing all algorithms and orientations...");
         }
 
-        if (timeoutSeconds > 0)
+        if (timeout is { } limit)
         {
-            Console.WriteLine($"Using timeout of {timeoutSeconds} seconds per test case");
+            Console.WriteLine($"Using timeout of {limit.TotalSeconds} seconds per test case");
         }
 
-        await ExecuteReferenceAsync(
-            inputFile,
-            testCases,
-            detailLevel,
-            compareAll,
-            timeoutSeconds,
-            options
-        );
-    }
-
-    private static async Task ExecuteReferenceAsync(
-        FileInfo inputFile,
-        string[] testCases,
-        DetailLevel detailLevel,
-        bool compareAll,
-        int timeoutSeconds,
-        PackingOptions options
-    )
-    {
-        await using var stream = inputFile.OpenRead();
-        var inputsById = Serialization
-            .DeserializeTestCases(stream)
-            .ToDictionary(testCase => testCase.Id, testCase => testCase.Input);
-
-        if (testCases.Length == 0)
-        {
-            testCases = inputsById.Keys.Order().ToArray();
-        }
-
-        var currentTestNumber = 0;
-        var totalTestCases = testCases.Length;
         var stats = new TestStatistics();
 
-        foreach (var testCaseId in testCases)
+        foreach (var (index, testCaseId) in testCases.Index())
         {
-            if (!inputsById.TryGetValue(testCaseId, out var input))
+            var currentTestNumber = index + 1;
+
+            using var testCaseCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken
+            );
+            if (timeout is { } testCaseTimeout)
             {
-                Console.Error.WriteLine($"Test case '{testCaseId}' not found in the input file.");
-                continue;
+                testCaseCancellation.CancelAfter(testCaseTimeout);
             }
 
-            currentTestNumber += 1;
-
-            if (timeoutSeconds > 0)
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
-                try
-                {
-                    await Task.Run(
-                        () =>
-                            RunTestCase(
-                                testCaseId,
-                                input,
-                                detailLevel,
-                                currentTestNumber,
-                                totalTestCases,
-                                stats,
-                                compareAll,
-                                options
-                            ),
-                        cts.Token
-                    );
-                }
-                catch (OperationCanceledException)
-                {
-                    Console.WriteLine(
-                        $"[{currentTestNumber}/{totalTestCases}] {testCaseId, -15} TIMEOUT after {timeoutSeconds}s"
-                    );
-                    continue;
-                }
-            }
-            else
+            try
             {
                 RunTestCase(
                     testCaseId,
-                    input,
+                    inputsById[testCaseId],
                     detailLevel,
                     currentTestNumber,
-                    totalTestCases,
+                    testCases.Length,
                     stats,
                     compareAll,
-                    options
+                    options,
+                    testCaseCancellation.Token
+                );
+            }
+            // A cancellation of the whole run propagates; only the per-case timeout is caught.
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                stats.TimedOut += 1;
+                Console.WriteLine(
+                    $"[{currentTestNumber}/{testCases.Length}] {testCaseId, -15} TIMEOUT after {timeout?.TotalSeconds}s"
                 );
             }
         }
 
         PrintSummaryStatistics(stats);
+        return 0;
     }
 
     private static void RunTestCase(
@@ -130,7 +119,8 @@ public static class ReferenceTestRunner
         int totalTestCases,
         TestStatistics stats,
         bool compareAll,
-        PackingOptions options
+        PackingOptions options,
+        CancellationToken cancellationToken
     )
     {
         // Measure Packman timing
@@ -138,19 +128,28 @@ public static class ReferenceTestRunner
         // PackAll yields no results when no item fits in any orientation; PackOptimal then
         // still reports the nothing-packed result.
         IReadOnlyCollection<PackingResult<TestItem, TestContainer>> packmanResults = compareAll
-            ? Packer.PackAll(input.Positions, input.Container, options)
+            ? Packer.PackAll(input.Positions, input.Container, options, cancellationToken)
             : [];
         if (packmanResults.Count == 0)
         {
             packmanResults =
             [
-                Packer.PackOptimal(input.Positions, input.Container, options: options),
+                Packer.PackOptimal(
+                    input.Positions,
+                    input.Container,
+                    options: options,
+                    cancellationToken: cancellationToken
+                ),
             ];
         }
         var bestPackmanResult = packmanResults
             .OrderByDescending(result => result.PackedItems.Count)
             .First();
         packmanStopwatch.Stop();
+
+        // The legacy packer cannot be cancelled, so a case that ran out of time skips it rather
+        // than running it to completion past the timeout.
+        cancellationToken.ThrowIfCancellationRequested();
 
         // Measure Legacy timing
         var legacyStopwatch = System.Diagnostics.Stopwatch.StartNew();
@@ -266,6 +265,11 @@ public static class ReferenceTestRunner
         Console.WriteLine(
             $"Packing Results: {stats.PackmanBetter} better, {stats.PackmanWorse} worse, {stats.PackmanSame} same"
         );
+
+        if (stats.TimedOut > 0)
+        {
+            Console.WriteLine($"Timed Out: {stats.TimedOut} (not counted above)");
+        }
 
         if (stats.LegacyTotal > 0)
         {

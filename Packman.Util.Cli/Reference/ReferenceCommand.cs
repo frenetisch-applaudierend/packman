@@ -30,7 +30,9 @@ public static class ReferenceCommand
 
         var timeoutOption = new Option<int>("--timeout")
         {
-            Description = "Timeout in seconds for each test case (0 = no timeout)",
+            Description =
+                "Timeout in seconds for Packman's packing of each test case (0 = no timeout); "
+                + "a case that times out is reported and skips the legacy packer",
         };
 
         var goalOption = new Option<PackingGoal>("--goal", "-g")
@@ -51,14 +53,18 @@ public static class ReferenceCommand
 
         referenceCommand.SetAction(
             (parseResult, cancellationToken) =>
-                ReferenceTestRunner.ExecuteAsync(
+            {
+                var timeoutSeconds = parseResult.GetValue(timeoutOption);
+                return ReferenceTestRunner.ExecuteAsync(
                     parseResult.GetValue(inputFileArgument)!,
                     parseResult.GetValue(testCasesOption)!,
                     parseResult.GetValue(detailOption),
                     parseResult.GetValue(compareAllOption),
-                    parseResult.GetValue(timeoutOption),
-                    new PackingOptions { Goal = parseResult.GetValue(goalOption) }
-                )
+                    timeoutSeconds > 0 ? TimeSpan.FromSeconds(timeoutSeconds) : null,
+                    new PackingOptions { Goal = parseResult.GetValue(goalOption) },
+                    cancellationToken
+                );
+            }
         );
 
         return referenceCommand;

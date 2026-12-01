@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Globalization;
 using System.Text.Json;
 using Packman;
 using Packman.Testing;
@@ -26,17 +27,22 @@ public static class ORLibraryCommand
                 if (!inputFile.Exists)
                 {
                     Console.Error.WriteLine($"File not found: {inputFile.FullName}");
-                    Environment.Exit(1);
+                    return 1;
                 }
 
-                await ConvertFileAsync(inputFile.FullName);
+                return await ConvertFileAsync(inputFile.FullName) ? 0 : 1;
             }
         );
 
         return command;
     }
 
-    private static async Task ConvertFileAsync(string filePath)
+    /// <summary>
+    /// Writes the file's entries to standard output as a JSON array and returns whether every
+    /// entry converted. Conversion stops at the first invalid entry, leaving the entries before
+    /// it in the array.
+    /// </summary>
+    private static async Task<bool> ConvertFileAsync(string filePath)
     {
         await using var fileStream = File.OpenRead(filePath);
         using var streamReader = new StreamReader(fileStream);
@@ -51,16 +57,28 @@ public static class ORLibraryCommand
 
         jsonWriter.WriteStartArray();
 
-        while (await ConvertEntryAsync(streamReader, jsonWriter, knownIdentifiers))
-            ;
+        EntryConversion conversion;
+        do
+        {
+            conversion = await ConvertEntryAsync(streamReader, jsonWriter, knownIdentifiers);
+        } while (conversion == EntryConversion.Converted);
 
         jsonWriter.WriteEndArray();
 
         jsonWriter.Flush();
         outputStream.Flush();
+
+        return conversion == EntryConversion.EndOfFile;
     }
 
-    private static async Task<bool> ConvertEntryAsync(
+    private enum EntryConversion
+    {
+        Converted,
+        EndOfFile,
+        Invalid,
+    }
+
+    private static async Task<EntryConversion> ConvertEntryAsync(
         StreamReader input,
         Utf8JsonWriter output,
         Dictionary<string, int> knownIdentifiers
@@ -68,25 +86,25 @@ public static class ORLibraryCommand
     {
         if (await input.ReadLineAsync() is not { } identifierLine)
         {
-            return false;
+            return EntryConversion.EndOfFile;
         }
 
         if (await ParseResultAsync(input) is not { } result)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
-            return false;
+            return EntryConversion.Invalid;
         }
 
         if (await ParseDimensionsAsync(input) is not { } containerDimensions)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
-            return false;
+            return EntryConversion.Invalid;
         }
 
         if (await input.ParseLineAsync(length: 1) is not { } lengthLine)
         {
             Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
-            return false;
+            return EntryConversion.Invalid;
         }
 
         var itemCount = (int)lengthLine[0];
@@ -97,7 +115,7 @@ public static class ORLibraryCommand
             if (await ParsePositionAsync(input) is not { } position)
             {
                 Console.Error.WriteLine($"Invalid entry '{identifierLine}'");
-                return false;
+                return EntryConversion.Invalid;
             }
 
             positions[i] = position;
@@ -118,7 +136,7 @@ public static class ORLibraryCommand
             )
         );
 
-        return true;
+        return EntryConversion.Converted;
     }
 
     private static async Task<TestCaseResult?> ParseResultAsync(StreamReader input)
@@ -203,7 +221,13 @@ internal static class StreamReaderExtensions
         var parsed = new decimal[length];
         for (var i = 0; i < length; i++)
         {
-            parsed[i] = decimal.Parse(parts[i]);
+            if (!decimal.TryParse(parts[i], CultureInfo.InvariantCulture, out parsed[i]))
+            {
+                await Console.Error.WriteLineAsync(
+                    $"Expected a number for '{parts[i]}' in line '{line}'"
+                );
+                return null;
+            }
         }
 
         return parsed;

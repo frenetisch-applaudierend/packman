@@ -7,6 +7,7 @@ public class TestStatistics
     public int PackmanSame { get; set; }
     public int PackmanTotal { get; set; }
     public int LegacyTotal { get; set; }
+    public int TimedOut { get; set; }
 
     // Timing statistics
     public TimeSpan PackmanTotalTime { get; set; }

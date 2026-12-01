@@ -51,7 +51,7 @@ dotnet run --project Packman.Util.Cli -- reference testdata.json --goal quality
 - `-t, --test-case <name>`: Specific test case(s) to run (can be specified multiple times, default: run all)
 - `-d, --detail <level>`: Detail level for output - `Summary`, `Moderate`, or `Full` (default: `Summary`)
 - `--compare-all`: Compare all available algorithms and orientations (default: `False`)
-- `--timeout <seconds>`: Timeout in seconds for each test case, 0 = no timeout (default: 0)
+- `--timeout <seconds>`: Timeout in seconds for Packman's packing of each test case, 0 = no timeout (default: 0). A case that times out is reported as `TIMEOUT`, skips the legacy packer (which cannot be interrupted) and is left out of the summary statistics.
 - `-g, --goal <goal>`: Packing goal - `Speed`, `Balanced`, or `Quality` (default: `Balanced`); see `PackingGoal`
 
 **Detail Levels:**
@@ -117,6 +117,14 @@ The CLI provides meaningful error messages for common issues:
 - **File not found**: Clear message indicating missing input files
 - **Invalid format**: Detailed information about format expectations
 - **Timeout handling**: Graceful handling of long-running operations
+
+### Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success. For `reference`, every requested test case ran or timed out; Packman packing fewer items than the legacy packer is a result, not an error. |
+| 1 | `reference`: the input file or a requested `--test-case` is missing (checked before any case runs). `orlibrary`: the input file is missing or an entry is malformed; the JSON written so far holds the entries before it. |
+| 130 / 143 | Cancelled by Ctrl+C or SIGTERM. |
 
 ## Performance Notes
 
