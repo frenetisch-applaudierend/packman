@@ -259,7 +259,36 @@ public class PackingResultsShould
         var comparer = PackingResults.RankByPackedItemsCount<Item, Container>();
         var comparison = comparer.Compare(result1, result2);
 
-        comparison.ShouldBe(0); // Equal item counts
+        comparison.ShouldBe(0); // Equal item counts and volumes
+    }
+
+    [Fact]
+    public void RankByPackedItemsCount_PreferLargerPackedVolumeAmongEqualItemCounts()
+    {
+        var smallItem = new PackingResult<Item, Container>(
+            _testContainer,
+            _testOrientation,
+            new List<PackedItem<Item>>
+            {
+                new(_testItem, Location.Zero, new Dimensions(10.cm(), 20.cm(), 30.cm())),
+            },
+            new List<PackablePosition<Item>>()
+        );
+
+        var largeItem = new PackingResult<Item, Container>(
+            _testContainer,
+            _testOrientation,
+            new List<PackedItem<Item>>
+            {
+                new(_testItem, Location.Zero, new Dimensions(20.cm(), 20.cm(), 30.cm())),
+            },
+            new List<PackablePosition<Item>>()
+        );
+
+        var comparer = PackingResults.RankByPackedItemsCount<Item, Container>();
+
+        comparer.Compare(smallItem, largeItem).ShouldBeLessThan(0);
+        comparer.Compare(largeItem, smallItem).ShouldBeGreaterThan(0);
     }
 
     [Fact]

@@ -77,8 +77,9 @@ public sealed record PackedItem<TItem>(TItem Item, Location Location, Dimensions
 public static class PackingResults
 {
     /// <summary>
-    /// Creates a comparer that ranks packing results by the number of successfully packed items.
-    /// Higher packed item counts are considered better results.
+    /// Creates a comparer that ranks packing results by the number of successfully packed items,
+    /// and results that pack the same number of items by the total volume of the packed items.
+    /// Higher counts, and then higher volumes, are considered better results.
     /// </summary>
     /// <typeparam name="TItem">The type of items being packed.</typeparam>
     /// <typeparam name="TContainer">The type of container being used.</typeparam>
@@ -91,7 +92,29 @@ public static class PackingResults
         where TContainer : IContainer
     {
         return Comparer<PackingResult<TItem, TContainer>>.Create(
-            (x, y) => x.PackedItems.Count.CompareTo(y.PackedItems.Count)
+            (x, y) =>
+            {
+                var countComparison = x.PackedItems.Count.CompareTo(y.PackedItems.Count);
+                return countComparison != 0
+                    ? countComparison
+                    : PackedVolume(x).CompareTo(PackedVolume(y));
+            }
         );
     }
+
+    /// <summary>
+    /// The total volume of the packed items in cubic millimetres, widened so that it cannot
+    /// overflow however large the items are.
+    /// </summary>
+    private static Int128 PackedVolume<TItem, TContainer>(PackingResult<TItem, TContainer> result)
+        where TItem : IItem
+        where TContainer : IContainer =>
+        result.PackedItems.Aggregate(
+            Int128.Zero,
+            (volume, packedItem) =>
+                volume
+                + (Int128)packedItem.Orientation.Width.Millimeters
+                    * packedItem.Orientation.Height.Millimeters
+                    * packedItem.Orientation.Depth.Millimeters
+        );
 }
