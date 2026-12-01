@@ -15,11 +15,13 @@ public static class Packer
     /// <param name="positions">The positions to fit in the container.</param>
     /// <param name="containers">The containers to check in the order of preference.</param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
+    /// <param name="cancellationToken">Token to cancel the search.</param>
     /// <returns>The first container in the given list that can fit all the given positions, or null if none found.</returns>
     public static PackingResult<TItem, TContainer>? FindFirstFittingContainer<TItem, TContainer>(
         IReadOnlyCollection<PackablePosition<TItem>> positions,
         IReadOnlyList<TContainer> containers,
-        PackingOptions? options = null
+        PackingOptions? options = null,
+        CancellationToken cancellationToken = default
     )
         where TItem : IItem
         where TContainer : IContainer
@@ -29,7 +31,7 @@ public static class Packer
         foreach (var container in containers)
         {
             if (
-                Search(positions, container, options.Goal, CancellationToken.None)
+                Search(positions, container, options.Goal, cancellationToken)
                     .FirstOrDefault(result => result.IsCompletelyPacked) is
                 { } result
             )

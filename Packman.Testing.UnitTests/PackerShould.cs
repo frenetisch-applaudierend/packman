@@ -18,7 +18,11 @@ public class PackerShould
             Container(width: 75.cm(), height: 30.cm(), depth: 150.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldBeNull();
     }
@@ -38,7 +42,11 @@ public class PackerShould
             Container(width: 25.cm(), height: 25.cm(), depth: 25.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldNotBeNull();
         result.Container.ShouldBe(containers[0]);
@@ -59,7 +67,11 @@ public class PackerShould
             Container(width: 50.cm(), height: 50.cm(), depth: 50.cm(), cost: 50),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldNotBeNull();
         result.Container.ShouldBe(containers[0]);
@@ -76,7 +88,11 @@ public class PackerShould
 
         var containers = new List<Container>();
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldBeNull();
     }
@@ -91,7 +107,11 @@ public class PackerShould
             Container(width: 50.cm(), height: 50.cm(), depth: 50.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldBeNull();
     }
@@ -112,7 +132,11 @@ public class PackerShould
             Container(width: 100.cm(), height: 100.cm(), depth: 100.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldNotBeNull();
         result.Container.ShouldBe(containers[2]);
@@ -136,6 +160,27 @@ public class PackerShould
 
         result.ShouldNotBeNull();
         result.PackedItems.Count.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void FindFirstFittingContainer_ThrowWhenCancelled()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(Item(width: 10.cm(), height: 10.cm(), depth: 10.cm()), 1),
+        };
+        var containers = new List<Container>
+        {
+            Container(width: 50.cm(), height: 50.cm(), depth: 50.cm()),
+        };
+
+        Should.Throw<OperationCanceledException>(() =>
+            Packer.FindFirstFittingContainer(
+                positions,
+                containers,
+                cancellationToken: new CancellationToken(canceled: true)
+            )
+        );
     }
 
     [Fact]
@@ -246,7 +291,11 @@ public class PackerShould
             Container(width: 50.cm(), height: 50.cm(), depth: 50.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         // Zero quantity items are considered "completely packed" since there's nothing to pack
         result.ShouldNotBeNull();
@@ -268,7 +317,11 @@ public class PackerShould
             Container(width: 20.cm(), height: 50.cm(), depth: 40.cm()),
         };
 
-        var result = Packer.FindFirstFittingContainer(positions, containers);
+        var result = Packer.FindFirstFittingContainer(
+            positions,
+            containers,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         result.ShouldNotBeNull();
         result.Container.ShouldBe(containers[0]);
@@ -344,7 +397,8 @@ public class PackerShould
         var result = Packer.FindFirstFittingContainer(
             positions,
             containers,
-            new PackingOptions { Goal = goal }
+            new PackingOptions { Goal = goal },
+            TestContext.Current.CancellationToken
         );
 
         result.ShouldNotBeNull();
