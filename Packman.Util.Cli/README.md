@@ -25,73 +25,6 @@ dotnet build Packman.Util.Cli -o ./build
 
 ## Commands
 
-### `orders` - Order Dataset Analysis
-
-Work with large order datasets containing items-only data. Useful for statistical analysis and sampling of real-world packing scenarios.
-
-#### `orders stats` - Compute Dataset Statistics
-
-Analyze order datasets to understand item distribution patterns, volumes, and other statistical properties.
-
-```bash
-# Analyze orders from a JSON file and output statistics to stdout
-dotnet run --project Packman.Util.Cli -- orders stats --input orders.json
-
-# Analyze orders from a zipped JSON file and save statistics to file
-dotnet run --project Packman.Util.Cli -- orders stats --input orders.json.zip --output stats.json
-
-# Basic usage with required parameters
-dotnet run --project Packman.Util.Cli -- orders stats --input path/to/orders.json.zip --output stats.json
-```
-
-**Parameters:**
-- `--input <path>` (required): Path to orders input file (JSON or zipped JSON format)
-- `--output <path>`: Output path for statistics, or `-` for stdout (default: `-`)
-
-**Output Format:**
-The statistics output includes:
-- Total number of orders processed
-- Distribution by total items per order
-- Distribution by distinct items per order  
-- Distribution by total item volume buckets
-- Volume bucket size used for analysis
-
-#### `orders sample` - Extract Representative Subset
-
-Create representative samples from large order datasets using various sampling strategies.
-
-```bash
-# Extract exactly 100 orders with deterministic sampling
-dotnet run --project Packman.Util.Cli -- orders sample --input orders.json.zip --count 100 --seed 1337 --output sample.json
-
-# Extract 10% of orders using fractional sampling
-dotnet run --project Packman.Util.Cli -- orders sample --input orders.json --fraction 0.1 --output sample.json
-
-# Stratified sampling by item count with custom seed
-dotnet run --project Packman.Util.Cli -- orders sample --input orders.json.zip --count 50 --stratify-by items --seed 42 --output stratified_sample.json
-
-# Stratified sampling by item volume
-dotnet run --project Packman.Util.Cli -- orders sample --input orders.json.zip --count 200 --stratify-by item-volume --output volume_sample.json
-
-# Guided sampling using existing statistics
-dotnet run --project Packman.Util.Cli -- orders sample --input orders.json.zip --count 100 --stats existing_stats.json --output guided_sample.json
-```
-
-**Parameters:**
-- `--input <path>` (required): Path to orders input file (JSON or zipped JSON format)
-- `--output <path>`: Output path for sampled orders, or `-` for stdout (default: `-`)
-- `--count <number>`: Exact number of orders to sample (mutually exclusive with `--fraction`)
-- `--fraction <decimal>`: Fraction (0..1] of orders to sample (mutually exclusive with `--count`)
-- `--seed <number>`: Random seed for deterministic sampling (default: 1337)
-- `--stratify-by <strategy>`: Stratification method - `items` or `item-volume` (optional)
-- `--stats <path>`: Path to statistics JSON file to guide sampling distribution (optional)
-
-**Sampling Strategies:**
-- **Simple random**: No stratification, pure random selection
-- **Stratified by items**: Maintains distribution of total items per order
-- **Stratified by item-volume**: Maintains distribution of total item volume per order
-- **Statistics-guided**: Uses existing statistics file to maintain similar distributions
-
 ### `reference` - Reference Test Data
 
 Work with reference test data files for algorithm validation and performance comparison.
@@ -163,84 +96,17 @@ JSON format compatible with other Packman utilities, containing:
 
 ## Examples
 
-### Complete Workflow Example
-
-Here's a complete example of analyzing and working with order data:
+### Convert and Run an OR-Library Benchmark
 
 ```bash
-# 1. First, analyze your order dataset
-dotnet run --project Packman.Util.Cli -- orders stats \
-    --input large_orders.json.zip \
-    --output dataset_stats.json
-
-# 2. Create a stratified sample for testing
-dotnet run --project Packman.Util.Cli -- orders sample \
-    --input large_orders.json.zip \
-    --count 1000 \
-    --stratify-by item-volume \
-    --stats dataset_stats.json \
-    --seed 12345 \
-    --output test_sample.json
-
-# 3. Convert OR-Library benchmark for comparison
+# 1. Convert an OR-Library benchmark
 dotnet run --project Packman.Util.Cli -- orlibrary benchmark_case1.txt > benchmark1.json
 
-# 4. Run reference tests with detailed output
+# 2. Run reference tests on it with detailed output
 dotnet run --project Packman.Util.Cli -- reference benchmark1.json \
     --detail full \
     --compare-all \
     --timeout 60
-```
-
-
-
-## Data Formats
-
-### Order Data Format (JSON)
-
-```json
-[
-  {
-    "id": 12345,
-    "items": [
-      {
-        "id": 1001,
-        "quantity": 5,
-        "dimensions": {
-          "widthMm": 100,
-          "heightMm": 50,
-          "depthMm": 80,
-          "weightG": 500,
-          "volumeMm3": 400000
-        }
-      }
-    ]
-  }
-]
-```
-
-### Statistics Output Format (JSON)
-
-```json
-{
-  "ordersCount": 10000,
-  "volumeBucketSizeMm3": 1000000,
-  "byTotalItems": {
-    "1": 1500,
-    "2": 2300,
-    "5": 1200
-  },
-  "byDistinctItems": {
-    "1": 2000,
-    "2": 1800,
-    "3": 1200
-  },
-  "byTotalItemVolumeBucketMm3": {
-    "0": 500,
-    "1000000": 3000,
-    "5000000": 2500
-  }
-}
 ```
 
 ## Error Handling
@@ -249,13 +115,10 @@ The CLI provides meaningful error messages for common issues:
 
 - **File not found**: Clear message indicating missing input files
 - **Invalid format**: Detailed information about format expectations
-- **Parameter conflicts**: Helpful guidance when mutually exclusive options are used
 - **Timeout handling**: Graceful handling of long-running operations
 
 ## Performance Notes
 
-- **Large datasets**: The tools are optimized for processing large order datasets efficiently
-- **Memory usage**: Streaming processing is used where possible to handle large files
 - **Parallel processing**: Reference tests can utilize multiple CPU cores
 - **Cancellation**: Long-running operations support cancellation (Ctrl+C)
 
@@ -265,5 +128,4 @@ These CLI tools are designed to work together and integrate with:
 
 - **Data pipelines**: JSON input/output for easy integration with other tools
 - **CI/CD systems**: Exit codes and structured output for automated testing
-- **Analysis workflows**: Statistics and sampling for data science workflows
 - **Benchmarking**: Standardized formats for performance comparison
