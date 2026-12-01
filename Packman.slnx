@@ -15,10 +15,8 @@
   <Project Path="Packman.Util.Cli\Packman.Util.Cli.csproj" Type="C#" />
   <Project Path="Packman.Util.Cli.Tests\Packman.Util.Cli.Tests.csproj" Type="C#" />
   <Folder Name="/Documentation/">
-    <File Path="Documentation\ADA391201.pdf" />
-    <File Path="Documentation\binpack.c" />
-    <File Path="Documentation\EB_AFIT.cs" />
     <File Path="Readme.md" />
+    <File Path="LICENSE" />
     <File Path="Documentation\Algorithm.md" />
   </Folder>
 </Solution>

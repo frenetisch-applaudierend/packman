@@ -15,7 +15,7 @@ The algorithm is fundamentally a layer-based 3D bin packing approach that operat
 ### Academic Foundation
 
 The algorithm implements the methodology described in:
-- **Primary Source**: Baltacioglu, E. (2001). "The Distributer's Three-Dimensional Pallet-Packing Problem: A Human Intelligence-Based Heuristic Approach." MS Thesis, Air Force Institute of Technology
+- **Primary Source**: Baltacioglu, E. (2001). "The Distributer's Three-Dimensional Pallet-Packing Problem: A Human Intelligence-Based Heuristic Approach." MS Thesis, Air Force Institute of Technology. [DTIC ADA391201](https://apps.dtic.mil/sti/citations/ADA391201)
 - **Implementation Heritage**: Inspired by proven EB-AFIT algorithm implementations with modern enhancements
 
 ## Algorithm Architecture
