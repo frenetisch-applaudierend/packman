@@ -57,17 +57,22 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
             .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
     }
 
-    public static TheoryData<TestCaseDescription, PackingGoal> CompleteTestCasesForEveryGoal()
+    // Each row carries a Goal trait so CI can run a single goal on pull requests, e.g.
+    // dotnet test --project Packman.Testing.ReferenceTests -- --filter-trait "Goal=Balanced"
+    public static IEnumerable<
+        TheoryDataRow<TestCaseDescription, PackingGoal>
+    > CompleteTestCasesForEveryGoal()
     {
-        var theoryData = new TheoryData<TestCaseDescription, PackingGoal>();
         foreach (var testCase in LoadCompleteTestCases())
         {
             foreach (var goal in Enum.GetValues<PackingGoal>())
             {
-                theoryData.Add(testCase, goal);
+                yield return new TheoryDataRow<TestCaseDescription, PackingGoal>(
+                    testCase,
+                    goal
+                ).WithTrait("Goal", goal.ToString());
             }
         }
-        return theoryData;
     }
 
     public static TheoryData<TestCaseDescription> CompleteTestCases()
