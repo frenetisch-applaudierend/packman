@@ -10,7 +10,7 @@ Packman is an implementation of the 3D bin packing algorithm described by Erhan 
 dotnet add package Packman
 ```
 
-Packman supports .NET 8 and later.
+Packman supports .NET 10 and later.
 
 ## Usage
 
