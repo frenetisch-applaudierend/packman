@@ -3,7 +3,36 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <IsPackable>true</IsPackable>
+    <PackageId>Packman</PackageId>
+    <!-- Release builds pass the version from the git tag (-p:Version=...). -->
+    <Version>0.1.0-dev</Version>
+    <Authors>Markus Gasser</Authors>
+    <Copyright>Copyright (c) 2025 Markus Gasser</Copyright>
+    <Description>3D container and pallet packing (bin packing) for .NET, based on Erhan Baltacıoğlu's human intelligence-based heuristic. Packs items into one container, picks the best of several containers, or finds the first container that fits everything.</Description>
+    <PackageTags>bin-packing;3d-bin-packing;container-loading;pallet-packing;packing;knapsack;logistics</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/frenetisch-applaudierend/packman</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Source Link and symbols">
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\Readme.md" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Packman.Testing.UnitTests" />
   </ItemGroup>

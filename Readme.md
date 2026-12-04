@@ -1,6 +1,16 @@
 # Packman 3D Container Packing in C#
 
+[![NuGet](https://img.shields.io/nuget/v/Packman.svg)](https://www.nuget.org/packages/Packman)
+
 Packman is an implementation of the 3D bin packing algorithm described by Erhan Baltacıoğlu in their paper "The Distributer's Three-Dimensional Pallet-Packing Problem: A Human Intelligence-Based Heuristic Approach" published in 2001 ([MS thesis, Air Force Institute of Technology](https://apps.dtic.mil/sti/citations/ADA391201)).
+
+## Installation
+
+```shell
+dotnet add package Packman
+```
+
+Packman supports .NET 10 and later.
 
 ## Usage
 
@@ -12,11 +22,11 @@ var items = new[]
         new Item(new Dimensions(
         Length.FromCentimeters(10), 
         Length.FromCentimeters(5), 
-        Length.FromCentimeters(8))), quantity: 2),
+        Length.FromCentimeters(8))), Quantity: 2),
     new PackablePosition<Item>(new Item(new Dimensions(
         Length.FromCentimeters(15), 
         Length.FromCentimeters(10), 
-        Length.FromCentimeters(12))), quantity: 1)
+        Length.FromCentimeters(12))), Quantity: 1)
 };
 
 // Create container
@@ -87,4 +97,4 @@ Notably this implementation outperforms davidmchapman/3DContainerPacking in both
 
 ## License
 
-Packman is licensed under the [MIT License](LICENSE).
+Packman is licensed under the [MIT License](https://github.com/frenetisch-applaudierend/packman/blob/main/LICENSE).

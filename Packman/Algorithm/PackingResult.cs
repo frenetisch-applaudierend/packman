@@ -23,6 +23,12 @@ public sealed record PackingResult<TItem, TContainer>(
     /// </summary>
     public bool IsCompletelyPacked => UnpackedPositions.Count == 0;
 
+    /// <summary>
+    /// Determines whether this result equals <paramref name="other"/>: the same container and
+    /// orientation, and the same packed items and unpacked positions in the same order.
+    /// </summary>
+    /// <param name="other">The result to compare with.</param>
+    /// <returns><see langword="true"/> if both results are equal; otherwise <see langword="false"/>.</returns>
     public bool Equals(PackingResult<TItem, TContainer>? other)
     {
         if (other is null)
@@ -36,6 +42,7 @@ public sealed record PackingResult<TItem, TContainer>(
             && UnpackedPositions.SequenceEqual(other.UnpackedPositions);
     }
 
+    /// <inheritdoc />
     public override int GetHashCode()
     {
         // Equals compares PackedItems/UnpackedPositions by content (SequenceEqual), so the hash

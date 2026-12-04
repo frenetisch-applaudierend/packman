@@ -55,6 +55,15 @@ jobs:
       - name: Run unit tests
         run: dotnet test Packman.Testing.UnitTests/Packman.Testing.UnitTests.csproj --no-build --configuration Release --report-trx --results-directory TestResults
         
+      - name: Pack NuGet package
+        run: dotnet pack Packman/Packman.csproj --no-build --configuration Release --output artifacts
+
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts/*
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
