@@ -64,6 +64,14 @@ internal sealed class LayerGaps
         // algorithm's "smallestZ.Pre == null && smallestZ.Post == null" condition.
         var isSoleGap = bestOffsetNode.Previous is null && bestOffsetNode.Next is null;
 
+        // The reference scores the depth fit against the left neighbour whenever there is one,
+        // rather than against the nearer of the two neighbours.
+        var tieBreakDepth =
+            wallGapAlignment == WallGapAlignment.Compatibility
+            && bestOffsetNode.Previous is not null
+                ? prevOffsetZ - gapOffsetZ
+                : gapDepth;
+
         return new LinkedGap(
             offsetNode: bestOffsetNode,
             dimensions: new Dimensions(
@@ -74,7 +82,9 @@ internal sealed class LayerGaps
             maxDepth: layerDimensions.Depth - gapOffsetZ,
             maxHeight: maxHeight,
             allowsLayerGrowth: isSoleGap,
-            endX: nextOffsetX
+            endX: nextOffsetX,
+            layerWidth: layerDimensions.Width,
+            tieBreakDepth: tieBreakDepth
         );
     }
 
@@ -101,7 +111,17 @@ internal sealed class LayerGaps
             {
                 Z = newDepth,
             };
-            MergeWithNeighboursIfPossible(offsetNode);
+
+            // The reference's SUBSITUATION-4B merges a column filled to its full width with the
+            // left neighbour only, even where it now reaches the right neighbour's depth too. The
+            // two columns then stay apart, which keeps the next gap narrower.
+            var mergesRight = !(
+                wallGapAlignment == WallGapAlignment.Compatibility
+                && offsetNode.Previous is { } left
+                && offsetNode.Next is { } right
+                && left.Value.Z != right.Value.Z
+            );
+            MergeWithNeighboursIfPossible(offsetNode, mergesRight);
 
             return gapOffset;
         }
@@ -155,7 +175,8 @@ internal sealed class LayerGaps
     /// leaves the leftover against the wall, where a later dead column can merge with it into a
     /// single wide strip, rather than stranded next to the stack on the right. It is how
     /// SITUATION-1 through SUBSITUATION-4B of <c>PackLayer</c> align, less their choice by free
-    /// space in SUBSITUATION-4A. Neither alignment packs better for every input, which is why
+    /// space in SUBSITUATION-4A, which <see cref="WallGapAlignment.Compatibility"/> adds. Neither
+    /// of the first two alignments packs better for every input, which is why
     /// <see cref="PackingGoal"/> can try both.
     /// </remarks>
     private bool AlignsWithRightNeighbour(LinkedGap gap, Length newDepth)
@@ -171,12 +192,24 @@ internal sealed class LayerGaps
 
         if (offsetNode.Previous is not { } leftNeighbour)
         {
-            return wallGapAlignment == WallGapAlignment.PreferNeighbour
+            return wallGapAlignment != WallGapAlignment.PreferWall
                 || newDepth == rightNeighbour.Value.Z;
         }
 
         var mergesWithLeftNeighbour = newDepth == leftNeighbour.Value.Z;
         var mergesWithRightNeighbour = newDepth == rightNeighbour.Value.Z;
+
+        if (
+            wallGapAlignment == WallGapAlignment.Compatibility
+            && leftNeighbour.Value.Z == rightNeighbour.Value.Z
+        )
+        {
+            // SUBSITUATION-4A of the reference: the item goes to the right when the free space to
+            // the left wall is the smaller, unless it merges with both neighbours, which flips
+            // the side. Either way the merged or leftover column is the same width.
+            var leftWallNearer = offsetNode.Value.X < gap.LayerWidth - gap.EndX;
+            return leftWallNearer == mergesWithLeftNeighbour;
+        }
 
         return mergesWithRightNeighbour && !mergesWithLeftNeighbour;
     }
@@ -199,9 +232,12 @@ internal sealed class LayerGaps
         MergeWithNeighboursIfPossible(linkedGap.OffsetNode);
     }
 
-    private void MergeWithNeighboursIfPossible(LinkedListNode<GapOffset> node)
+    private void MergeWithNeighboursIfPossible(
+        LinkedListNode<GapOffset> node,
+        bool mergesRight = true
+    )
     {
-        if (node.Next is { Value.Z: { } nextZ } && nextZ == node.Value.Z)
+        if (mergesRight && node.Next is { Value.Z: { } nextZ } && nextZ == node.Value.Z)
         {
             gapOffsets.Remove(node.Next);
         }
@@ -216,12 +252,19 @@ internal sealed class LayerGaps
         Dimensions dimensions,
         Length maxDepth,
         Length maxHeight,
-        bool allowsLayerGrowth
+        bool allowsLayerGrowth,
+        Length? tieBreakDepth = null
     )
     {
         public Dimensions Dimensions { get; } = dimensions;
         public Length MaxDepth { get; } = maxDepth;
         public Length MaxHeight { get; } = maxHeight;
+
+        /// <summary>
+        /// The depth an item's depth is scored against when everything else ties. The gap's own
+        /// depth, except under <see cref="WallGapAlignment.Compatibility"/>.
+        /// </summary>
+        public Length TieBreakDepth { get; } = tieBreakDepth ?? dimensions.Depth;
 
         /// <summary>
         /// Whether an item taller than the current layer height may be placed in this gap,
@@ -237,10 +280,15 @@ internal sealed class LayerGaps
         Length maxDepth,
         Length maxHeight,
         bool allowsLayerGrowth,
-        Length endX
-    ) : Gap(dimensions, maxDepth, maxHeight, allowsLayerGrowth)
+        Length endX,
+        Length layerWidth,
+        Length tieBreakDepth
+    ) : Gap(dimensions, maxDepth, maxHeight, allowsLayerGrowth, tieBreakDepth)
     {
         public LinkedListNode<GapOffset> OffsetNode { get; } = offsetNode;
+
+        /// <summary>The width of the layer, i.e. where its right wall is.</summary>
+        public Length LayerWidth { get; } = layerWidth;
 
         /// <summary>The gap's right edge, i.e. where the neighbouring column starts.</summary>
         public Length EndX { get; } = endX;

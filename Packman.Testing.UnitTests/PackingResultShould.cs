@@ -313,4 +313,35 @@ public class PackingResultsShould
 
         comparison.ShouldBe(0); // Both empty
     }
+
+    [Fact]
+    public void RankByPackedVolume_PreferLargerPackedVolumeOverMoreItems()
+    {
+        var twoSmallItems = new PackingResult<Item, Container>(
+            _testContainer,
+            _testOrientation,
+            new List<PackedItem<Item>>
+            {
+                new(_testItem, Location.Zero, new Dimensions(10.cm(), 10.cm(), 10.cm())),
+                new(_testItem, Location.Zero, new Dimensions(10.cm(), 10.cm(), 10.cm())),
+            },
+            new List<PackablePosition<Item>>()
+        );
+
+        var oneLargeItem = new PackingResult<Item, Container>(
+            _testContainer,
+            _testOrientation,
+            new List<PackedItem<Item>>
+            {
+                new(_testItem, Location.Zero, new Dimensions(20.cm(), 20.cm(), 20.cm())),
+            },
+            new List<PackablePosition<Item>>()
+        );
+
+        var comparer = PackingResults.RankByPackedVolume<Item, Container>();
+
+        comparer.Compare(oneLargeItem, twoSmallItems).ShouldBeGreaterThan(0);
+        comparer.Compare(twoSmallItems, oneLargeItem).ShouldBeLessThan(0);
+        comparer.Compare(oneLargeItem, oneLargeItem).ShouldBe(0);
+    }
 }

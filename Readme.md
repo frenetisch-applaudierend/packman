@@ -48,6 +48,7 @@ trades search time for packing density:
 | `Speed` | One packing per container orientation and initial layer height | 1× |
 | `Balanced` (default) | As `Speed`, then repacks the packings within 2% of the best one with the other alignment | about 1.07× |
 | `Quality` | Every packing with both alignments | 2× |
+| `Compatibility` | As `Speed`, filling gaps like davidmchapman/3DContainerPacking, best by volume | 1× |
 
 A more thorough goal never packs fewer items than a faster one for the same input. `Balanced`
 runs its second pass after the first, so on machines with many cores its wall time grows by more
@@ -59,6 +60,19 @@ var result = Packer.PackOptimal(
     container,
     options: new PackingOptions { Goal = PackingGoal.Quality });
 ```
+
+#### Compatibility with davidmchapman/3DContainerPacking
+
+`Compatibility` packs as many items, and as much volume, as
+[davidmchapman/3DContainerPacking](https://github.com/davidmchapman/3DContainerPacking/) does for
+the same input, for callers moving from that library who need to keep getting the same amount
+packed. It runs Packman's own algorithm with that implementation's rules for filling gaps, and
+`PackOptimal` keeps the packing with the largest volume, as it does, unless given another
+comparer. Give the container's length, width and height as `Width`, `Height` and `Depth`, and
+each item's three dimensions in the same order as before.
+
+The packing itself can still differ, for instance in which of two equally good positions an item
+takes. It packs fewer items than `Speed` on most inputs, so it is not a goal for density.
 
 ## Other Implementations
 

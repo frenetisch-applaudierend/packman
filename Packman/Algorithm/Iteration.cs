@@ -30,7 +30,25 @@ internal sealed record Iteration(
         where TItem : IItem
         where TContainer : IContainer
     {
-        foreach (var containerOrientation in container.Dimensions.UniqueOrientations())
+        return GenerateAll(positions, container.Dimensions.UniqueOrientations(), wallGapAlignment);
+    }
+
+    /// <summary>
+    /// Generates the iterations for the given container orientations, in that order.
+    /// </summary>
+    /// <typeparam name="TItem">The type of items to pack.</typeparam>
+    /// <param name="positions">The items with quantities to pack.</param>
+    /// <param name="containerOrientations">The container orientations to try, in order.</param>
+    /// <param name="wallGapAlignment">The alignment every generated iteration uses.</param>
+    /// <returns>All possible iteration configurations.</returns>
+    public static IEnumerable<Iteration> GenerateAll<TItem>(
+        IReadOnlyCollection<PackablePosition<TItem>> positions,
+        IEnumerable<Dimensions> containerOrientations,
+        WallGapAlignment wallGapAlignment
+    )
+        where TItem : IItem
+    {
+        foreach (var containerOrientation in containerOrientations)
         {
             foreach (var layerCandidate in LayerCandidate.FindAll(positions, containerOrientation))
             {

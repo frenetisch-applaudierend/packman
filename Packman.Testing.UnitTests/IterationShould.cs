@@ -201,4 +201,46 @@ public class IterationShould
             iterations.ShouldAllBe(iteration => iteration.WallGapAlignment == wallGapAlignment);
         }
     }
+
+    [Fact]
+    public void GenerateAll_FollowTheGivenContainerOrientationOrder()
+    {
+        var positions = new List<PackablePosition<Item>>
+        {
+            new(new Item(new Dimensions(10.cm(), 10.cm(), 10.cm())), 1),
+        };
+        var container = new Dimensions(100.cm(), 200.cm(), 300.cm());
+
+        var orientations = Iteration
+            .GenerateAll(
+                positions,
+                container.UniqueReferenceOrientations(),
+                WallGapAlignment.Compatibility
+            )
+            .Select(iteration => iteration.ContainerOrientation)
+            .ToList();
+
+        orientations.ShouldBe([
+            new Dimensions(100.cm(), 300.cm(), 200.cm()),
+            new Dimensions(200.cm(), 300.cm(), 100.cm()),
+            new Dimensions(200.cm(), 100.cm(), 300.cm()),
+            new Dimensions(300.cm(), 100.cm(), 200.cm()),
+            new Dimensions(100.cm(), 200.cm(), 300.cm()),
+            new Dimensions(300.cm(), 200.cm(), 100.cm()),
+        ]);
+    }
+
+    [Fact]
+    public void UniqueReferenceOrientations_SkipRepeatedOrientations()
+    {
+        var container = new Dimensions(100.cm(), 100.cm(), 300.cm());
+
+        container
+            .UniqueReferenceOrientations()
+            .ShouldBe([
+                new Dimensions(100.cm(), 300.cm(), 100.cm()),
+                new Dimensions(100.cm(), 100.cm(), 300.cm()),
+                new Dimensions(300.cm(), 100.cm(), 100.cm()),
+            ]);
+    }
 }

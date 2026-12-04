@@ -40,6 +40,15 @@ public class KnownSolutionTests(PackerBaseline baseline) : IClassFixture<PackerB
                 .ShouldBeGreaterThanOrEqualTo(testCase.ExpectedResults.PackedItems);
         }
 
+        // The expectations are exactly what the reference implementation packs, which is what
+        // Compatibility must match: the same number of items and the same volume.
+        if (goal == PackingGoal.Compatibility)
+        {
+            result.PackedItemsCount().ShouldBe(testCase.ExpectedResults.PackedItems);
+            Math.Round(result.PackedItemsVolumeFactor(), 4)
+                .ShouldBe(testCase.ExpectedResults.PackedItemsVolumeFactor);
+        }
+
         baseline.Verify(testCase, goal, result.PackedItemsCount());
     }
 

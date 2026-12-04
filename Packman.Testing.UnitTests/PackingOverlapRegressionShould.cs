@@ -14,6 +14,7 @@ public class PackingOverlapRegressionShould
     [InlineData(PackingGoal.Speed)]
     [InlineData(PackingGoal.Balanced)]
     [InlineData(PackingGoal.Quality)]
+    [InlineData(PackingGoal.Compatibility)]
     public void NeverProduceOverlappingPackedItems(PackingGoal goal)
     {
         var random = new Random(20260908);
@@ -38,6 +39,7 @@ public class PackingOverlapRegressionShould
     [InlineData(PackingGoal.Speed)]
     [InlineData(PackingGoal.Balanced)]
     [InlineData(PackingGoal.Quality)]
+    [InlineData(PackingGoal.Compatibility)]
     public void NeverProduceOverlappingPackedItemsWhenNestingALayer(PackingGoal goal)
     {
         var random = new Random(20261201);

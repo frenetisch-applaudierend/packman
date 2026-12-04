@@ -52,7 +52,7 @@ dotnet run --project Packman.Util.Cli -- reference testdata.json --goal quality
 - `-d, --detail <level>`: Detail level for output - `Summary`, `Moderate`, or `Full` (default: `Summary`)
 - `--compare-all`: Compare all available algorithms and orientations (default: `False`)
 - `--timeout <seconds>`: Timeout in seconds for Packman's packing of each test case, 0 = no timeout (default: 0). A case that times out is reported as `TIMEOUT`, skips the legacy packer (which cannot be interrupted) and is left out of the summary statistics.
-- `-g, --goal <goal>`: Packing goal - `Speed`, `Balanced`, or `Quality` (default: `Balanced`); see `PackingGoal`
+- `-g, --goal <goal>`: Packing goal - `Speed`, `Balanced`, `Quality`, or `Compatibility` (default: `Balanced`); see `PackingGoal`
 
 **Detail Levels:**
 - **Summary**: Basic results showing packed item counts and timing

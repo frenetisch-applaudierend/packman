@@ -7,6 +7,26 @@ internal static class DimensionExtensions
         return dimensions.AllOrientations().Distinct();
     }
 
+    /// <summary>
+    /// The unique orientations of a container in the order the reference C# implementation tries
+    /// them, reading the container's width, height and depth as that implementation's length,
+    /// width and height. The order decides which of two equally good packings it keeps.
+    /// </summary>
+    public static IEnumerable<Dimensions> UniqueReferenceOrientations(this Dimensions dimensions)
+    {
+        var (length, width, height) = (dimensions.Width, dimensions.Height, dimensions.Depth);
+
+        return new Dimensions[]
+        {
+            new(length, height, width),
+            new(width, height, length),
+            new(width, length, height),
+            new(height, length, width),
+            new(length, width, height),
+            new(height, width, length),
+        }.Distinct();
+    }
+
     private static IEnumerable<Dimensions> AllOrientations(this Dimensions dimensions)
     {
         yield return dimensions;

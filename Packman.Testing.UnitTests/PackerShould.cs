@@ -213,6 +213,7 @@ public class PackerShould
     [InlineData(PackingGoal.Speed)]
     [InlineData(PackingGoal.Balanced)]
     [InlineData(PackingGoal.Quality)]
+    [InlineData(PackingGoal.Compatibility)]
     public void PackOptimal_ReturnNothingPackedWhenNoItemFitsTheContainer(PackingGoal goal)
     {
         var item = Item(width: 100.cm(), height: 50.cm(), depth: 200.cm());
@@ -313,6 +314,7 @@ public class PackerShould
     [InlineData(PackingGoal.Speed)]
     [InlineData(PackingGoal.Balanced)]
     [InlineData(PackingGoal.Quality)]
+    [InlineData(PackingGoal.Compatibility)]
     public void FindFirstFittingContainer_ReturnTheSameLayoutOnEveryRun(PackingGoal goal)
     {
         var positions = FittingTiedPositions();
@@ -471,6 +473,40 @@ public class PackerShould
     }
 
     [Fact]
+    public void PackOptimal_ReturnTheEarliestLargestPackedVolumeByDefaultForCompatibility()
+    {
+        var positions = TiedPositions();
+        var container = TiedContainer();
+        var all = PackAll(positions, container, PackingGoal.Compatibility).ToList();
+
+        var best = PackOptimal(positions, container, PackingGoal.Compatibility);
+
+        var bestVolume = all.Max(PackedVolume);
+        best.ShouldBe(all.First(result => PackedVolume(result) == bestVolume));
+        // The input is chosen so that the largest volume is not among the most items, or this
+        // test could not tell the volume from the item count.
+        best.PackedItems.Count.ShouldBeLessThan(all.Max(result => result.PackedItems.Count));
+    }
+
+    [Fact]
+    public void PackOptimal_UseTheGivenComparerForCompatibility()
+    {
+        var positions = TiedPositions();
+        var container = TiedContainer();
+        var all = PackAll(positions, container, PackingGoal.Compatibility);
+
+        var best = Packer.PackOptimal(
+            positions,
+            container,
+            PackingResults.RankByPackedItemsCount<Item, Container>(),
+            new PackingOptions { Goal = PackingGoal.Compatibility },
+            TestContext.Current.CancellationToken
+        );
+
+        best.PackedItems.Count.ShouldBe(all.Max(result => result.PackedItems.Count));
+    }
+
+    [Fact]
     public void PackOptimal_RejectAnUnknownGoal()
     {
         Should.Throw<ArgumentOutOfRangeException>(() =>
@@ -482,6 +518,7 @@ public class PackerShould
     [InlineData(PackingGoal.Speed)]
     [InlineData(PackingGoal.Balanced)]
     [InlineData(PackingGoal.Quality)]
+    [InlineData(PackingGoal.Compatibility)]
     public void FindFirstFittingContainer_FindTheFittingContainerForEveryGoal(PackingGoal goal)
     {
         var positions = new List<PackablePosition<Item>>

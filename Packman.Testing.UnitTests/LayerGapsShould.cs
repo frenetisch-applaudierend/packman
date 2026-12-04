@@ -698,6 +698,109 @@ public class LayerGapsShould
         gap.AllowsLayerGrowth.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(20, 20, 50)] // Merges with both neighbours: goes right, away from the nearer wall.
+    [InlineData(20, 10, 20)] // Merges with neither: stays left, at the nearer wall.
+    [InlineData(30, 20, 30)] // As the first, with the right wall nearer: stays left.
+    [InlineData(30, 10, 60)] // As the second, with the right wall nearer: goes right.
+    public void PlaceItemByTheFreeSpaceToEitherWallBetweenEquallyDeepColumnsForCompatibility(
+        int leftColumnWidthCm,
+        int itemDepthCm,
+        int expectedXCm
+    )
+    {
+        var gaps = new LayerGaps(WallGapAlignment.Compatibility);
+
+        PlaceItem(gaps, width: leftColumnWidthCm.cm(), depth: 80.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: (50 - leftColumnWidthCm).cm(), depth: 80.cm());
+
+        // Situation, with a left column 20cm wide
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // │       ┊       ┊       │
+        // ├───────┐       ┌───────┤
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Both neighbours of gap 2 sit at depth 80. The reference implementation puts a 20cm
+        // wide item on the right when the wall on the left is the nearer one, unless the item
+        // merges with both neighbours, which flips the side.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        var itemDimensions = new Dimensions(
+            Width: 20.cm(),
+            Height: 10.cm(),
+            Depth: itemDepthCm.cm()
+        );
+
+        var placedOffset = gaps.PlaceItemInGap(gap, itemDimensions);
+
+        placedOffset.ShouldBe(new LayerGaps.GapOffset(X: expectedXCm.cm(), Z: 60.cm()));
+    }
+
+    [Theory]
+    [InlineData(nameof(WallGapAlignment.PreferNeighbour), 80)]
+    [InlineData(nameof(WallGapAlignment.PreferWall), 80)]
+    [InlineData(nameof(WallGapAlignment.Compatibility), 50)]
+    public void MergeAFullWidthColumnWithTheRightNeighbourUnlessForCompatibility(
+        string wallGapAlignment,
+        int expectedGapWidthCm
+    )
+    {
+        var gaps = new LayerGaps(Enum.Parse<WallGapAlignment>(wallGapAlignment));
+
+        PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: 30.cm(), depth: 80.cm());
+
+        // Situation
+        //
+        // ┌───────────────────────┐
+        // │   1   ┊   2   ┊   3   │
+        // ├───────┐       ┊       │
+        // │///////│       ┌───────┤
+        // │///////├───────┤///////│
+        // │///////│///////│///////│
+        // └───────┴───────┴───────┘
+        //
+        // Filling gap 2 across its full width to depth 80 brings it level with gap 3. The
+        // reference implementation merges such a column with its left neighbour only, so the
+        // two stay apart and the next gap is gap 2 alone.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+        gaps.PlaceItemInGap(gap, new Dimensions(Width: 50.cm(), Height: 10.cm(), Depth: 20.cm()));
+
+        var next = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        next.Dimensions.Width.ShouldBe(expectedGapWidthCm.cm());
+    }
+
+    [Theory]
+    [InlineData(nameof(WallGapAlignment.PreferNeighbour), 20)]
+    [InlineData(nameof(WallGapAlignment.PreferWall), 20)]
+    [InlineData(nameof(WallGapAlignment.Compatibility), 40)]
+    public void ScoreDepthAgainstTheLeftNeighbourForCompatibility(
+        string wallGapAlignment,
+        int expectedTieBreakDepthCm
+    )
+    {
+        var gaps = new LayerGaps(Enum.Parse<WallGapAlignment>(wallGapAlignment));
+
+        PlaceItem(gaps, width: 20.cm(), depth: 100.cm());
+        PlaceItem(gaps, width: 50.cm(), depth: 60.cm());
+        PlaceItem(gaps, width: 30.cm(), depth: 80.cm());
+
+        // Gap 2 is 20cm deep up to its shallower neighbour (gap 3) and 40cm up to its left one.
+
+        var gap = gaps.FindBestGap(LayerDimensions, MaxHeight)!;
+
+        gap.Dimensions.Depth.ShouldBe(20.cm());
+        gap.TieBreakDepth.ShouldBe(expectedTieBreakDepthCm.cm());
+    }
+
     private static void PlaceItem(LayerGaps gaps, Length width, Length depth)
     {
         var gap =

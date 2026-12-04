@@ -103,6 +103,27 @@ public static class PackingResults
     }
 
     /// <summary>
+    /// Creates a comparer that ranks packing results by the total volume of the packed items
+    /// alone. Higher volumes are considered better results. This is how the reference C#
+    /// implementation picks its result, and the default for
+    /// <see cref="PackingGoal.Compatibility"/>.
+    /// </summary>
+    /// <typeparam name="TItem">The type of items being packed.</typeparam>
+    /// <typeparam name="TContainer">The type of container being used.</typeparam>
+    /// <returns>A comparer that can be used to find the best packing result.</returns>
+    public static IComparer<PackingResult<TItem, TContainer>> RankByPackedVolume<
+        TItem,
+        TContainer
+    >()
+        where TItem : IItem
+        where TContainer : IContainer
+    {
+        return Comparer<PackingResult<TItem, TContainer>>.Create(
+            (x, y) => PackedVolume(x).CompareTo(PackedVolume(y))
+        );
+    }
+
+    /// <summary>
     /// The total volume of the packed items in cubic millimetres, widened so that it cannot
     /// overflow however large the items are.
     /// </summary>
