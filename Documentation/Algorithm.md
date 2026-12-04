@@ -256,3 +256,14 @@ The nested layer tracking system maintains essential information about the expan
 - Automatically merge adjacent gaps with identical Z coordinates
 
 **Impact**: The different gap tracking approaches can lead to different gap selections in complex packing scenarios, potentially affecting which items get placed where and the overall packing efficiency.
+
+### Compatibility Goal
+
+`PackingGoal.Compatibility` closes these differences where they change how much is packed, so that it packs the same number of items and the same volume as the reference C# implementation. It runs the same algorithm with `WallGapAlignment.Compatibility`, which:
+
+- aligns items like `PreferNeighbour`, except that in a gap between two columns of equal depth the item goes to the side chosen by the free space to either wall (SUBSITUATION-4A);
+- merges a column filled to its full width between two columns of different depth with its left neighbour only (SUBSITUATION-4B), so the two equally deep columns stay apart;
+- scores an item's depth against the gap's left neighbour whenever it has one.
+
+It also tries the container orientations in the reference's order and, in `PackOptimal`, keeps the earliest packing with the largest volume, which together decide which of two equally voluminous packings is returned. `KnownSolutionTests` holds it to the reference's packed count and volume on the whole corpus, and `CompatibilityTests` compares it with the reference on random inputs.
+

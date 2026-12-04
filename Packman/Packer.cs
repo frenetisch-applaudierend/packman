@@ -59,8 +59,10 @@ public static class Packer
     /// <param name="container">The container to pack items into.</param>
     /// <param name="resultComparer">
     /// Optional custom comparer to determine what constitutes the "best" result. Defaults to
-    /// <see cref="PackingResults.RankByPackedItemsCount{TItem,TContainer}"/>. Among results the
-    /// comparer ranks equal, the one from the earliest iteration is returned.
+    /// <see cref="PackingResults.RankByPackedVolume{TItem,TContainer}"/> for
+    /// <see cref="PackingGoal.Compatibility"/> and to
+    /// <see cref="PackingResults.RankByPackedItemsCount{TItem,TContainer}"/> for every other goal.
+    /// Among results the comparer ranks equal, the one from the earliest iteration is returned.
     /// </param>
     /// <param name="options">Options for the search, or null for <see cref="PackingOptions.Default"/>.</param>
     /// <param name="cancellationToken">Token to cancel the packing operation.</param>
@@ -79,8 +81,11 @@ public static class Packer
         where TItem : IItem
         where TContainer : IContainer
     {
-        resultComparer ??= PackingResults.RankByPackedItemsCount<TItem, TContainer>();
         options ??= PackingOptions.Default;
+        resultComparer ??=
+            options.Goal == PackingGoal.Compatibility
+                ? PackingResults.RankByPackedVolume<TItem, TContainer>()
+                : PackingResults.RankByPackedItemsCount<TItem, TContainer>();
 
         PackingResult<TItem, TContainer>? best = null;
 
@@ -212,6 +217,17 @@ public static class Packer
                             container,
                             WallGapAlignment.PreferNeighbour
                         )
+                    ),
+                    positions,
+                    container,
+                    cancellationToken
+                )
+                .Select(packed => packed.Result),
+            PackingGoal.Compatibility => Pack(
+                    Iteration.GenerateAll(
+                        positions,
+                        container.Dimensions.UniqueReferenceOrientations(),
+                        WallGapAlignment.Compatibility
                     ),
                     positions,
                     container,

@@ -189,8 +189,8 @@ internal sealed class UnpackedItems<TItem>
         }
 
         // Items that are closer to the gap depth are preferred
-        var firstDepthDiff = firstDim.Depth.DifferenceTo(gap.Dimensions.Depth);
-        var secondDepthDiff = secondDim.Depth.DifferenceTo(gap.Dimensions.Depth);
+        var firstDepthDiff = firstDim.Depth.DifferenceTo(gap.TieBreakDepth);
+        var secondDepthDiff = secondDim.Depth.DifferenceTo(gap.TieBreakDepth);
         if (firstDepthDiff < secondDepthDiff)
         {
             return -1;

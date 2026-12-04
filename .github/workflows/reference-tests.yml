@@ -73,7 +73,8 @@ jobs:
       - name: Build reference tests
         run: dotnet build Packman.Testing.ReferenceTests/Packman.Testing.ReferenceTests.csproj --no-restore --configuration Release
 
-      # Pull requests: the default goal only, plus the comparison with the bundled EB-AFIT.
+      # Pull requests: the default goal and Compatibility only, plus the comparison with the
+      # bundled EB-AFIT.
       # A change in any case's packed count still fails against Data/PackerBaseline.json.
       - name: Run Balanced reference cases
         if: github.event_name == 'pull_request'
@@ -81,6 +82,15 @@ jobs:
           dotnet test Packman.Testing.ReferenceTests/Packman.Testing.ReferenceTests.csproj
           --no-build --configuration Release --report-trx --results-directory TestResults
           --filter-trait "Goal=Balanced" --report-trx-filename balanced.trx
+
+      # Compatibility must keep packing exactly as much as the reference implementation, which
+      # an accepted baseline change could otherwise hide. Its cases take seconds.
+      - name: Run Compatibility reference cases
+        if: github.event_name == 'pull_request'
+        run: >-
+          dotnet test Packman.Testing.ReferenceTests/Packman.Testing.ReferenceTests.csproj
+          --no-build --configuration Release --report-trx --results-directory TestResults
+          --filter-trait "Goal=Compatibility" --report-trx-filename compatibility.trx
 
       - name: Run comparison tests
         if: github.event_name == 'pull_request'
