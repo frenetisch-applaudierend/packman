@@ -9,6 +9,10 @@ namespace Packman;
 /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="Quantity"/> is negative.</exception>
 public sealed record PackablePosition<TItem>(TItem Item, int Quantity)
 {
+    /// <summary>
+    /// Gets the number of instances of <see cref="Item"/> to pack.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is negative.</exception>
     public int Quantity { get; init; } =
         Quantity >= 0
             ? Quantity
